@@ -630,7 +630,7 @@ const JOKES = [
   { q: 'Do you know how I got frozen?', a: "I waited for the end of 'Hey Jude'." },
   { q: 'TERRE', a: ['BRÛLÉE', 'AU VENT', 'Oh no, run away, I can hear the bagpipes already.'] }, // a can be several lines, each after its own "..."
   { q: 'What did the ukulele player get for Christmas?', a: ['A tuner.', 'Same one as last year. Still in the box.'] },
-  { q: 'Whenever someone asks if I play an instrument, I say…', a: '"I play a little guitar!"' },
+  { q: 'Whenever someone asks if I play an instrument, I say: I play a little guitar.' }, // no a: a one-liner, no "..." 
 ];
 function addSnowman() {
   const cal = $('calendar');
@@ -663,7 +663,7 @@ function addSnowman() {
       bub.innerHTML = html; void bub.offsetWidth; bub.classList.add('show');
     };
     const gap = (ms, fn) => at(ms, () => { bub.classList.remove('show'); at(350, fn); });
-    const rest = [].concat(joke.a); // the punchline, or several lines that build to it
+    const rest = [].concat(joke.a ?? []); // the punchline, several lines that build to it, or none (a one-liner)
     // each line after a beat: just still dots, a pause, not a loading animation
     const think = () => { say('<p>...</p>'); gap(2000, punch); };
     const punch = () => {
@@ -671,7 +671,8 @@ function addSnowman() {
       if (rest.length) gap(1600, think); else at(4500, hide);
     };
     const ask = () => {
-      if (still) { say(`<p>${esc(joke.q)}</p>`); return gap(3000, think); }
+      const next = () => (rest.length ? gap(1600, think) : at(4500, hide));
+      if (still) { say(`<p>${esc(joke.q)}</p>`); return rest.length ? gap(3000, think) : at(4500, hide); }
       // typed out like an old RPG text box; the untyped rest is there but invisible,
       // so the bubble is the line's own size from the start and nothing reflows
       say('<p></p>');
@@ -680,7 +681,7 @@ function addSnowman() {
       const type = () => {
         p.innerHTML = esc(joke.q.slice(0, ++i)) + '<span class="caret"></span><span style="visibility:hidden">' + esc(joke.q.slice(i)) + '</span>';
         if (i < joke.q.length) at(32, type);
-        else { p.textContent = joke.q; gap(1600, think); }
+        else { p.textContent = joke.q; next(); }
       };
       type();
     };
