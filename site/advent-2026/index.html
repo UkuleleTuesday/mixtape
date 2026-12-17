@@ -134,6 +134,46 @@
   }
   @keyframes glow-flicker { 0% { opacity: .9; } 33% { opacity: .55; } 66% { opacity: 1; } }
 
+  /* snowman: tap him and he tells a joke in an 8-bit speech bubble */
+  .egg.snowman { padding: 0; border: 0; background: none; cursor: pointer; outline: none; }
+  .egg.snowman:focus-visible { outline: 3px dashed #fff; outline-offset: 2px; }
+  .egg.snowman.hop { animation: hop .4s steps(4); }
+  @keyframes hop { 50% { transform: translateY(-3px); } }
+  .bubble {
+    --px: clamp(2px, .45vw, 3px); /* one "pixel" of the bubble */
+    position: absolute; z-index: 3; bottom: calc((1448 - 1300) / 1448 * 100%);
+    left: calc(478 / 1086 * 100%); width: min(250px, 70%);
+    transform: translateX(-38%) scale(0); transform-origin: 38% 100%;
+    background: var(--mx-paper); color: var(--mx-ink);
+    padding: calc(var(--px) * 3) calc(var(--px) * 4);
+    font: clamp(14px, 3.3vw, 19px)/1.05 var(--mx-font-body); text-align: left;
+    /* pixel border with notched corners, plus a hard drop shadow */
+    box-shadow:
+      0 calc(var(--px) * -1) 0 var(--mx-ink), 0 var(--px) 0 var(--mx-ink),
+      calc(var(--px) * -1) 0 0 var(--mx-ink), var(--px) 0 0 var(--mx-ink),
+      calc(var(--px) * 2) calc(var(--px) * 3) 0 color-mix(in srgb, var(--mx-ink) 60%, transparent);
+    pointer-events: none; visibility: hidden;
+  }
+  .bubble.show { visibility: visible; pointer-events: auto; animation: pop .25s steps(3) forwards; }
+  @keyframes pop { from { transform: translateX(-38%) scale(.3); } to { transform: translateX(-38%) scale(1); } }
+  /* stepped tail pointing down at his head: ink outline, paper fill */
+  .bubble::before, .bubble::after {
+    content: ""; position: absolute; top: 100%;
+    clip-path: polygon(0 0, 100% 0, 100% 25%, 75% 25%, 75% 50%, 50% 50%, 50% 75%, 25% 75%, 25% 100%, 0 100%);
+  }
+  .bubble::before { left: calc(38% - var(--px) * 2); width: calc(var(--px) * 8); height: calc(var(--px) * 7); background: var(--mx-ink); }
+  .bubble::after { left: calc(38% - var(--px)); top: calc(100% - var(--px)); width: calc(var(--px) * 5); height: calc(var(--px) * 6); background: var(--mx-paper); }
+  .bubble .q { margin: 0; min-height: 2.1em; }
+  .bubble .a {
+    margin: calc(var(--px) * 2) 0 0; font: 700 clamp(10px, 2.4vw, 14px) var(--mx-font-display);
+    color: var(--mx-secondary); visibility: hidden;
+  }
+  .bubble .a.show { visibility: visible; animation: pop-a .3s steps(3); }
+  @keyframes pop-a { from { transform: scale(1.6); } }
+  .bubble .caret { display: inline-block; width: .4em; height: .8em; background: currentColor; margin-left: 2px; animation: caret .6s steps(1) infinite; }
+  @keyframes caret { 50% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .bubble.show, .bubble .a.show, .egg.snowman.hop { animation: none; } .bubble.show { transform: translateX(-38%); } }
+
   /* --- Ambient life on the artwork: slow, small and never in the way of the doors ---
      Positioned in artwork pixels like doors and eggs; pointer-events off. */
   .amb {
@@ -532,6 +572,50 @@ function addEggs() {
   }
 }
 
+// The snowman by door 22 tells a joke: [x, y, w, h] in artwork px, kept clear of door 22.
+const SNOWMAN = [459, 1306, 58, 114];
+const JOKE = { q: "Which carol do ukulele players' neighbours request every year?", a: 'Silent Night.' };
+function addSnowman() {
+  const cal = $('calendar');
+  const [x, y, w, h] = SNOWMAN;
+  const btn = document.createElement('button');
+  btn.className = 'egg snowman';
+  btn.setAttribute('aria-label', 'Snowman');
+  btn.style.cssText = `--x:${x};--y:${y};--w:${w};--h:${h}`;
+  const bub = document.createElement('div');
+  bub.className = 'bubble'; bub.setAttribute('role', 'status');
+  bub.innerHTML = '<p class="q"></p><p class="a"></p>';
+  cal.append(btn, bub);
+  const q = bub.querySelector('.q'), a = bub.querySelector('.a');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let timers = [];
+  const clear = () => { timers.forEach(clearTimeout); timers = []; };
+  const hide = () => { clear(); bub.classList.remove('show'); a.classList.remove('show'); };
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (bub.classList.contains('show')) return hide(); // tap again to close
+    clear();
+    btn.classList.remove('hop'); void btn.offsetWidth; btn.classList.add('hop');
+    a.textContent = JOKE.a; a.classList.remove('show');
+    bub.classList.add('show');
+    const at = (ms, fn) => timers.push(setTimeout(fn, ms));
+    if (still) { q.textContent = JOKE.q; a.classList.add('show'); }
+    else {
+      // typed out like an old RPG text box, then a beat before the punchline
+      let i = 0;
+      const type = () => {
+        q.innerHTML = esc(JOKE.q.slice(0, ++i)) + '<span class="caret"></span>';
+        if (i < JOKE.q.length) at(32, type);
+        else at(1100, () => { q.textContent = JOKE.q; a.classList.add('show'); });
+      };
+      type();
+    }
+    at(still ? 9000 : 12000, hide);
+  });
+  document.addEventListener('click', (e) => { if (!bub.contains(e.target)) hide(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
+}
+
 // Ambient life on the artwork (issue #10): [x, y, w, h] boxes in artwork pixels.
 const AMBIENT = {
   stars: [[193, 36], [385, 30], [679, 58], [892, 25], [1044, 20]],
@@ -589,6 +673,7 @@ async function init() {
   migrateShut();
   render();
   addEggs();
+  addSnowman();
   addAmbient();
   if (params.has('debug')) {
     document.querySelectorAll('.door').forEach((b) => (b.style.outline = '2px solid lime'));
