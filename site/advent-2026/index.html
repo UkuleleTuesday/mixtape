@@ -183,15 +183,28 @@
   .bubble::before { left: calc(38% - var(--px) * 2); width: calc(var(--px) * 8); height: calc(var(--px) * 7); background: var(--mx-ink); }
   .bubble::after { left: calc(38% - var(--px)); top: calc(100% - var(--px)); width: calc(var(--px) * 5); height: calc(var(--px) * 6); background: var(--mx-paper); }
   .bubble .q { margin: 0; min-height: 2.1em; }
-  .bubble .a {
-    margin: calc(var(--px) * 2) 0 0; font: 700 clamp(10px, 2.4vw, 14px) var(--mx-font-display);
-    color: var(--mx-secondary); visibility: hidden;
+  .bubble .a { margin: calc(var(--px) * 2) 0 0; visibility: hidden; }
+  .bubble .a.show { visibility: visible; }
+  /* the hint: now and then a tiny "..." puff by his hat, like he's about to say something */
+  .hint {
+    --px: clamp(1.5px, .3vw, 2px);
+    position: absolute; z-index: 2; pointer-events: none;
+    left: calc(486 / 1086 * 100%); top: calc(1290 / 1448 * 100%);
+    display: flex; gap: calc(var(--px) * 2); padding: calc(var(--px) * 2) calc(var(--px) * 3);
+    background: var(--mx-paper);
+    box-shadow: 0 calc(var(--px) * -1) 0 var(--mx-ink), 0 var(--px) 0 var(--mx-ink), calc(var(--px) * -1) 0 0 var(--mx-ink), var(--px) 0 0 var(--mx-ink);
+    opacity: 0;
   }
-  .bubble .a.show { visibility: visible; animation: pop-a .3s steps(3); }
-  @keyframes pop-a { from { transform: scale(1.6); } }
+  .hint i { width: calc(var(--px) * 2); height: calc(var(--px) * 2); background: var(--mx-ink); }
+  .hint.show { animation: hint 2.6s steps(1) forwards; }
+  .hint.show i { animation: dot .9s steps(1) infinite; }
+  .hint.show i:nth-child(2) { animation-delay: .3s; }
+  .hint.show i:nth-child(3) { animation-delay: .6s; }
+  @keyframes hint { 0% { opacity: .5; } 8%, 88% { opacity: 1; } 96% { opacity: .5; } 100% { opacity: 0; } }
+  @keyframes dot { 0% { opacity: .25; } 33% { opacity: 1; } }
   .bubble .caret { display: inline-block; width: .4em; height: .8em; background: currentColor; margin-left: 2px; animation: caret .6s steps(1) infinite; }
   @keyframes caret { 50% { opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) { .bubble.show, .bubble .a.show, .egg.snowman.hop { animation: none; } .bubble.show { transform: translateX(-38%); } }
+  @media (prefers-reduced-motion: reduce) { .bubble.show, .egg.snowman.hop, .hint.show i { animation: none; } .bubble.show { transform: translateX(-38%); } }
 
   /* --- Ambient life on the artwork: slow, small and never in the way of the doors ---
      Positioned in artwork pixels like doors and eggs; pointer-events off. */
@@ -613,46 +626,68 @@ function addEggs() {
 
 // The snowman by door 22 tells a joke: [x, y, w, h] in artwork px, kept clear of door 22.
 const SNOWMAN = [459, 1306, 58, 114];
-const JOKE = { q: "Which carol do ukulele players' neighbours request every year?", a: 'Silent Night.' };
+// Each tap tells the next joke, starting from a random one. Picked by an independent judge.
+const JOKES = [
+  { q: "Which carol do ukulele players' neighbours request every year?", a: 'Silent Night.' },
+  { q: 'We went carolling with our ukuleles and raised €200.', a: 'Mostly from people paying us to stop.' },
+  { q: 'What does every ukulele player want for Christmas?', a: 'An E chord that works.' },
+  { q: 'Why do ukulele players start tuning on 1 December?', a: 'To be in tune by Christmas.' },
+  { q: 'Why do ukulele players love the C chord at Christmas?', a: "One finger. The other hand's free for mince pies." },
+  { q: 'What do you get if you cross a ukulele with a Christmas cracker?', a: 'Four strings, three chords and a terrible joke.' },
+  { q: 'Why did the ukulele get coal for Christmas?', a: 'It spent all year fretting.' },
+];
 function addSnowman() {
   const cal = $('calendar');
   const [x, y, w, h] = SNOWMAN;
   const btn = document.createElement('button');
   btn.className = 'egg snowman';
-  btn.setAttribute('aria-label', 'Snowman');
+  btn.setAttribute('aria-label', 'Snowman: tap for a joke');
   btn.style.cssText = `--x:${x};--y:${y};--w:${w};--h:${h}`;
   const bub = document.createElement('div');
   bub.className = 'bubble'; bub.setAttribute('role', 'status');
   bub.innerHTML = '<p class="q"></p><p class="a"></p>';
-  cal.append(btn, bub);
+  const hint = document.createElement('div');
+  hint.className = 'hint'; hint.setAttribute('aria-hidden', 'true');
+  hint.innerHTML = '<i></i><i></i><i></i>';
+  cal.append(btn, hint, bub);
   const q = bub.querySelector('.q'), a = bub.querySelector('.a');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let next = Math.floor(Math.random() * JOKES.length);
   let timers = [];
   const clear = () => { timers.forEach(clearTimeout); timers = []; };
   const hide = () => { clear(); bub.classList.remove('show'); a.classList.remove('show'); };
   btn.addEventListener('click', (e) => {
     e.stopPropagation();
     if (bub.classList.contains('show')) return hide(); // tap again to close
-    clear();
+    clear(); hint.classList.remove('show');
+    const joke = JOKES[next]; next = (next + 1) % JOKES.length;
     btn.classList.remove('hop'); void btn.offsetWidth; btn.classList.add('hop');
-    a.textContent = JOKE.a; a.classList.remove('show');
+    a.textContent = joke.a; a.classList.remove('show');
     bub.classList.add('show');
     const at = (ms, fn) => timers.push(setTimeout(fn, ms));
-    if (still) { q.textContent = JOKE.q; a.classList.add('show'); }
+    // the punchline stays up a few seconds, then the bubble goes
+    const punch = () => { q.textContent = joke.q; a.classList.add('show'); at(4500, hide); };
+    if (still) { q.textContent = joke.q; at(1500, punch); }
     else {
       // typed out like an old RPG text box, then a beat before the punchline
       let i = 0;
       const type = () => {
-        q.innerHTML = esc(JOKE.q.slice(0, ++i)) + '<span class="caret"></span>';
-        if (i < JOKE.q.length) at(32, type);
-        else at(1100, () => { q.textContent = JOKE.q; a.classList.add('show'); });
+        q.innerHTML = esc(joke.q.slice(0, ++i)) + '<span class="caret"></span>';
+        if (i < joke.q.length) at(32, type); else at(1100, punch);
       };
       type();
     }
-    at(still ? 9000 : 12000, hide);
   });
   document.addEventListener('click', (e) => { if (!bub.contains(e.target)) hide(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
+  // the clue: every so often he looks like he's about to say something
+  const puff = () => {
+    if (!bub.classList.contains('show') && !$('sheet').open && !document.hidden) {
+      hint.classList.remove('show'); void hint.offsetWidth; hint.classList.add('show');
+    }
+    setTimeout(puff, 11000 + Math.random() * 7000);
+  };
+  setTimeout(puff, 5000);
 }
 
 // Ambient life on the artwork (issue #10): [x, y, w, h] boxes in artwork pixels.
