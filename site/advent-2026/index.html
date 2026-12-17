@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#02144b">
 <meta name="robots" content="noindex, nofollow">
 <!-- the painting is a CSS background, found late: fetch it first, it's the biggest thing on screen -->
-<link rel="preload" href="assets/calendar.webp" as="image" fetchpriority="high">
+<link rel="preload" href="assets/calendar.webp?v=2" as="image" fetchpriority="high">
 <link rel="preload" href="../fonts/silkscreen-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../fonts/jersey15-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../mixtape.css?v=dev">
@@ -32,7 +32,7 @@
     width: min(100%, 760px, calc((100svh - 195px) * var(--W) / var(--H)));
     min-width: min(100%, 340px);
     aspect-ratio: var(--W) / var(--H);
-    background: url(assets/calendar.webp) center / 100% 100% no-repeat;
+    background: url(assets/calendar.webp?v=2) center / 100% 100% no-repeat;
     image-rendering: pixelated;
     /* no frame or shadow: the painting sits straight on the night sky (a fade was tried, #30, and felt smudgy) */
   }
@@ -80,7 +80,7 @@
   /* the door panel: a slice of the artwork that swings on its left hinge */
   .door .panel {
     position: absolute; inset: 0;
-    background-image: url(assets/calendar.webp);
+    background-image: url(assets/calendar.webp?v=2);
     background-size: calc(var(--W) / var(--w) * 100%) calc(var(--H) / var(--h) * 100%);
     background-position:
       calc(var(--x) / (var(--W) - var(--w)) * 100%)
@@ -226,19 +226,21 @@
     82% { opacity: 1;   transform: scale(1); }
     88% { opacity: .55; transform: scale(.8); }
   }
-  /* chimney smoke: square pixel puffs drifting up and right, fading out */
+  /* Each puff grows from the chimney until the next one starts, then drifts away. */
   .amb.smoke i {
-    position: absolute; left: 14%; bottom: 0; width: 72%; aspect-ratio: 1;
-    background: #f1eef8; opacity: 0; animation: puff 6s steps(12) infinite;
-    /* a round pixel puff: a circle drawn in square steps */
-    clip-path: polygon(30% 0, 70% 0, 70% 10%, 90% 10%, 90% 30%, 100% 30%, 100% 70%, 90% 70%, 90% 90%, 70% 90%, 70% 100%, 30% 100%, 30% 90%, 10% 90%, 10% 70%, 0 70%, 0 30%, 10% 30%, 10% 10%, 30% 10%);
+    position: absolute; left: 0; bottom: 0; width: 100%; aspect-ratio: 1;
+    transform-origin: center bottom; animation: puff 6s infinite;
+    background: var(--mx-paper);
+    clip-path: polygon(20% 0, 70% 0, 70% 10%, 90% 10%, 90% 40%, 100% 40%, 100% 70%,
+      80% 70%, 80% 90%, 70% 90%, 70% 100%, 30% 100%, 30% 90%, 10% 90%, 10% 60%,
+      0 60%, 0 30%, 10% 30%, 10% 10%, 20% 10%);
   }
-  .amb.smoke i:nth-child(2) { animation-delay: -2s; }
-  .amb.smoke i:nth-child(3) { animation-delay: -4s; }
   @keyframes puff {
-    0%   { opacity: 0;   transform: translate(0, 0) scale(.5); }
-    12%  { opacity: .9; }
-    100% { opacity: 0;   transform: translate(70%, -190%) scale(1.2); }
+    0%   { opacity: .6;  transform: translate(0, 0) scale(.4); animation-timing-function: steps(4); }
+    18%  { opacity: .85; transform: translate(0, 0) scale(.65); animation-timing-function: steps(8); }
+    50%  { opacity: .75; transform: translate(30%, -85%) scale(.9); animation-timing-function: steps(6); }
+    75%  { opacity: .45; transform: translate(115%, -155%) scale(1); animation-timing-function: steps(7); }
+    100% { opacity: 0;   transform: translate(160%, -245%) scale(1.15); }
   }
   /* the tower clock tells the real time: a cream disc hides the painted hands */
   .amb.clock { border-radius: 50%; background: #fce3b3; }
@@ -756,7 +758,7 @@ function addSnowman() {
 // Ambient life on the artwork (issue #10): [x, y, w, h] boxes in artwork pixels.
 const AMBIENT = {
   stars: [[193, 36], [385, 30], [679, 58], [892, 25], [1044, 20]],
-  plumes: [[450, 65], [742, 107]],      // where each painted smoke plume ends: puffs carry on from there
+  chimneys: [[250, 176], [393, 136], [697, 165], [771, 184]], // centre of each snowy rim
   clock: [543, 210, 27],                // centre and radius of the cream face, inside the ticks
   // light sources: [x, y, glow diameter, strength 0-1, 'soft' for non-lamps]
   glows: [
@@ -777,7 +779,11 @@ function addAmbient() {
     el.innerHTML = html; cal.appendChild(el); return el;
   };
   AMBIENT.stars.forEach(([x, y], i) => add('star', [x - 16, y - 16, 32, 32], '', `animation-delay:${-i * 1.9}s`));
-  AMBIENT.plumes.forEach(([x, y]) => add('smoke', [x - 14, y - 66, 28, 80], '<i></i><i></i><i></i>'));
+  AMBIENT.chimneys.forEach(([x, y], i) => {
+    // One puff per second, already in flight and out of step with the other chimneys.
+    const puffs = Array.from({ length: 6 }, (_, j) => `<i style="animation-delay:-${j + i * .25}s"></i>`);
+    add('smoke', [x - 12, y - 80, 24, 80], puffs.join(''));
+  });
   AMBIENT.glows.forEach(([x, y, size, o, kind], i) => add('glow' + (kind ? ' ' + kind : ''), [x - size / 2, y - size / 2, size, size], '',
     `--o:${o};--t:${(2.6 + (i * 0.7) % 1.9).toFixed(2)}s;--d:${(-i * 0.83).toFixed(2)}s`));
   AMBIENT.bulbs.forEach(([x, y, c], i) => add('bulb', [x - 7, y - 7, 14, 14], '', `--c:${c};--d:${(-i * 0.37).toFixed(2)}s`));
