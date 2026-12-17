@@ -135,6 +135,50 @@
   }
   @keyframes glow-flicker { 0% { opacity: .9; } 33% { opacity: .55; } 66% { opacity: 1; } }
 
+  /* --- Ambient life on the artwork: slow, small and never in the way of the doors ---
+     Positioned in artwork pixels like doors and eggs; pointer-events off. */
+  .amb {
+    position: absolute; z-index: 1; pointer-events: none;
+    left: calc(var(--x) / var(--W) * 100%); top: calc(var(--y) / var(--H) * 100%);
+    width: calc(var(--w) / var(--W) * 100%); height: calc(var(--h) / var(--H) * 100%);
+  }
+  /* sparkle stars: a pixel plus that glints now and then */
+  .amb.star {
+    opacity: 0; mix-blend-mode: screen; animation: glint 5.5s steps(1) infinite;
+    background:
+      linear-gradient(#fff3c0, #fff3c0) center / 12% 100% no-repeat,
+      linear-gradient(#fff3c0, #fff3c0) center / 100% 12% no-repeat,
+      radial-gradient(circle, rgba(255, 230, 150, .55), transparent 45%);
+  }
+  @keyframes glint {
+    0%, 70%, 100% { opacity: 0; transform: scale(.6); }
+    76% { opacity: .55; transform: scale(.8); }
+    82% { opacity: 1;   transform: scale(1); }
+    88% { opacity: .55; transform: scale(.8); }
+  }
+  /* chimney smoke: square pixel puffs drifting up and right, fading out */
+  .amb.smoke i {
+    position: absolute; left: 30%; bottom: 0; width: 40%; aspect-ratio: 1;
+    background: #f1eef8; opacity: 0; animation: puff 4.8s steps(12) infinite;
+  }
+  .amb.smoke i:nth-child(2) { animation-delay: -1.6s; }
+  .amb.smoke i:nth-child(3) { animation-delay: -3.2s; }
+  @keyframes puff {
+    0%   { opacity: 0;   transform: translate(0, 0) scale(.6); }
+    15%  { opacity: .85; }
+    100% { opacity: 0;   transform: translate(150%, -330%) scale(1.4); }
+  }
+  /* the tower clock tells the real time: a cream disc hides the painted hands */
+  .amb.clock { border-radius: 50%; background: #fce3b3; }
+  .amb.clock i {
+    position: absolute; left: 50%; bottom: 50%; background: #1b1410; transform-origin: 50% 100%;
+    transform: translateX(-50%) rotate(var(--a, 0deg));
+  }
+  .amb.clock .h { width: 8%; height: 30%; }
+  .amb.clock .m { width: 6%; height: 44%; }
+  .amb.clock::after { content: ""; position: absolute; left: 50%; top: 50%; width: 12%; height: 12%; background: #1b1410; transform: translate(-50%, -50%); }
+  @media (prefers-reduced-motion: reduce) { .amb.star, .amb.smoke { display: none; } }
+
   /* ambient: pixel snow */
   #snow { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
   header, main, footer { position: relative; z-index: 2; }
@@ -442,6 +486,42 @@ function addEggs() {
   }
 }
 
+// Ambient life on the artwork (issue #10): [x, y, w, h] boxes in artwork pixels.
+const AMBIENT = {
+  stars: [[193, 36], [385, 30], [679, 58], [892, 25], [1044, 20]],
+  chimneys: [[392, 135], [696, 165]],   // top centre of each chimney
+  clock: [543, 210, 27],                // centre and radius of the cream face, inside the ticks
+};
+function addAmbient() {
+  const cal = $('calendar');
+  const add = (cls, [x, y, w, h], html = '', style = '') => {
+    const el = document.createElement('div');
+    el.className = 'amb ' + cls; el.setAttribute('aria-hidden', 'true');
+    el.style.cssText = `--x:${x};--y:${y};--w:${w};--h:${h};${style}`;
+    el.innerHTML = html; cal.appendChild(el); return el;
+  };
+  AMBIENT.stars.forEach(([x, y], i) => add('star', [x - 16, y - 16, 32, 32], '', `animation-delay:${-i * 1.9}s`));
+  AMBIENT.chimneys.forEach(([x, y]) => add('smoke', [x - 12, y - 60, 24, 60], '<i></i><i></i><i></i>'));
+  const [cx, cy, r] = AMBIENT.clock;
+  const clock = add('clock', [cx - r, cy - r, 2 * r, 2 * r], '<i class="h"></i><i class="m"></i>');
+  const tickClock = () => {
+    const d = new Date(), m = d.getMinutes();
+    clock.querySelector('.h').style.setProperty('--a', ((d.getHours() % 12) * 30 + m / 2) + 'deg');
+    clock.querySelector('.m').style.setProperty('--a', (m * 6) + 'deg');
+  };
+  tickClock(); setInterval(tickClock, 20000);
+  // now and then, one candle window flickers on its own
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const candles = [...cal.querySelectorAll('.egg.candles')];
+    const flick = () => {
+      const el = candles[Math.floor(Math.random() * candles.length)];
+      if (el && !el.classList.contains('play')) { el.classList.add('play'); setTimeout(() => el.classList.remove('play'), 1200); }
+      setTimeout(flick, 7000 + Math.random() * 6000);
+    };
+    setTimeout(flick, 4000);
+  }
+}
+
 async function init() {
   data = await (await fetch(asset('data/submissions.json'), { cache: 'no-cache' })).json();
   year = data.year;
@@ -451,9 +531,11 @@ async function init() {
   migrateShut();
   render();
   addEggs();
+  addAmbient();
   if (params.has('debug')) {
     document.querySelectorAll('.door').forEach((b) => (b.style.outline = '2px solid lime'));
     document.querySelectorAll('.egg').forEach((b) => (b.style.outline = '2px solid magenta'));
+    document.querySelectorAll('.amb').forEach((b) => (b.style.outline = '1px solid cyan'));
   }
   const m = location.hash.match(/^#day-(\d+)$/);
   if (m && isAvailable(+m[1])) { markOpen(+m[1]); render(); openSheet(+m[1]); }
