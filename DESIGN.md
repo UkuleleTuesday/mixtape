@@ -45,11 +45,10 @@ What stays the same across every mixtape:
   drawings that change from phone to phone and break the illusion.
 - **Pixel icons, not symbol characters.** `▶ ◀ × ↗ ♪ ★` turn into emoji on
   some phones. Use `<i class="mx-icon mx-icon--play">` (also `--prev`,
-  `--pause`, `--close`, `--note`, `--star`, `--out`): drawn on a 7×7 grid, in
+  `--pause`, `--close`, `--note`, `--star`, `--out`, `--full`): drawn on a 7×7 grid, in
   the text colour, sized in multiples of 7px.
-- **No native controls on show.** Browser controls (the audio player's round
-  slider and play button) look different on every phone. Audio uses the pixel
-  player instead.
+- **No native controls on show.** Browser controls (round sliders, OS fonts)
+  look different on every phone. Audio and video use the pixel player instead.
 - **Motion** is springy (`--mx-bounce`) and chunky (stepped animations, like
   the equaliser). Everything stops under `prefers-reduced-motion`.
 - **Tokens only.** Components use `--mx-*` variables, never raw colours, so any
@@ -69,10 +68,17 @@ entry sheet, pixel player, and footer.
   that is one of the doors: green planks in a gold frame. Title in Silkscreen;
   performer and date in Jersey 15. Then the message, performer
   note, media, and Prev/Next.
-- **Pixel player** (`.mx-player` in an `.audio-card`): a square play/pause
+- **Pixel player** (`.mx-player` in a `.media-card`): a square play/pause
   button, a segmented progress bar like a game's health bar with a square
-  handle you can drag, and the time in the pixel font. It drives a hidden
-  `<audio>`. The card is framed like a door: ink border, gold inset.
+  handle you can drag, and the time in the pixel font. It drives an `<audio>`
+  or `<video>` that has no controls of its own. The card is framed like a
+  door: ink border, gold inset, with a Silkscreen label ("Listen", "Watch")
+  and the equaliser.
+  - **Video** (`.video-card`) adds a dark screen for the picture, a big square
+    play button over it while paused, tap-the-picture to play or pause, and a
+    full-screen button. Full screen takes the whole card, so the pixel
+    controls come along; on iPhone, where only a video can go full screen, it
+    falls back to the phone's own player.
 - **Footer** (`.mx-footer`): a row of pixel dots, short reading text, and links
   as `.mx-link`: pixel font, blocky underline. Keep link text short.
 
@@ -167,8 +173,8 @@ mixtape's look.
 
 ## Known gaps
 
-- Video still uses the browser's own controls. A pixel overlay like the audio
-  player would complete the look.
+- YouTube embeds still show YouTube's own player: it can't be restyled
+  without the YouTube player API.
 - The pixel player has no volume control: phones use their buttons, computers
   their system volume.
 - The page scripts (entry sheet rendering, pixel player, toast) still live in

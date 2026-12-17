@@ -269,16 +269,21 @@ function youtubeId(url) {
   return m ? m[1] : url;
 }
 
+const cardLabel = (text) => `<div class="label"><span class="eq"><i></i><i></i><i></i><i></i></span>${esc(text)}</div>`;
+const playerBar = (video) => `<div class="mx-player"><button class="mx-play" aria-label="Play"><i class="mx-icon mx-icon--play"></i></button>
+  <input class="mx-seek" type="range" min="0" max="0" step="1" value="0" aria-label="Position in the ${video ? 'video' : 'song'}">
+  <span class="mx-time">0:00</span>${video ? '<button class="mx-full" aria-label="Full screen"><i class="mx-icon mx-icon--full"></i></button>' : ''}</div>`;
+
 function mediaHtml(m) {
   switch (m.type) {
     case 'audio':
-      return `<div class="media audio-card"><div class="label"><span class="eq"><i></i><i></i><i></i><i></i></span>${esc(m.label || 'Listen')}</div>
-              <div class="mx-player"><button class="mx-play" aria-label="Play"><i class="mx-icon mx-icon--play"></i></button>
-              <input class="mx-seek" type="range" min="0" max="0" step="1" value="0" aria-label="Position in the song">
-              <span class="mx-time">0:00</span></div>
+      return `<div class="media media-card audio-card">${cardLabel(m.label || 'Listen')}${playerBar(false)}
               <audio preload="metadata" src="${esc(asset(m.src))}"></audio></div>`;
     case 'video':
-      return `<div class="media"><video controls playsinline preload="metadata" src="${esc(asset(m.src))}" ${m.poster ? `poster="${esc(asset(m.poster))}"` : ''}></video></div>`;
+      return `<div class="media media-card video-card">${cardLabel(m.label || 'Watch')}
+              <div class="mx-screen"><video playsinline preload="metadata" src="${esc(asset(m.src))}" ${m.poster ? `poster="${esc(asset(m.poster))}"` : ''}></video>
+              <button class="mx-bigplay" aria-label="Play" tabindex="-1"><i class="mx-icon mx-icon--play"></i></button></div>
+              ${playerBar(true)}</div>`;
     case 'youtube':
       return `<div class="media"><iframe src="https://www.youtube-nocookie.com/embed/${esc(youtubeId(m.src))}" title="YouTube video"
               allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>`;
@@ -291,10 +296,12 @@ function mediaHtml(m) {
 
 const clock = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
-/** Wires an audio card's pixel player (play button, seek bar, time) to its hidden <audio>. */
+/** Wires a media card's pixel player (play button, seek bar, time; for video also the big
+ * play button, tap-to-play and full screen) to its <audio> or <video>, which has no controls. */
 function pixelPlayer(card) {
-  const audio = card.querySelector('audio'), btn = card.querySelector('.mx-play'),
+  const audio = card.querySelector('audio, video'), btn = card.querySelector('.mx-play'),
     seek = card.querySelector('.mx-seek'), time = card.querySelector('.mx-time');
+  const toggle = () => (audio.paused ? audio.play() : audio.pause());
   const show = () => {
     const d = audio.duration || 0, t = audio.currentTime;
     if (!seek.matches(':active')) seek.value = t; // don't fight a drag
@@ -308,7 +315,20 @@ function pixelPlayer(card) {
     btn.setAttribute('aria-label', on ? 'Pause' : 'Play');
     btn.firstElementChild.className = `mx-icon mx-icon--${on ? 'pause' : 'play'}`;
   };
-  btn.addEventListener('click', () => (audio.paused ? audio.play() : audio.pause()));
+  btn.addEventListener('click', toggle);
+  if (audio.tagName === 'VIDEO') {
+    audio.addEventListener('click', toggle);
+    card.querySelector('.mx-bigplay').addEventListener('click', toggle);
+    card.querySelector('.mx-full').addEventListener('click', () => {
+      if (document.fullscreenElement || document.webkitFullscreenElement) return (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      const enter = card.requestFullscreen || card.webkitRequestFullscreen;
+      if (enter) enter.call(card);
+      else audio.webkitEnterFullscreen?.(); // iPhone: only the video itself can go full screen
+    });
+    const full = card.querySelector('.mx-full');
+    const onFull = () => full.setAttribute('aria-label', document.fullscreenElement === card || document.webkitFullscreenElement === card ? 'Exit full screen' : 'Full screen');
+    card.addEventListener('fullscreenchange', onFull); card.addEventListener('webkitfullscreenchange', onFull);
+  }
   seek.addEventListener('input', () => { audio.currentTime = +seek.value; show(); });
   audio.addEventListener('loadedmetadata', show);
   audio.addEventListener('timeupdate', show);
@@ -331,7 +351,7 @@ function openSheet(d) {
     (s.media || []).map(mediaHtml).join('') +
     (s.links?.length ? `<p class="links">${s.links.map((l) => `<a href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)}<i class="mx-icon mx-icon--out" aria-hidden="true"></i></a>`).join(' · ')}</p>` : '');
   $('sheet-body').scrollTop = 0;
-  $('sheet-body').querySelectorAll('.audio-card').forEach(pixelPlayer);
+  $('sheet-body').querySelectorAll('.media-card').forEach(pixelPlayer);
   $('sheet-body').querySelectorAll('audio, video').forEach((el) => {
     // only one thing plays at a time
     el.addEventListener('play', () => $('sheet-body').querySelectorAll('audio, video').forEach((o) => o !== el && o.pause()));
