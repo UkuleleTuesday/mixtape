@@ -296,11 +296,11 @@ dialog.sheet::backdrop { background: rgba(5,8,25,.75); backdrop-filter: blur(3px
  * A row of pixel dots to set it off, small reading text, and links in the pixel
  * font with a blocky underline (keep link text short so it doesn't wrap). */
 .mx-footer {
-  text-align: center; font-size: 17px; line-height: 1.2; padding: 14px 16px max(24px, env(safe-area-inset-bottom));
+  text-align: center; font-size: 17px; line-height: 1.2; padding: 10px 16px max(12px, env(safe-area-inset-bottom));
   color: color-mix(in srgb, var(--mx-text) 70%, transparent);
 }
 .mx-footer::before {
-  content: ""; display: block; width: 94px; height: 4px; margin: 0 auto 14px;
+  content: ""; display: block; width: 94px; height: 4px; margin: 0 auto 8px;
   background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--mx-accent) 60%, transparent) 0 4px, transparent 4px 10px);
 }
 .mx-footer p { margin: 0 0 6px; }
