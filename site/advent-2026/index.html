@@ -194,23 +194,6 @@
     55% { opacity: calc(var(--o, .6) * .6); }
     70% { opacity: calc(var(--o, .6) * 1.1); transform: scale(1.04); }
   }
-  /* candle flames: a bright core that flickers fast in 8-bit steps */
-  .amb.flame {
-    mix-blend-mode: screen; border-radius: 50%; opacity: .85;
-    background: radial-gradient(circle, #fff6c8 0 20%, rgba(255, 196, 80, .8) 42%, transparent 70%);
-    animation: flame .5s steps(1) infinite; animation-delay: var(--d, 0s);
-  }
-  /* on a bright window a glow vanishes: candles get a solid little pixel flame instead */
-  .amb.flame.solid {
-    mix-blend-mode: normal; opacity: 1; border-radius: 50% 50% 45% 45% / 60% 60% 40% 40%;
-    background: radial-gradient(ellipse at 50% 65%, #fffbe0 0 22%, #ffc23a 45%, #ff7a10 70%, transparent 72%);
-    transform-origin: 50% 100%;
-  }
-  @keyframes flame {
-    0%   { opacity: .9;  transform: scale(1); }
-    33%  { opacity: .55; transform: translateY(-8%) scale(.8, 1.12); }
-    66%  { opacity: 1;   transform: scale(1.15); }
-  }
   /* tree lights: tiny bulbs twinkling one after another */
   .amb.bulb { mix-blend-mode: screen; border-radius: 50%; background: radial-gradient(circle, #fff 0 18%, var(--c) 35%, transparent 70%); animation: bulb 2.4s steps(1) infinite; animation-delay: var(--d, 0s); opacity: .25; }
   @keyframes bulb { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
@@ -277,6 +260,8 @@ const EGGS = [
   { kind: 'candles', box: [302, 727, 53, 55], flames: [[326, 741, 20], [314, 764, 14], [339, 756, 14]] }, // by door 10
   { kind: 'candles', box: [610, 720, 38, 52], flames: [[629, 735, 20]] },                          // by door 11
   { kind: 'candles', box: [764, 720, 47, 62], flames: [[784, 735, 20], [772, 756, 14], [794, 757, 14]] }, // by door 11
+  { kind: 'candles', box: [75, 1262, 60, 68], flames: [[92, 1288, 14], [107, 1278, 16], [122, 1286, 14]] }, // candelabra by door 21
+  { kind: 'candles', box: [616, 1271, 51, 58], flames: [[642, 1307, 18]] },                        // lantern by door 23
 ];
 
 const params = new URLSearchParams(location.search);
@@ -537,8 +522,6 @@ const AMBIENT = {
     [543, 505, 120, .35, 'soft'],                      // the Christmas tree window
     [541, 1243, 46, .35, 'soft'], [543, 840, 70, .3, 'soft'],  // the two wreaths
   ],
-  // small flames that twinkle (candles, the little lantern by door 23): [x, y, size]
-  flames: [[92, 1290, 9, 'solid'], [107, 1280, 10, 'solid'], [122, 1288, 9, 'solid'], [640, 1305, 16]],
   bulbs: [[530, 482, '#ff5a5a'], [553, 500, '#ffd84a'], [522, 522, '#6ad1ff'], [561, 530, '#ff5a5a'], [541, 548, '#ffd84a'], [549, 466, '#9dff7a'], [533, 538, '#6ad1ff']],
 };
 function addAmbient() {
@@ -553,7 +536,6 @@ function addAmbient() {
   AMBIENT.plumes.forEach(([x, y]) => add('smoke', [x - 14, y - 66, 28, 80], '<i></i><i></i><i></i>'));
   AMBIENT.glows.forEach(([x, y, size, o, kind], i) => add('glow' + (kind ? ' ' + kind : ''), [x - size / 2, y - size / 2, size, size], '',
     `--o:${o};--t:${(2.6 + (i * 0.7) % 1.9).toFixed(2)}s;--d:${(-i * 0.83).toFixed(2)}s`));
-  AMBIENT.flames.forEach(([x, y, size, kind], i) => add('flame' + (kind ? ' ' + kind : ''), [x - size / 2, y - size, size, size * 1.5], '', `--d:${(-i * 0.13).toFixed(2)}s`));
   AMBIENT.bulbs.forEach(([x, y, c], i) => add('bulb', [x - 7, y - 7, 14, 14], '', `--c:${c};--d:${(-i * 0.37).toFixed(2)}s`));
   const [cx, cy, r] = AMBIENT.clock;
   const clock = add('clock', [cx - r, cy - r, 2 * r, 2 * r], '<i class="h"></i><i class="m"></i>');
