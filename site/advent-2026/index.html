@@ -56,9 +56,9 @@
     color: var(--mx-accent-shadow);
   }
   .door .inside img { width: 100%; height: 100%; object-fit: cover; }
-  /* a cover (issue #27) fills only the part the open panel leaves visible (about the right two-thirds),
-     so its centred subject isn't hidden behind the panel */
-  .door .inside img.cover { position: absolute; left: 34%; width: 66%; image-rendering: pixelated; }
+  /* a cover (#27) fills the whole opening, partly hidden by the open panel, like a picture
+     behind a real door that's ajar (#39) */
+  .door .inside img.cover { image-rendering: pixelated; }
   .door .inside .mx-icon { position: absolute; --mx-icon-size: clamp(14px, 4vw, 28px); filter: drop-shadow(1px 1px 0 #fff8); }
   .door .inside img + .mx-icon { color: #fff; filter: drop-shadow(2px 2px 0 #000); }
   /* the door panel: a slice of the artwork that swings on its left hinge */

@@ -38,17 +38,18 @@ GRID = 128   # pixel-art grid the cover is snapped to (Gemini draws ~8px pixels 
 
 PROMPT = """\
 You are drawing an icon-like cover picture for one entry in a ukulele club's
-online Advent calendar. It is shown tiny, about 22 x 32 screen pixels behind
-a little door, so it must read at a glance like a game sprite.
+online Advent calendar. It is shown tiny, about 32 x 32 screen pixels behind
+a little door that is ajar (the open door hides its left third), so it must
+read at a glance like a game sprite.
 
 Style: take the palette and pixel style of the attached artwork, not its busy
 composition. 8-bit pixel art, chunky pixels, dark outlines; midnight blue,
 snow cream, fairy-light gold, holly green and berry red.
 
 Composition:
-- ONE subject, drawn large and centred. The door crops the square to a
-  portrait slice, so the subject must fit inside the middle two-thirds of
-  the width while filling most of the height (a tall, upright subject).
+- ONE subject, drawn large and centred, filling most of the square. Keep its
+  most recognisable part in the middle so it still reads with the left edge
+  hidden.
 - A plain, flat midnight-blue background, maybe a few stars. No scenery, no
   landscape, no buildings, no horizon, no frame or border.
 - Strong contrast between the subject and the background; big simple shapes,
@@ -94,25 +95,33 @@ def pixelate(img):
     return small.resize((SIZE, SIZE), Image.Resampling.NEAREST)
 
 
+DOOR_W, DOOR_H, PANEL = 33, 32, 11  # a door on a phone, in CSS px; the open panel hides the left PANEL px
+
+
 def door_view(cover, dpr=3):
-    """The cover as a phone shows it behind an open door: a 22 x 32 CSS px
-    slice from its middle (the page's .door .inside img.cover), at dpr."""
-    w, h = 22 * dpr, 32 * dpr
-    big = cover.resize((h, h), Image.Resampling.LANCZOS)
-    return big.crop(((h - w) // 2, 0, (h - w) // 2 + w, h))
+    """The cover as a phone shows it behind an open door, at dpr: it fills the
+    opening (object-fit: cover) and the open panel hides its left third."""
+    w, h = DOOR_W * dpr, DOOR_H * dpr
+    big = cover.resize((w, w), Image.Resampling.LANCZOS)
+    view = big.crop((0, (w - h) // 2, w, (w - h) // 2 + h))
+    view.paste((31, 77, 43), (0, 0, PANEL * dpr, h))  # the door panel, holly green
+    return view
 
 
 def preview_sheet(covers, path):
     """Each cover full size next to its door view (3x phone, enlarged 2x
     so it's easy to look at, and at 1x)."""
-    cell_w, cell_h = SIZE + 2 * 66 + 22 * 2 + 40, SIZE + 20
+    w3, h3 = DOOR_W * 6, DOOR_H * 6   # 3x, enlarged 2x
+    w1, h1 = DOOR_W * 2, DOOR_H * 2   # 1x, enlarged 2x
+    cell_w, cell_h = SIZE + w3 + w1 + DOOR_W + 50, SIZE + 20
     sheet = Image.new("RGB", (cell_w, cell_h * len(covers)), (11, 18, 48))
     for i, cover in enumerate(covers):
         y = i * cell_h + 10
+        x = SIZE + 20
         sheet.paste(cover, (10, y))
-        sheet.paste(door_view(cover).resize((132, 192), Image.Resampling.NEAREST), (SIZE + 20, y))
-        sheet.paste(door_view(cover, 1).resize((44, 64), Image.Resampling.NEAREST), (SIZE + 172, y))
-        sheet.paste(door_view(cover, 1), (SIZE + 236, y))
+        sheet.paste(door_view(cover).resize((w3, h3), Image.Resampling.NEAREST), (x, y))
+        sheet.paste(door_view(cover, 1).resize((w1, h1), Image.Resampling.NEAREST), (x + w3 + 10, y))
+        sheet.paste(door_view(cover, 1), (x + w3 + w1 + 20, y))
     sheet.save(path)
 
 

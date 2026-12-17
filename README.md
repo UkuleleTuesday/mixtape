@@ -136,9 +136,9 @@ scripts/upload.sh advent-2026
 ```
 
 `--days 3 7 --regenerate` redoes particular days. A cover shows tiny on a
-phone (about 22 × 32 px behind an open door), so the prompt asks for one
-bold, upright subject on a plain night sky; the preview shows each cover at
-that size. A cover you'd rather pick by hand is just a square image in
+phone (about 33 × 32 px, the left third behind the open door panel), so the
+prompt asks for one bold subject on a plain night sky; the preview shows each
+cover at that size, panel included. A cover you'd rather pick by hand is just a square image in
 `media/` named in `cover`. Vertex AI rate-limits image generation, so expect
 about a minute per cover.
 
