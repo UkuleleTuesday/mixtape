@@ -72,7 +72,12 @@ entry sheet, pixel player, and footer.
 - **Pixel player** (`.mx-player` in an `.audio-card`): a square play/pause
   button, a segmented progress bar like a game's health bar with a square
   handle you can drag, and the time in the pixel font. It drives a hidden
-  `<audio>`. The card is framed like a door: ink border, gold inset.
+  `<audio>`. The card is framed like a door: ink border, gold inset. When the
+  entry has a `cover`, it sits on the left like a record sleeve.
+- **Covers** (an entry's `cover`): square pixel art in the theme's palette,
+  one bold subject on a plain background, no text. Behind a door only the
+  part the open panel doesn't hide is shown (about 22 × 32 px on a phone), so
+  a cover must read as a blurry blob at that size.
 - **Footer** (`.mx-footer`): a row of pixel dots, short reading text, and links
   as `.mx-link`: pixel font, blocky underline. Keep link text short.
 
