@@ -1,0 +1,21 @@
+/* Advent Calendar 2026: "8-bit Christmas townhouse".
+ * A snowy pixel-art street at night, 24 doors, fairy-light gold on holly and berry.
+ * Brand rules (fonts, shapes, shadows) come from ../mixtape.css; see DESIGN.md.
+ */
+[data-theme="advent-2026"] {
+  --mx-bg: #0b1230;            /* midnight sky */
+  --mx-bg-2: #16204a;          /* moonlit haze */
+  --mx-text: #fbefd2;          /* snow */
+  --mx-paper: #fbefd2;         /* snow */
+  --mx-ink: #1b1410;           /* chimney soot */
+  --mx-accent: #f6c453;        /* fairy-light gold */
+  --mx-accent-shadow: #5a1010; /* mulled wine */
+  --mx-primary: #1f4d2b;       /* holly green */
+  --mx-on-primary: #fbefd2;
+  --mx-secondary: #9e1b22;     /* berry red */
+  --mx-on-secondary: #fbefd2;
+}
+
+/* Signature thumbnail for this mixtape's card: door 24, cropped from the artwork.
+ * Set here (not as a token) so the url() resolves relative to this file. */
+[data-theme="advent-2026"] .mx-thumb { background-image: url(assets/thumb.webp); }

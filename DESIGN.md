@@ -1,0 +1,140 @@
+# Mixtape design system
+
+Every UT Mixtape page shares one **brand layer** and each mixtape wears its own
+**theme**. The idea: someone opening the Paddy's Day mixtape after the Advent
+calendar should feel it's the same thing in a new outfit.
+
+See it live, with the real CSS, at
+<https://ukuleletuesday.github.io/mixtape/design/>.
+
+| Layer | File | Changes per mixtape? |
+| --- | --- | --- |
+| Brand | `site/mixtape.css` | No |
+| Theme | `site/<mixtape>/theme.css` | Yes: palette, artwork, thumbnail |
+| Page | `site/<mixtape>/index.html` | Yes: its own layout and signature interaction |
+
+## Brand: the 8-bit feel
+
+What stays the same across every mixtape:
+
+- **Type.** Silkscreen (a pixel font) for short things only: headings, labels,
+  buttons, numbers. Nunito for anything people read: messages, performer
+  notes, explanations. A long sentence in the pixel font is hard to read, so if
+  a label wraps, shorten it.
+- **Shape.** Corners are barely softened (`--mx-radius`, 3px). No pills and no
+  circles.
+- **Depth.** Hard offset shadows with no blur (`--mx-shadow`). Blur is kept for
+  real light sources: a glowing door, the dimmed backdrop behind a sheet.
+- **Press.** Buttons and cards shift into their shadow when tapped, like a
+  console button.
+- **Pixel art stays crisp** (`image-rendering: pixelated`). Decoration comes
+  from sprites or crops of the theme's artwork, not emoji. Emoji are smooth OS
+  drawings that change from phone to phone and break the illusion.
+- **Motion** is springy (`--mx-bounce`) and chunky (stepped animations, like
+  the equaliser). Everything stops under `prefers-reduced-motion`.
+- **Tokens only.** Components use `--mx-*` variables, never raw colours, so any
+  theme restyles them.
+- **Voice.** Warm and playful, written like a friend in the group chat: "No
+  peeking! Door 20 opens on 20 December."
+
+Shared components (all in `mixtape.css`): title, button (`.mx-btn`,
+`.nav-btn`), icon button, card (`.mx-card` with `.mx-thumb`), panel
+(`.mx-panel`), toast, entry sheet (`dialog.sheet`: header with day badge,
+message, performer note, media, audio card with equaliser, Prev/Next), and
+footer.
+
+The brand's own palette, used by the home page, is midnight blue, cream and
+**UT gold**: the gold and black of the ukulele logo. Its buttons are gold with
+ink text.
+
+## Theme: one per mixtape
+
+A theme is:
+
+1. **A palette of 11 tokens**, scoped to `[data-theme="<mixtape>"]`:
+
+   | Token | Role |
+   | --- | --- |
+   | `--mx-bg`, `--mx-bg-2` | page background and the glow at its top |
+   | `--mx-text` | text on the background |
+   | `--mx-paper` | surfaces you read on (the entry sheet) |
+   | `--mx-ink` | text on paper, and every hard shadow |
+   | `--mx-accent` | headings, borders, highlights |
+   | `--mx-accent-shadow` | the 2px drop under display headings |
+   | `--mx-primary`, `--mx-on-primary` | buttons, cards, day badge, audio card |
+   | `--mx-secondary`, `--mx-on-secondary` | sheet header, links on paper, small labels |
+
+2. **A signature artwork** in pixel-art style, plus a **square thumbnail**
+   cropped from it for the home page card. The thumbnail is set in `theme.css`
+   on `.mx-thumb`, not as a token: a relative `url()` inside a custom property
+   resolves against the stylesheet that uses it, not the one that defines it.
+3. **A signature interaction**, which lives in the page: Advent has doors you
+   open and push shut. Another mixtape could have a jukebox, a cassette rack or
+   a pot of gold.
+4. **An optional ambient effect**, also in the page: falling pixel snow for
+   Advent. It must switch off under reduced motion.
+
+The page sets `<html data-theme="<mixtape>">`. The home page loads every
+theme's CSS and sets `data-theme` on each card, so each card previews its
+mixtape's look.
+
+### Adding a mixtape
+
+1. Copy `site/advent-2026/theme.css` to `site/<mixtape>/theme.css`, rename the
+   selector and set all 11 tokens.
+2. Make the artwork and a square thumbnail.
+3. Build the page on `../mixtape.css` and `theme.css`, keeping only
+   layout-specific CSS in the page. Reuse the entry sheet for submissions.
+4. Add the theme to `THEMES` in `site/design/index.html`, and a `<link>` to
+   its CSS. Check every component there for contrast: text on primary, on
+   secondary and on paper.
+5. Add its card to `site/index.html`, with `data-theme` and a `<link>` to the
+   theme.
+6. Write its spec below.
+
+## Themes
+
+### Advent 2026: 8-bit Christmas townhouse
+
+- **Concept.** A snowy pixel-art street at night: a row of timber-framed
+  townhouses around a clock tower, with 24 numbered doors. It's the paper
+  advent calendar from childhood, made as a video game.
+- **Palette.**
+
+  | Token | Value | Name |
+  | --- | --- | --- |
+  | `--mx-bg` | `#0b1230` | midnight sky |
+  | `--mx-bg-2` | `#16204a` | moonlit haze |
+  | `--mx-text`, `--mx-paper` | `#fbefd2` | snow |
+  | `--mx-ink` | `#1b1410` | chimney soot |
+  | `--mx-accent` | `#f6c453` | fairy-light gold |
+  | `--mx-accent-shadow` | `#5a1010` | mulled wine |
+  | `--mx-primary` | `#1f4d2b` | holly green |
+  | `--mx-secondary` | `#9e1b22` | berry red |
+
+- **Artwork.** `assets/calendar.webp` (1086×1448), Jérémie's prototype. Door
+  positions are measured onto it in `DOORS`. The card thumbnail
+  (`assets/thumb.webp`) is door 24, the big double door with wreaths.
+- **Signature interaction: the doors.** They behave like a paper calendar.
+  - Tapping a shut door swings it open on its left hinge (a springy 3D rotate)
+    and shows the day in the entry sheet.
+  - Tapping an open door pushes it shut, with no sheet.
+  - An open door stays ajar, showing a thumbnail of what's inside.
+  - Door states need no legend:
+    - **New:** a gold glow that pulses.
+    - **Today:** a brighter glow and a TODAY tag.
+    - **Opened:** ajar.
+    - **Shut again:** a plain closed door, with no glow.
+    - **Not yet:** frosted, greyed out.
+  - Tapping a locked door gives a playful toast instead of an error.
+- **Ambient.** Pixel snow: square flakes, 2–3px, drifting.
+- **Voice.** "No peeking!", "Missed a day? Just tap its door." The page shows
+  the organiser's announcements and the performers' notes word for word.
+
+## Known gaps
+
+- The audio player is the browser's own. In Chrome it's squared off to match,
+  but it's still a native control. A custom pixel player (play button, chunky
+  progress bar) would complete the look.
+- The page scripts (entry sheet rendering, toast) still live in the Advent
+  page. Move them into a shared script when a second mixtape needs them.

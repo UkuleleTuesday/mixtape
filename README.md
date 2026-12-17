@@ -18,9 +18,12 @@ Static pages, no build step, no backend.
 ```
 site/
   index.html                 list of challenges
+  mixtape.css                brand layer shared by every page (see DESIGN.md)
+  design/index.html          living design system page
   advent-2026/
     index.html               the Advent calendar page
-    assets/calendar.webp     its artwork
+    theme.css                its theme: palette tokens and thumbnail
+    assets/calendar.webp     its artwork (thumb.webp: card thumbnail)
     data/submissions.json    one entry per day (git-ignored, lives in the bucket)
     media/                   recordings (git-ignored, live in the bucket)
 scripts/
@@ -28,7 +31,8 @@ scripts/
   upload.sh                  upload a challenge's data/ and media/ to the bucket
 ```
 
-A new challenge is a new folder under `site/` plus a link in `site/index.html`.
+A new challenge is a new folder under `site/` with its own `theme.css`, plus a
+card in `site/index.html`. How to design one: [DESIGN.md](DESIGN.md).
 In the bucket it lives under `gs://ut-mixtape/<challenge>/`.
 
 ## Hosting and privacy

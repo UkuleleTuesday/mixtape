@@ -4,54 +4,42 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b1230">
 <title>Ukulele Tuesday Mixtape</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mixtape.css">
+<!-- one theme per challenge: each card wears its mixtape's look -->
+<link rel="stylesheet" href="advent-2026/theme.css">
 <style>
-  body {
-    margin: 0; min-height: 100svh; display: grid; place-items: center; padding: 24px; box-sizing: border-box;
-    background: #0b1230; color: #fbefd2; font-family: Nunito, system-ui, sans-serif;
-  }
+  body { min-height: 100svh; display: grid; place-items: center; padding: 24px; }
   main { max-width: 480px; width: 100%; }
-  h1 { font: 700 clamp(22px, 6vw, 32px) Silkscreen, monospace; color: #f6c453; text-shadow: 2px 2px 0 #5a1010; margin: 0 0 4px; }
-  p { margin: 0 0 24px; opacity: .85; }
-  ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
-  a {
-    display: flex; align-items: center; gap: 14px; text-decoration: none; color: inherit;
-    background: #1f4d2b; border: 3px solid #f6c453; border-radius: 8px; padding: 14px 16px; box-shadow: 4px 4px 0 #000;
-  }
-  a:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #000; }
-  .emoji { font-size: 30px; }
-  b { display: block; font-size: 18px; }
-  small { opacity: .8; }
-  section { margin-top: 32px; padding: 16px 18px; border: 2px dashed rgba(246,196,83,.5); border-radius: 8px; background: rgba(0,0,0,.25); }
-  section h2 { font: 700 15px Silkscreen, monospace; color: #f6c453; margin: 0 0 10px; }
-  section ul { display: block; padding-left: 18px; list-style: disc; }
-  section li { margin: 0 0 8px; line-height: 1.45; font-size: 15px; }
-  section a.mail {
-    display: inline-flex; margin-top: 6px; padding: 10px 14px; font-weight: 700; font-size: 15px;
-    background: #9e1b22; border-color: #f6c453;
-  }
+  .intro { margin: 6px 0 24px; opacity: .85; }
+  .mixtapes { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+  #privacy { margin-top: 32px; }
+  #privacy ul { padding-left: 18px; margin: 0 0 14px; }
+  #privacy li { margin: 0 0 8px; line-height: 1.45; font-size: 15px; }
+  #privacy .aside { margin: 12px 0 0; font-size: 13px; opacity: .75; }
 </style>
 </head>
 <body>
 <main>
-  <h1>UT Mixtape</h1>
-  <p>Songs recorded and shared by the Ukulele Tuesday community.</p>
-  <ul>
-    <li><a href="advent-2026/"><span class="emoji">🎄</span><span><b>Advent Calendar 2026</b><small>A song a day, 1–24 December</small></span></a></li>
+  <h1 class="mx-title">UT Mixtape</h1>
+  <p class="intro">Songs recorded and shared by the Ukulele Tuesday community.</p>
+  <ul class="mixtapes">
+    <li><a class="mx-card" data-theme="advent-2026" href="advent-2026/"><span class="mx-thumb" aria-hidden="true"></span><span><b>Advent Calendar 2026</b><small>A song a day, 1–24 December</small></span></a></li>
   </ul>
 
-  <section id="privacy" aria-labelledby="privacy-title">
+  <section class="mx-panel" id="privacy" aria-labelledby="privacy-title">
     <h2 id="privacy-title">Your recordings</h2>
     <ul>
       <li>Sending an entry to a challenge means it appears here, with your name and message.</li>
       <li>These pages are shared through the UT WhatsApp group. They're not listed anywhere and search engines are asked to skip them, but anyone with the link can listen, like a forwarded WhatsApp message.</li>
       <li>Want your recording taken down, your name changed, or your entry kept to WhatsApp only? Just ask. Removing it deletes the file for good.</li>
     </ul>
-    <a class="mail" href="mailto:dev@ukuleletuesday.ie?subject=Mixtape%3A%20change%20or%20remove%20my%20recording&body=Challenge%20and%20day%3A%20%0AWhat%20to%20change%20(remove%20it%2C%20change%20my%20name%2C%20...)%3A%20">✉️ Ask to change or remove mine</a>
-    <p style="margin:10px 0 0;font-size:13px;opacity:.75">Or tell the challenge's organiser, or anyone on the UT exec.</p>
+    <a class="mx-btn" href="mailto:dev@ukuleletuesday.ie?subject=Mixtape%3A%20change%20or%20remove%20my%20recording&body=Challenge%20and%20day%3A%20%0AWhat%20to%20change%20(remove%20it%2C%20change%20my%20name%2C%20...)%3A%20">Change or remove mine ▶</a>
+    <p class="aside">Or tell the challenge's organiser, or anyone on the UT exec.</p>
   </section>
 </main>
 </body>

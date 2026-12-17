@@ -1,0 +1,198 @@
+/* UT Mixtape: the brand layer every mixtape page shares.
+ *
+ * Two layers (see DESIGN.md):
+ *   1. Brand (this file): fonts, shape, shadows, motion rules and the shared components.
+ *      The same for every mixtape, so the pages feel like one family.
+ *   2. Theme (site/<challenge>/theme.css): the palette and the signature artwork for one
+ *      mixtape, scoped to [data-theme="<challenge>"]. A page sets it on <html>; the home
+ *      page sets it on each challenge's card.
+ *
+ * Components only use the --mx-* tokens, never raw colours.
+ */
+
+/* ---------- brand defaults (the Mixtape home's own look) ---------- */
+:root {
+  /* palette: a theme overrides these */
+  --mx-bg: #0b1230;          /* page background, top of the gradient */
+  --mx-bg-2: #16204a;        /* lighter glow at the top of the page */
+  --mx-text: #fbefd2;        /* text on the background */
+  --mx-paper: #fbefd2;       /* surfaces you read on (entry sheet) */
+  --mx-ink: #1b1410;         /* text on paper; every hard shadow */
+  --mx-accent: #f6c453;      /* headings, borders, highlights */
+  --mx-accent-shadow: #5a1010; /* the 2px drop under display headings */
+  --mx-primary: #f6c453;     /* buttons and cards: UT gold, like the ukulele logo */
+  --mx-on-primary: #1b1410;
+  --mx-secondary: #9e1b22;   /* sheet header, links on paper, labels */
+  --mx-on-secondary: #fbefd2;
+
+  /* brand constants: themes shouldn't need to touch these */
+  --mx-font-display: Silkscreen, monospace;  /* pixel font: headings, labels, buttons only */
+  --mx-font-body: Nunito, system-ui, sans-serif; /* anything people read */
+  --mx-radius: 3px;          /* 8-bit: corners are barely softened, never round */
+  --mx-border: 3px;
+  --mx-shadow: 4px 4px 0 var(--mx-ink);       /* hard offset shadow, no blur */
+  --mx-shadow-pressed: 1px 1px 0 var(--mx-ink);
+  --mx-bounce: cubic-bezier(.3, 1.4, .5, 1);  /* springy, toy-like motion */
+}
+
+/* ---------- base ---------- */
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  background: radial-gradient(ellipse at 50% 0%, var(--mx-bg-2), var(--mx-bg) 70%) fixed var(--mx-bg);
+  color: var(--mx-text);
+  font-family: var(--mx-font-body);
+  -webkit-tap-highlight-color: transparent;
+}
+:focus-visible { outline: 3px dashed var(--mx-text); outline-offset: 3px; }
+
+/* pixel-art images stay crisp at any size */
+.mx-pixel { image-rendering: pixelated; }
+
+/* ---------- type ---------- */
+.mx-title {
+  font: 700 var(--mx-title-size, clamp(22px, 6vw, 32px))/1.1 var(--mx-font-display);
+  color: var(--mx-accent); text-shadow: 2px 2px 0 var(--mx-accent-shadow); margin: 0;
+}
+.mx-title small {
+  display: block; font-size: .62em; font-weight: 400; letter-spacing: .04em;
+  color: var(--mx-text); text-shadow: none;
+}
+.mx-label { font: 700 13px var(--mx-font-display); color: var(--mx-accent); letter-spacing: .02em; }
+
+/* ---------- buttons ---------- */
+.mx-btn, .nav-btn {
+  display: inline-flex; align-items: center; gap: 8px; text-decoration: none; cursor: pointer;
+  font: 700 13px var(--mx-font-display);
+  background: var(--mx-primary); color: var(--mx-on-primary);
+  border: 0; border-radius: var(--mx-radius); padding: 10px 14px;
+  box-shadow: var(--mx-shadow);
+}
+.mx-btn--secondary { background: var(--mx-secondary); color: var(--mx-on-secondary); }
+.mx-btn:disabled, .nav-btn:disabled { opacity: .3; cursor: default; }
+.mx-btn:not(:disabled):active, .nav-btn:not(:disabled):active { transform: translate(3px, 3px); box-shadow: var(--mx-shadow-pressed); }
+
+/* square close/icon button */
+.icon-btn {
+  border: 0; border-radius: var(--mx-radius); cursor: pointer; flex: none;
+  width: 40px; height: 40px; font: 700 24px/1 var(--mx-font-body); /* glyphs like × read badly in the pixel font */
+  background: rgba(0,0,0,.25); color: inherit;
+}
+.icon-btn:hover { background: rgba(0,0,0,.45); }
+
+/* ---------- card: a link to a mixtape, wearing that mixtape's theme ---------- */
+.mx-card {
+  display: flex; align-items: center; gap: 14px; text-decoration: none;
+  background: var(--mx-primary); color: var(--mx-on-primary);
+  border: var(--mx-border) solid var(--mx-accent); border-radius: var(--mx-radius);
+  padding: 12px 16px 12px 12px; box-shadow: var(--mx-shadow);
+}
+.mx-card:active { transform: translate(3px, 3px); box-shadow: var(--mx-shadow-pressed); }
+.mx-card .mx-thumb {
+  width: 56px; height: 56px; flex: none; border: 2px solid var(--mx-accent); border-radius: var(--mx-radius);
+  background: var(--mx-ink) center / cover no-repeat; image-rendering: pixelated; /* image set by the theme */
+}
+.mx-card b { display: block; font-size: 18px; }
+.mx-card small { opacity: .85; }
+
+/* ---------- panel: a boxed aside on the background ---------- */
+.mx-panel {
+  padding: 16px 18px; border: 2px dashed color-mix(in srgb, var(--mx-accent) 50%, transparent);
+  border-radius: var(--mx-radius); background: rgba(0,0,0,.25);
+}
+.mx-panel h2 { font: 700 15px var(--mx-font-display); color: var(--mx-accent); margin: 0 0 10px; }
+
+/* ---------- toast ---------- */
+.toast {
+  position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); z-index: 30;
+  transform: translate(-50%, calc(100% + 60px)); transition: transform .3s var(--mx-bounce);
+  background: var(--mx-ink); color: var(--mx-text); border: 2px solid var(--mx-accent);
+  padding: 10px 16px; border-radius: var(--mx-radius); font-weight: 700;
+  max-width: calc(100% - 32px); text-align: center; box-shadow: 4px 4px 0 rgba(0,0,0,.5);
+}
+.toast.show { transform: translate(-50%, 0); }
+
+/* ---------- entry sheet: one submission (message, note, media) ---------- */
+dialog.sheet {
+  border: 0; padding: 0; color: var(--mx-ink);
+  width: min(560px, 100%); max-height: min(92svh, 900px);
+  background: var(--mx-paper); border-radius: var(--mx-radius);
+  box-shadow: 0 0 0 4px var(--mx-secondary), 0 0 0 8px var(--mx-accent), 0 30px 80px rgba(0,0,0,.7);
+  overflow: hidden; display: none; flex-direction: column;
+}
+dialog.sheet:focus { outline: none; } /* it takes focus when opened, so the close button doesn't flash a ring */
+dialog.sheet[open] { display: flex; animation: mx-pop .35s var(--mx-bounce); }
+dialog.sheet::backdrop { background: rgba(5,8,25,.75); backdrop-filter: blur(3px); }
+@keyframes mx-pop { from { transform: scale(.85) translateY(30px); opacity: 0; } }
+@media (max-width: 600px) {
+  dialog.sheet {
+    margin: auto 0 0; width: 100%; max-width: 100%; max-height: 94svh;
+    border-radius: var(--mx-radius) var(--mx-radius) 0 0;
+    box-shadow: 0 -4px 0 var(--mx-accent), 0 -30px 80px rgba(0,0,0,.6);
+  }
+  @keyframes mx-pop { from { transform: translateY(100%); } }
+}
+.sheet-head {
+  display: flex; align-items: center; gap: 12px; padding: 14px 14px 12px 16px;
+  background: var(--mx-secondary); color: var(--mx-on-secondary);
+  background-image: repeating-linear-gradient(90deg, transparent 0 18px, rgba(255,255,255,.06) 18px 36px);
+}
+.daynum {
+  font: 700 28px/1 var(--mx-font-display); color: var(--mx-accent);
+  background: var(--mx-primary); border: var(--mx-border) solid var(--mx-accent); border-radius: var(--mx-radius);
+  min-width: 54px; height: 54px; display: grid; place-items: center; box-shadow: 3px 3px 0 rgba(0,0,0,.4);
+}
+.sheet-head .titles { flex: 1; min-width: 0; }
+.sheet-head h2 { margin: 0; font-size: 19px; line-height: 1.2; }
+.sheet-head .by { font-size: 14px; opacity: .9; }
+.sheet-head .date { font-size: 12px; opacity: .75; }
+.sheet-body { padding: 16px; overflow-y: auto; display: grid; gap: 14px; }
+.sheet-body p.message { margin: 0; font-size: 16px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.sheet-body blockquote {
+  margin: 0; padding: 10px 14px; border-left: 4px solid var(--mx-accent);
+  background: color-mix(in srgb, var(--mx-primary) 8%, transparent);
+  border-radius: 0 var(--mx-radius) var(--mx-radius) 0; font-style: italic; line-height: 1.45;
+}
+.sheet-body blockquote::before {
+  content: "From the performer"; display: block; margin-bottom: 4px;
+  font: 700 11px var(--mx-font-display); font-style: normal; color: var(--mx-secondary);
+}
+.sheet-body .links a { color: var(--mx-secondary); font-weight: 700; }
+.sheet-foot {
+  display: flex; justify-content: space-between; gap: 10px;
+  padding: 10px 14px max(12px, env(safe-area-inset-bottom));
+  border-top: 2px dashed color-mix(in srgb, var(--mx-secondary) 30%, transparent);
+}
+.sheet-foot .nav-btn { box-shadow: 3px 3px 0 var(--mx-ink); }
+
+/* media */
+.media video, .media iframe, .media img {
+  display: block; width: 100%; border-radius: var(--mx-radius); background: #000; max-height: 62svh;
+}
+.media iframe { aspect-ratio: 16 / 9; border: 0; height: auto; }
+.media audio { width: 100%; display: block; border-radius: var(--mx-radius); }
+.media audio::-webkit-media-controls-enclosure { border-radius: var(--mx-radius); background: var(--mx-paper); }
+.media.audio-card {
+  background: var(--mx-primary); color: var(--mx-on-primary); border-radius: var(--mx-radius);
+  padding: 14px; display: grid; gap: 10px;
+  box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--mx-accent) 50%, transparent);
+}
+.media.audio-card .label { font: 700 13px var(--mx-font-display); color: var(--mx-accent); display: flex; gap: 8px; align-items: center; }
+/* little 8-bit equaliser that dances while audio plays */
+.eq { display: inline-flex; gap: 2px; align-items: flex-end; height: 14px; }
+.eq i { width: 3px; background: var(--mx-accent); height: 30%; }
+.playing .eq i { animation: mx-eq .8s steps(4) infinite; }
+.eq i:nth-child(2) { animation-delay: -.2s !important; }
+.eq i:nth-child(3) { animation-delay: -.5s !important; }
+.eq i:nth-child(4) { animation-delay: -.35s !important; }
+@keyframes mx-eq { 50% { height: 100%; } }
+
+/* ---------- footer ---------- */
+.mx-footer { text-align: center; font-size: 12px; padding: 8px 16px 24px; color: color-mix(in srgb, var(--mx-text) 65%, transparent); }
+.mx-footer a { color: var(--mx-accent); }
+.mx-footer nav { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-top: 6px; }
+
+/* ---------- motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
