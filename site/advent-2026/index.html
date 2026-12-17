@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex, nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Jersey+15&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../mixtape.css">
 <link rel="stylesheet" href="theme.css">
 <style>
@@ -53,11 +53,11 @@
     background: radial-gradient(circle at 50% 45%, #fff3b8, #f6b73c 55%, #9a5a12);
     display: grid; place-items: center;
     box-shadow: inset 0 0 10px rgba(80,30,0,.8);
-    color: var(--mx-accent-shadow); font-family: Silkscreen, monospace; font-size: clamp(10px, 3vw, 20px);
+    color: var(--mx-accent-shadow);
   }
   .door .inside img { width: 100%; height: 100%; object-fit: cover; }
-  .door .inside .icon { position: absolute; font-size: clamp(14px, 4.5vw, 30px); filter: drop-shadow(1px 1px 0 #fff8); }
-  .door .inside img + .icon { color: #fff; filter: drop-shadow(0 0 3px #000); }
+  .door .inside .mx-icon { position: absolute; --mx-icon-size: clamp(14px, 4vw, 28px); filter: drop-shadow(1px 1px 0 #fff8); }
+  .door .inside img + .mx-icon { color: #fff; filter: drop-shadow(2px 2px 0 #000); }
   /* the door panel: a slice of the artwork that swings on its left hinge */
   .door .panel {
     position: absolute; inset: 0;
@@ -85,7 +85,7 @@
   .door.today::before {
     content: "TODAY"; position: absolute; z-index: 2; left: 50%; top: -14%;
     transform: translate(-50%, -50%);
-    font: 700 clamp(7px, 1.8vw, 11px) Silkscreen, monospace; color: var(--mx-ink);
+    font: 700 clamp(7px, 1.8vw, 11px) var(--mx-font-display); color: var(--mx-ink);
     background: var(--mx-accent); padding: 2px 5px; border-radius: 2px; box-shadow: 2px 2px 0 var(--mx-accent-shadow);
     pointer-events: none;
   }
@@ -122,26 +122,28 @@
   <div class="calendar" id="calendar" role="group" aria-label="Advent calendar doors"></div>
 </main>
 
-<footer class="mx-footer">Recorded and shared by the Ukulele Tuesday community.
-  <nav><span>Want to change or remove your recording? <a href="../#privacy">Let us know.</a></span></nav>
+<footer class="mx-footer">
+  <p>Recorded and shared by the Ukulele Tuesday community.</p>
+  <p>Want to change or remove your recording? <a class="mx-link" href="../#privacy">Let us know <i class="mx-icon mx-icon--play"></i></a></p>
 </footer>
 
 <div class="toast" id="toast" role="status"></div>
 
 <dialog class="sheet" id="sheet" aria-labelledby="sheet-title" tabindex="-1">
   <div class="sheet-head">
+    <span class="sheet-lights" aria-hidden="true"></span>
     <div class="daynum" id="sheet-day"></div>
     <div class="titles">
       <h2 id="sheet-title"></h2>
       <div class="by" id="sheet-by"></div>
       <div class="date" id="sheet-date"></div>
     </div>
-    <button class="icon-btn" id="sheet-close" aria-label="Close">×</button>
+    <button class="icon-btn" id="sheet-close" aria-label="Close"><i class="mx-icon mx-icon--close"></i></button>
   </div>
   <div class="sheet-body" id="sheet-body"></div>
   <div class="sheet-foot">
-    <button class="nav-btn" id="prev">◀ Prev</button>
-    <button class="nav-btn" id="next">Next ▶</button>
+    <button class="nav-btn" id="prev"><i class="mx-icon mx-icon--prev"></i>Prev</button>
+    <button class="nav-btn" id="next">Next<i class="mx-icon mx-icon--play"></i></button>
   </div>
 </dialog>
 
@@ -210,8 +212,8 @@ function insideFor(d) {
   const first = s.media?.[0] || {};
   const thumb = (first.poster && asset(first.poster)) || (first.type === 'image' ? asset(first.src) : null) ||
     (first.type === 'youtube' ? `https://i.ytimg.com/vi/${youtubeId(first.src)}/mqdefault.jpg` : null);
-  const icon = { audio: '♪', video: '▶', youtube: '▶', image: '★' }[first.type] || '★';
-  return `${thumb ? `<img src="${esc(thumb)}" alt="" loading="lazy">` : ''}<span class="icon">${icon}</span>`;
+  const icon = { audio: 'note', video: 'play', youtube: 'play', image: 'star' }[first.type] || 'star';
+  return `${thumb ? `<img src="${esc(thumb)}" alt="" loading="lazy">` : ''}<i class="mx-icon mx-icon--${icon}"></i>`;
 }
 
 function render() {
@@ -271,7 +273,10 @@ function mediaHtml(m) {
   switch (m.type) {
     case 'audio':
       return `<div class="media audio-card"><div class="label"><span class="eq"><i></i><i></i><i></i><i></i></span>${esc(m.label || 'Listen')}</div>
-              <audio controls preload="metadata" src="${esc(asset(m.src))}"></audio></div>`;
+              <div class="mx-player"><button class="mx-play" aria-label="Play"><i class="mx-icon mx-icon--play"></i></button>
+              <input class="mx-seek" type="range" min="0" max="0" step="1" value="0" aria-label="Position in the song">
+              <span class="mx-time">0:00</span></div>
+              <audio preload="metadata" src="${esc(asset(m.src))}"></audio></div>`;
     case 'video':
       return `<div class="media"><video controls playsinline preload="metadata" src="${esc(asset(m.src))}" ${m.poster ? `poster="${esc(asset(m.poster))}"` : ''}></video></div>`;
     case 'youtube':
@@ -282,6 +287,34 @@ function mediaHtml(m) {
     default:
       return '';
   }
+}
+
+const clock = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+
+/** Wires an audio card's pixel player (play button, seek bar, time) to its hidden <audio>. */
+function pixelPlayer(card) {
+  const audio = card.querySelector('audio'), btn = card.querySelector('.mx-play'),
+    seek = card.querySelector('.mx-seek'), time = card.querySelector('.mx-time');
+  const show = () => {
+    const d = audio.duration || 0, t = audio.currentTime;
+    if (!seek.matches(':active')) seek.value = t; // don't fight a drag
+    seek.max = Math.floor(d);
+    seek.style.setProperty('--p', d ? `${(t / d) * 100}%` : '0%');
+    seek.setAttribute('aria-valuetext', d ? `${clock(t)} of ${clock(d)}` : clock(t));
+    time.textContent = d ? `${clock(t)} / ${clock(d)}` : clock(t);
+  };
+  const playing = (on) => {
+    card.classList.toggle('playing', on);
+    btn.setAttribute('aria-label', on ? 'Pause' : 'Play');
+    btn.firstElementChild.className = `mx-icon mx-icon--${on ? 'pause' : 'play'}`;
+  };
+  btn.addEventListener('click', () => (audio.paused ? audio.play() : audio.pause()));
+  seek.addEventListener('input', () => { audio.currentTime = +seek.value; show(); });
+  audio.addEventListener('loadedmetadata', show);
+  audio.addEventListener('timeupdate', show);
+  audio.addEventListener('play', () => playing(true));
+  audio.addEventListener('pause', () => playing(false));
+  audio.addEventListener('ended', () => { audio.currentTime = 0; show(); });
 }
 
 let current = null;
@@ -296,11 +329,10 @@ function openSheet(d) {
     (s.message ? `<p class="message">${esc(s.message)}</p>` : '') +
     (s.note ? `<blockquote>${esc(s.note)}</blockquote>` : '') +
     (s.media || []).map(mediaHtml).join('') +
-    (s.links?.length ? `<p class="links">${s.links.map((l) => `<a href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join(' · ')}</p>` : '');
+    (s.links?.length ? `<p class="links">${s.links.map((l) => `<a href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)}<i class="mx-icon mx-icon--out" aria-hidden="true"></i></a>`).join(' · ')}</p>` : '');
   $('sheet-body').scrollTop = 0;
+  $('sheet-body').querySelectorAll('.audio-card').forEach(pixelPlayer);
   $('sheet-body').querySelectorAll('audio, video').forEach((el) => {
-    const card = el.closest('.audio-card');
-    if (card) { el.addEventListener('play', () => card.classList.add('playing')); el.addEventListener('pause', () => card.classList.remove('playing')); }
     // only one thing plays at a time
     el.addEventListener('play', () => $('sheet-body').querySelectorAll('audio, video').forEach((o) => o !== el && o.pause()));
   });
@@ -330,7 +362,7 @@ $('sheet-close').addEventListener('click', closeSheet);
 $('prev').addEventListener('click', () => step(-1));
 $('next').addEventListener('click', () => step(1));
 document.addEventListener('keydown', (e) => {
-  if (!$('sheet').open) return;
+  if (!$('sheet').open || e.target.matches('input')) return; // the seek bar uses the arrow keys itself
   if (e.key === 'ArrowLeft') step(-1);
   if (e.key === 'ArrowRight') step(1);
 });
