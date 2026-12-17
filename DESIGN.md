@@ -148,8 +148,7 @@ mixtape's look.
 
   | Token | Value | Name |
   | --- | --- | --- |
-  | `--mx-bg` | `#0b1230` | midnight sky |
-  | `--mx-bg-2` | `#16204a` | moonlit haze |
+  | `--mx-bg`, `--mx-bg-2` | `#02144b` | midnight sky (the artwork's sky, flat, so the painting has no visible edge) |
   | `--mx-text`, `--mx-paper` | `#fbefd2` | snow |
   | `--mx-ink` | `#1b1410` | chimney soot |
   | `--mx-accent` | `#f6c453` | fairy-light gold |
