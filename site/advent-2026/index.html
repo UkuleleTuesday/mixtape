@@ -181,6 +181,22 @@
   .amb.clock .h { width: 8%; height: 30%; }
   .amb.clock .m { width: 6%; height: 44%; }
   .amb.clock::after { content: ""; position: absolute; left: 50%; top: 50%; width: 12%; height: 12%; background: #1b1410; transform: translate(-50%, -50%); }
+  /* light sources: a warm glow that breathes and flickers gently, each out of step */
+  .amb.glow {
+    border-radius: 50%; mix-blend-mode: screen; opacity: var(--o, .6);
+    background: radial-gradient(circle, rgba(255, 226, 140, .9) 0 12%, rgba(255, 190, 80, .45) 35%, transparent 68%);
+    animation: lamp var(--t, 3.2s) steps(6) infinite; animation-delay: var(--d, 0s);
+  }
+  .amb.glow.soft { background: radial-gradient(circle, rgba(255, 220, 140, .5), transparent 65%); }
+  @keyframes lamp {
+    0%, 100% { opacity: calc(var(--o, .6) * .75); transform: scale(.94); }
+    40% { opacity: var(--o, .6); transform: scale(1); }
+    55% { opacity: calc(var(--o, .6) * .6); }
+    70% { opacity: calc(var(--o, .6) * 1.1); transform: scale(1.04); }
+  }
+  /* tree lights: tiny bulbs twinkling one after another */
+  .amb.bulb { mix-blend-mode: screen; border-radius: 50%; background: radial-gradient(circle, #fff 0 18%, var(--c) 35%, transparent 70%); animation: bulb 2.4s steps(1) infinite; animation-delay: var(--d, 0s); opacity: .25; }
+  @keyframes bulb { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { .amb.star, .amb.smoke { display: none; } }
 
   /* ambient: pixel snow */
@@ -496,6 +512,15 @@ const AMBIENT = {
   stars: [[193, 36], [385, 30], [679, 58], [892, 25], [1044, 20]],
   plumes: [[450, 65], [742, 107]],      // where each painted smoke plume ends: puffs carry on from there
   clock: [543, 210, 27],                // centre and radius of the cream face, inside the ticks
+  // light sources: [x, y, glow diameter, strength 0-1, 'soft' for non-lamps]
+  glows: [
+    [542, 925, 70, .7], [543, 1123, 70, .75],          // the tower lantern and the one over the front door
+    [812, 1253, 64, .75], [1032, 1253, 64, .75],       // street lanterns either side of door 24
+    [105, 1298, 70, .6], [640, 1293, 60, .6],          // candle and lantern windows on the bottom row
+    [543, 505, 120, .35, 'soft'],                      // the Christmas tree window
+    [541, 1243, 46, .35, 'soft'], [543, 840, 70, .3, 'soft'],  // the two wreaths
+  ],
+  bulbs: [[530, 482, '#ff5a5a'], [553, 500, '#ffd84a'], [522, 522, '#6ad1ff'], [561, 530, '#ff5a5a'], [541, 548, '#ffd84a'], [549, 466, '#9dff7a'], [533, 538, '#6ad1ff']],
 };
 function addAmbient() {
   const cal = $('calendar');
@@ -507,6 +532,9 @@ function addAmbient() {
   };
   AMBIENT.stars.forEach(([x, y], i) => add('star', [x - 16, y - 16, 32, 32], '', `animation-delay:${-i * 1.9}s`));
   AMBIENT.plumes.forEach(([x, y]) => add('smoke', [x - 14, y - 66, 28, 80], '<i></i><i></i><i></i>'));
+  AMBIENT.glows.forEach(([x, y, size, o, kind], i) => add('glow' + (kind ? ' ' + kind : ''), [x - size / 2, y - size / 2, size, size], '',
+    `--o:${o};--t:${(2.6 + (i * 0.7) % 1.9).toFixed(2)}s;--d:${(-i * 0.83).toFixed(2)}s`));
+  AMBIENT.bulbs.forEach(([x, y, c], i) => add('bulb', [x - 7, y - 7, 14, 14], '', `--c:${c};--d:${(-i * 0.37).toFixed(2)}s`));
   const [cx, cy, r] = AMBIENT.clock;
   const clock = add('clock', [cx - r, cy - r, 2 * r, 2 * r], '<i class="h"></i><i class="m"></i>');
   const tickClock = () => {
