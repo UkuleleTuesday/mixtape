@@ -7,19 +7,19 @@
 <title>UT Mixtape: design system</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Jersey+15&display=swap" rel="stylesheet">
 <!-- The real stylesheets the site uses, so this page can't drift from it. -->
 <link rel="stylesheet" href="../mixtape.css">
 <link rel="stylesheet" href="../advent-2026/theme.css">
 <style>
-  body { padding: 24px 16px 48px; line-height: 1.5; }
+  body { padding: 24px 16px 48px; }
   .wrap { max-width: 920px; margin: 0 auto; }
   .lede { opacity: .85; max-width: 62ch; }
   h2.sec { font: 700 16px var(--mx-font-display); color: var(--mx-accent); margin: 40px 0 12px; }
-  h3 { font-size: 16px; margin: 18px 0 8px; }
+  h3 { font-size: 20px; margin: 18px 0 8px; }
   code { font-size: .9em; background: rgba(0,0,0,.3); padding: 1px 5px; border-radius: var(--mx-radius); }
   .layers { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
-  .layers .mx-panel p { margin: 0; font-size: 14px; }
+  .layers .mx-panel p { margin: 0; font-size: 18px; }
   .rules { padding-left: 18px; }
   .rules li { margin-bottom: 6px; }
 
@@ -32,9 +32,9 @@
     color: var(--mx-text); border-radius: var(--mx-radius); padding: 20px;
     box-shadow: 0 0 0 2px rgba(255,255,255,.12);
   }
-  .concept { margin: 0 0 16px; font-size: 15px; }
+  .concept { margin: 0 0 16px; font-size: 19px; }
   .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
-  .swatch { background: rgba(0,0,0,.3); border-radius: var(--mx-radius); overflow: hidden; font-size: 12px; }
+  .swatch { background: rgba(0,0,0,.3); border-radius: var(--mx-radius); overflow: hidden; font-size: 16px; }
   .swatch i { display: block; height: 44px; box-shadow: inset 0 -2px 0 rgba(0,0,0,.25); }
   .swatch div { padding: 6px 8px; }
   .swatch b { display: block; font-family: var(--mx-font-display); font-size: 11px; }
@@ -46,7 +46,7 @@
   .stage .toast { position: static; transform: none; display: inline-block; }
   .stage dialog.sheet { position: static; display: flex; margin: 0; width: 100%; max-height: none; animation: none; }
   .type-specimen .display { font: 700 28px var(--mx-font-display); color: var(--mx-accent); text-shadow: 2px 2px 0 var(--mx-accent-shadow); }
-  .type-specimen .body { font-size: 16px; }
+  .type-specimen .body { font-size: 20px; }
   .shape { width: 64px; height: 44px; background: var(--mx-primary); border-radius: var(--mx-radius); box-shadow: var(--mx-shadow); }
 </style>
 </head>
@@ -72,7 +72,7 @@
     <li><b>The mixtape's main view is the reference</b> (for Advent, the calendar). Anything that opens on top of it,
       like the entry sheet, is built from the same world: its frame, snow, lights and doors. If this page disagrees with
       the main view, the main view wins.</li>
-    <li><b>Pixel font for short things only:</b> headings, labels, buttons, numbers. Anything people read (messages, notes, explanations) is in the body font.</li>
+    <li><b>Pixel font for short things only:</b> headings, labels, buttons, numbers. Anything people read (messages, notes, explanations) is in Jersey 15, a readable pixel font. No smooth web fonts.</li>
     <li><b>Corners are barely softened</b> (<code>--mx-radius</code>, 3px). No pills, no circles.</li>
     <li><b>Shadows are hard and offset</b> (<code>--mx-shadow</code>), never blurred, except real light sources: glowing doors, the dimmed backdrop.</li>
     <li><b>Buttons press in:</b> on tap they shift into their shadow, like a console button.</li>
@@ -86,7 +86,7 @@
   </ul>
   <div class="row type-specimen">
     <span class="display">Silkscreen 123</span>
-    <span class="body">Nunito: for everything people read.</span>
+    <span class="body">Jersey 15: a readable pixel font for everything people read.</span>
     <span class="shape" title="radius + hard shadow"></span>
   </div>
 
@@ -116,7 +116,7 @@
         <a class="mx-card" href="#" id="demo-card" onclick="return false"><span class="mx-thumb" aria-hidden="true"></span><span><b>Mixtape name</b><small>When and what</small></span></a>
 
         <span class="mx-label" style="margin-top:24px">Panel</span>
-        <section class="mx-panel"><h2>Panel heading</h2><p style="margin:0;font-size:14px">An aside on the page background, e.g. the privacy note.</p></section>
+        <section class="mx-panel"><h2>Panel heading</h2><p style="margin:0;font-size:18px">An aside on the page background, e.g. the privacy note.</p></section>
 
         <span class="mx-label" style="margin-top:20px">Toast</span>
         <div><div class="toast show">No peeking! Door 20 opens on 20 December.</div></div>

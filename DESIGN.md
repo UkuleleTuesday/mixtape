@@ -24,10 +24,16 @@ view wins: fix the doc.
 
 What stays the same across every mixtape:
 
-- **Type.** Silkscreen (a pixel font) for short things only: headings, labels,
-  buttons, numbers. Nunito for anything people read: messages, performer
-  notes, explanations. A long sentence in the pixel font is hard to read, so if
-  a label wraps, shorten it.
+- **Type: pixel fonts only.** Two of them, nothing smooth:
+  - **Silkscreen** for short things: headings, labels, buttons, numbers. It's
+    all caps and wide, so a long sentence in it is hard to read: if a label
+    wraps, shorten it.
+  - **Jersey 15** for anything people read: messages, performer notes,
+    explanations. A readable pixel font, close to the numbers painted on the
+    calendar doors. It runs small, so body text starts at 19px.
+  - Both come in one weight with no italic, so nothing is bold or italic in
+    body text (`font-synthesis: none` stops browsers faking it). Use colour,
+    size or a Silkscreen label for emphasis instead.
 - **Shape.** Corners are barely softened (`--mx-radius`, 3px). No pills and no
   circles.
 - **Depth.** Hard offset shadows with no blur (`--mx-shadow`). Blur is kept for
@@ -60,8 +66,8 @@ entry sheet, pixel player, and footer.
   same street. A dark timber frame like the calendar's, a pixel snowdrift on
   its roof, a string of fairy lights that chase in steps, a striped shop awning
   with a scalloped edge (one scallop per stripe) as the header, and a day badge
-  that is one of the doors: green planks in a gold frame. Title in the pixel
-  font; performer and date in the reading font. Then the message, performer
+  that is one of the doors: green planks in a gold frame. Title in Silkscreen;
+  performer and date in Jersey 15. Then the message, performer
   note, media, and Prev/Next.
 - **Pixel player** (`.mx-player` in an `.audio-card`): a square play/pause
   button, a segmented progress bar like a game's health bar with a square

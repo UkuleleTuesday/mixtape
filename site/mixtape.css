@@ -27,7 +27,7 @@
 
   /* brand constants: themes shouldn't need to touch these */
   --mx-font-display: Silkscreen, monospace;  /* pixel font: headings, labels, buttons only */
-  --mx-font-body: Nunito, system-ui, sans-serif; /* anything people read */
+  --mx-font-body: 'Jersey 15', system-ui, sans-serif; /* anything people read: a readable pixel font, like the numbers on the calendar doors */
   --mx-radius: 3px;          /* 8-bit: corners are barely softened, never round */
   --mx-border: 3px;
   --mx-shadow: 4px 4px 0 var(--mx-ink);       /* hard offset shadow, no blur */
@@ -41,7 +41,8 @@ html, body { margin: 0; min-height: 100%; }
 body {
   background: radial-gradient(ellipse at 50% 0%, var(--mx-bg-2), var(--mx-bg) 70%) fixed var(--mx-bg);
   color: var(--mx-text);
-  font-family: var(--mx-font-body);
+  font: 19px/1.2 var(--mx-font-body);
+  font-synthesis: none; /* pixel fonts come in one weight, no italic: never fake bold or slanted pixels */
   -webkit-tap-highlight-color: transparent;
 }
 :focus-visible { outline: 3px dashed var(--mx-text); outline-offset: 3px; }
@@ -111,7 +112,7 @@ body {
   width: 56px; height: 56px; flex: none; border: 2px solid var(--mx-accent); border-radius: var(--mx-radius);
   background: var(--mx-ink) center / cover no-repeat; image-rendering: pixelated; /* image set by the theme */
 }
-.mx-card b { display: block; font-size: 18px; }
+.mx-card b { display: block; font-size: 23px; line-height: 1.1; }
 .mx-card small { opacity: .85; }
 
 /* ---------- panel: a boxed aside on the background ---------- */
@@ -126,7 +127,7 @@ body {
   position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); z-index: 30;
   transform: translate(-50%, calc(100% + 60px)); transition: transform .3s var(--mx-bounce);
   background: var(--mx-ink); color: var(--mx-text); border: 2px solid var(--mx-accent);
-  padding: 10px 16px; border-radius: var(--mx-radius); font-weight: 700;
+  padding: 10px 16px; border-radius: var(--mx-radius); font-size: 18px;
   max-width: calc(100% - 32px); text-align: center; box-shadow: 4px 4px 0 color-mix(in srgb, var(--mx-ink) 70%, transparent);
 }
 .toast.show { transform: translate(-50%, 0); }
@@ -205,22 +206,22 @@ dialog.sheet::backdrop { background: rgba(5,8,25,.75); backdrop-filter: blur(3px
   margin: 0 0 4px; font: 700 17px/1.25 var(--mx-font-display); overflow-wrap: anywhere;
   text-shadow: 2px 2px 0 color-mix(in srgb, var(--mx-ink) 55%, transparent);
 }
-.sheet-head .by { font-size: 14px; opacity: .95; }
-.sheet-head .date { font-size: 12px; opacity: .8; }
+.sheet-head .by { font-size: 18px; opacity: .95; }
+.sheet-head .date { font-size: 16px; opacity: .8; }
 .sheet-head .icon-btn { align-self: flex-start; }
 
 .sheet-body { padding: 20px 16px 16px; overflow-y: auto; display: grid; gap: 14px; }
-.sheet-body p.message { margin: 0; font-size: 16px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.sheet-body p.message { margin: 0; font-size: 20px; line-height: 1.25; white-space: pre-wrap; overflow-wrap: anywhere; }
 .sheet-body blockquote {
   margin: 0; padding: 10px 14px; border-left: 4px solid var(--mx-accent);
   background: color-mix(in srgb, var(--mx-primary) 8%, transparent);
-  border-radius: 0 var(--mx-radius) var(--mx-radius) 0; font-style: italic; line-height: 1.45;
+  border-radius: 0 var(--mx-radius) var(--mx-radius) 0; font-size: 19px; line-height: 1.2;
 }
 .sheet-body blockquote::before {
   content: "From the performer"; display: block; margin-bottom: 4px;
-  font: 700 11px var(--mx-font-display); font-style: normal; color: var(--mx-secondary);
+  font: 700 11px var(--mx-font-display); color: var(--mx-secondary);
 }
-.sheet-body .links a { color: var(--mx-secondary); font-weight: 700; }
+.sheet-body .links a { color: var(--mx-secondary); }
 .sheet-body .links .mx-icon { --mx-icon-size: 10px; margin-left: 4px; vertical-align: 0; }
 .sheet-foot {
   display: flex; justify-content: space-between; gap: 10px;
@@ -295,7 +296,7 @@ dialog.sheet::backdrop { background: rgba(5,8,25,.75); backdrop-filter: blur(3px
  * A row of pixel dots to set it off, small reading text, and links in the pixel
  * font with a blocky underline (keep link text short so it doesn't wrap). */
 .mx-footer {
-  text-align: center; font-size: 13px; line-height: 1.5; padding: 14px 16px max(24px, env(safe-area-inset-bottom));
+  text-align: center; font-size: 17px; line-height: 1.2; padding: 14px 16px max(24px, env(safe-area-inset-bottom));
   color: color-mix(in srgb, var(--mx-text) 70%, transparent);
 }
 .mx-footer::before {
