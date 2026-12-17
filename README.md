@@ -38,6 +38,8 @@ In the bucket it lives under `gs://ut-mixtape/<challenge>/`.
 - Anyone with a file's address can play it, but the bucket can't be listed,
   pages ask search engines not to index them, and only this site's scripts can
   read the data in a browser (CORS).
+- The home page tells performers how to ask for changes or removal: by email
+  to dev@ukuleletuesday.ie (the Developers group), or via the organiser or exec.
 - Opt-outs: remove the entry from `submissions.json`, run `scripts/upload.sh`,
   and delete the recording:
   `gcloud storage rm gs://ut-mixtape/<challenge>/media/<file>`

@@ -25,6 +25,14 @@
   .emoji { font-size: 30px; }
   b { display: block; font-size: 18px; }
   small { opacity: .8; }
+  section { margin-top: 32px; padding: 16px 18px; border: 2px dashed rgba(246,196,83,.5); border-radius: 8px; background: rgba(0,0,0,.25); }
+  section h2 { font: 700 15px Silkscreen, monospace; color: #f6c453; margin: 0 0 10px; }
+  section ul { display: block; padding-left: 18px; list-style: disc; }
+  section li { margin: 0 0 8px; line-height: 1.45; font-size: 15px; }
+  section a.mail {
+    display: inline-flex; margin-top: 6px; padding: 10px 14px; font-weight: 700; font-size: 15px;
+    background: #9e1b22; border-color: #f6c453;
+  }
 </style>
 </head>
 <body>
@@ -34,6 +42,17 @@
   <ul>
     <li><a href="advent-2026/"><span class="emoji">🎄</span><span><b>Advent Calendar 2026</b><small>A song a day, 1–24 December</small></span></a></li>
   </ul>
+
+  <section id="privacy" aria-labelledby="privacy-title">
+    <h2 id="privacy-title">Your recordings</h2>
+    <ul>
+      <li>Sending an entry to a challenge means it appears here, with your name and message.</li>
+      <li>These pages are shared through the UT WhatsApp group. They're not listed anywhere and search engines are asked to skip them, but anyone with the link can listen, like a forwarded WhatsApp message.</li>
+      <li>Want your recording taken down, your name changed, or your entry kept to WhatsApp only? Just ask. Removing it deletes the file for good.</li>
+    </ul>
+    <a class="mail" href="mailto:dev@ukuleletuesday.ie?subject=Mixtape%3A%20change%20or%20remove%20my%20recording&body=Challenge%20and%20day%3A%20%0AWhat%20to%20change%20(remove%20it%2C%20change%20my%20name%2C%20...)%3A%20">✉️ Ask to change or remove mine</a>
+    <p style="margin:10px 0 0;font-size:13px;opacity:.75">Or tell the challenge's organiser, or anyone on the UT exec.</p>
+  </section>
 </main>
 </body>
 </html>
