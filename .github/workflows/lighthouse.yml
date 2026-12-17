@@ -1,0 +1,102 @@
+name: Lighthouse
+
+# Informational only: audits the pages and reports the scores, on the PR as a
+# comment (updated on each push) and in the run summary. It never fails, so it
+# can't block a merge.
+#
+# The real submissions aren't in git, so the calendar is served with made-up
+# test entries from tests/lighthouse/. SEO isn't audited: the pages ask search
+# engines not to index them on purpose, so it would always score low.
+
+on:
+  pull_request:
+    paths: ["site/**", "tests/lighthouse/**", ".lighthouserc.json", ".github/workflows/lighthouse.yml"]
+  push:
+    branches: [main]
+    paths: ["site/**", "tests/lighthouse/**", ".lighthouserc.json", ".github/workflows/lighthouse.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: lighthouse-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add made-up test submissions
+        run: cp -r tests/lighthouse/advent-2026/data site/advent-2026/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+      - name: Install Lighthouse CI and http-server
+        run: npm install -g @lhci/cli@0.15.1 http-server@14.1.1
+      - name: Start local server
+        run: |
+          http-server ./site -p 3000 --gzip -s &
+          sleep 2
+      - name: Run Lighthouse
+        id: lhci
+        continue-on-error: true
+        run: >
+          lhci autorun
+          --collect.url=http://localhost:3000/
+          --collect.url=http://localhost:3000/advent-2026/
+          --collect.url=http://localhost:3000/design/
+      - name: Save results for the report
+        if: always()
+        continue-on-error: true
+        run: lhci upload --target=filesystem --outputDir=.lighthouseci/report
+      - name: Report scores
+        if: always() && hashFiles('.lighthouseci/report/manifest.json') != ''
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const marker = '<!-- LIGHTHOUSE_REPORT_COMMENT -->';
+            const sha = (context.payload.pull_request?.head.sha || context.sha).slice(0, 7);
+            const runLink = `[Workflow run](https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId})`;
+            const manifest = JSON.parse(fs.readFileSync('.lighthouseci/report/manifest.json', 'utf8'));
+            const cats = ['performance', 'accessibility', 'best-practices'];
+            const icon = (s) => s >= 0.9 ? '🟢' : s >= 0.5 ? '🟠' : '🔴';
+            const cell = (s) => `${icon(s)} ${Math.round(s * 100)}`;
+            const byUrl = new Map();
+            for (const r of manifest) (byUrl.get(r.url) || byUrl.set(r.url, []).get(r.url)).push(r);
+            const rows = [...byUrl.entries()].map(([url, runs]) => {
+              const best = {};
+              for (const run of runs) {
+                const c = JSON.parse(fs.readFileSync(run.jsonPath, 'utf8')).categories;
+                for (const k of cats) best[k] = Math.max(best[k] ?? 0, c[k]?.score ?? 0);
+              }
+              return `| \`${new URL(url).pathname}\` | ${cats.map((k) => cell(best[k])).join(' | ')} |`;
+            });
+            const linksPath = '.lighthouseci/links.json';
+            const links = fs.existsSync(linksPath) ? JSON.parse(fs.readFileSync(linksPath, 'utf8')) : {};
+            const reports = Object.entries(links).map(([url, link]) => `[\`${new URL(url).pathname}\`](${link})`).join(' · ');
+            const body = [
+              marker,
+              '## Lighthouse report',
+              '',
+              '| Page | Performance | Accessibility | Best practices |',
+              '|---|---|---|---|',
+              ...rows,
+              '',
+              '🟢 90+ · 🟠 50–89 · 🔴 below 50. **Informational only: this never blocks a merge.**',
+              '',
+              `_Best of ${manifest.length / byUrl.size} runs per page, on a phone profile, with made-up test submissions. SEO isn't audited (the pages are noindex on purpose). Commit ${sha}.${reports ? ` Full reports: ${reports}.` : ''} ${runLink}._`,
+            ].join('\n');
+            await core.summary.addRaw(body).write();
+            if (!context.payload.pull_request) return;
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number });
+            const existing = comments.find((c) => c.body.includes(marker));
+            if (existing) await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
+            else await github.rest.issues.createComment({ owner, repo, issue_number, body });

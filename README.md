@@ -48,6 +48,14 @@ In the bucket it lives under `gs://ut-mixtape/<challenge>/`.
   and delete the recording:
   `gcloud storage rm gs://ut-mixtape/<challenge>/media/<file>`
 
+## Lighthouse
+
+`.github/workflows/lighthouse.yml` audits the home, Advent and design pages
+(performance, accessibility, best practices) on every PR and push to main that
+touches `site/`. It posts the scores as a PR comment and in the run summary.
+It's informational only and never blocks a merge. The calendar is served with
+made-up entries from `tests/lighthouse/`, since real submissions aren't in git.
+
 ## Deploying
 
 - **Pages:** pushing `site/` to `main` runs `.github/workflows/pages.yml`.
