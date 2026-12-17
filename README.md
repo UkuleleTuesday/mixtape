@@ -64,7 +64,21 @@ its data.
 Advent preview flags: `?today=24` (pretend it's that day), `?reset` (forget
 opened doors), `?debug` (outline door hit areas). `#day-15` opens a day.
 
-## Adding a day (Advent)
+## Importing from a collection index (Advent)
+
+The days are collected from the WhatsApp chat into a reviewed folder (e.g.
+"UT Advent Calendar 2026": `index.json` plus the media files it names). To
+rebuild the data and encode any new recordings from it:
+
+```sh
+python3 -I scripts/import-index.py "<folder>" advent-2026
+scripts/upload.sh advent-2026
+```
+
+`index.json` is the source of truth: the page shows its announcements and
+performer messages word for word.
+
+## Adding a day by hand (Advent)
 
 1. `scripts/encode.sh "<file from WhatsApp>" advent-2026 day15`
 2. Add the day to `site/advent-2026/data/submissions.json` (your local copy of the bucket's):
