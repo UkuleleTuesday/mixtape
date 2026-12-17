@@ -105,6 +105,36 @@
 
 
 
+  /* --- Easter eggs: little animations hidden in the artwork (see issue #10) ---
+     Each egg is a box in artwork pixels, like a door. Nothing shows or runs at rest:
+     they play on hover, or for a moment after a tap on phones. */
+  .egg {
+    position: absolute; z-index: 1;
+    left: calc(var(--x) / var(--W) * 100%); top: calc(var(--y) / var(--H) * 100%);
+    width: calc(var(--w) / var(--W) * 100%); height: calc(var(--h) / var(--H) * 100%);
+  }
+  /* candles: a warm glow on each flame and across the window, flickering in 8-bit steps */
+  .egg.candles::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+    background: radial-gradient(ellipse at 50% 40%, rgba(255,214,120,.55), transparent 70%);
+    mix-blend-mode: screen;
+  }
+  .egg .flame {
+    position: absolute; aspect-ratio: 1; transform: translate(-50%, -50%); pointer-events: none; opacity: 0;
+    background: radial-gradient(circle, #fff6c8 0 18%, rgba(255,196,80,.75) 40%, transparent 70%);
+    mix-blend-mode: screen;
+  }
+  .egg.candles:hover .flame, .egg.candles.play .flame { animation: flicker .45s steps(1) infinite; }
+  .egg.candles:hover::after, .egg.candles.play::after { animation: glow-flicker .45s steps(1) infinite; }
+  .egg .flame:nth-of-type(2) { animation-delay: -.15s !important; }
+  .egg .flame:nth-of-type(3) { animation-delay: -.3s !important; }
+  @keyframes flicker {
+    0%   { opacity: .95; transform: translate(-50%, -50%) scale(1); }
+    33%  { opacity: .55; transform: translate(-50%, -58%) scale(.8, 1.1); }
+    66%  { opacity: 1;   transform: translate(-50%, -50%) scale(1.15); }
+  }
+  @keyframes glow-flicker { 0% { opacity: .9; } 33% { opacity: .55; } 66% { opacity: 1; } }
+
   /* ambient: pixel snow */
   #snow { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
   header, main, footer { position: relative; z-index: 2; }
@@ -158,6 +188,15 @@ const DOORS = {
   17: [113, 1060, 102, 92], 18: [360, 1060, 108, 92], 19: [670, 1060, 98, 92],  20: [903, 1060, 102, 92],
   21: [138, 1240, 104, 98], 22: [352, 1240, 106, 98], 23: [670, 1240, 104, 98], 24: [852, 1200, 152, 142],
 };
+
+// Easter eggs hidden in the artwork (issue #10), in the same pixel space as DOORS.
+// candles: box is the window [x, y, w, h]; each flame is [x, y, size] in artwork px.
+const EGGS = [
+  { kind: 'candles', box: [55, 522, 53, 60], flames: [[81, 549, 22]] },                            // by door 5
+  { kind: 'candles', box: [302, 727, 53, 55], flames: [[326, 741, 20], [314, 764, 14], [339, 756, 14]] }, // by door 10
+  { kind: 'candles', box: [610, 720, 38, 52], flames: [[629, 735, 20]] },                          // by door 11
+  { kind: 'candles', box: [764, 720, 47, 62], flames: [[784, 735, 20], [772, 756, 14], [794, 757, 14]] }, // by door 11
+];
 
 const params = new URLSearchParams(location.search);
 // Submissions and recordings live in the ut-mixtape bucket, not in git.
@@ -219,7 +258,7 @@ function insideFor(d) {
 
 function render() {
   const cal = $('calendar');
-  cal.innerHTML = '';
+  cal.querySelectorAll('.door').forEach((el) => el.remove()); // eggs stay
   for (let d = 1; d <= 24; d++) {
     const [x, y, w, h] = DOORS[d];
     const state = doorState(d);
@@ -384,6 +423,25 @@ function snow() {
   })(0);
 }
 
+function addEggs() {
+  const cal = $('calendar');
+  for (const egg of EGGS) {
+    const [x, y, w, h] = egg.box;
+    const el = document.createElement('div');
+    el.className = `egg ${egg.kind}`;
+    el.setAttribute('aria-hidden', 'true');
+    el.style.cssText = `--x:${x};--y:${y};--w:${w};--h:${h}`;
+    el.innerHTML = (egg.flames || []).map(([fx, fy, size]) =>
+      `<span class="flame" style="left:${(fx - x) / w * 100}%;top:${(fy - y) / h * 100}%;width:${size / w * 100}%"></span>`).join('');
+    // phones have no hover: a tap plays it for a moment
+    el.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse') return;
+      el.classList.add('play'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('play'), 2400);
+    });
+    cal.appendChild(el);
+  }
+}
+
 async function init() {
   data = await (await fetch(asset('data/submissions.json'), { cache: 'no-cache' })).json();
   year = data.year;
@@ -392,7 +450,11 @@ async function init() {
   opened = loadOpened();
   migrateShut();
   render();
-  if (params.has('debug')) document.querySelectorAll('.door').forEach((b) => (b.style.outline = '2px solid lime'));
+  addEggs();
+  if (params.has('debug')) {
+    document.querySelectorAll('.door').forEach((b) => (b.style.outline = '2px solid lime'));
+    document.querySelectorAll('.egg').forEach((b) => (b.style.outline = '2px solid magenta'));
+  }
   const m = location.hash.match(/^#day-(\d+)$/);
   if (m && isAvailable(+m[1])) { markOpen(+m[1]); render(); openSheet(+m[1]); }
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) snow();
