@@ -128,7 +128,7 @@ mixtape's look.
     - **Not yet:** frosted, greyed out.
   - Tapping a locked door gives a playful toast instead of an error.
 - **Ambient.** Pixel snow: square flakes, 2–3px, drifting.
-- **Voice.** "No peeking!", "Missed a day? Just tap its door." The page shows
+- **Voice.** "No peeking!", "Tap a door to listen." The page shows
   the organiser's announcements and the performers' notes word for word.
 
 ## Known gaps
