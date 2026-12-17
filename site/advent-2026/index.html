@@ -658,15 +658,16 @@ function addSnowman() {
     const joke = JOKES[next]; next = (next + 1) % JOKES.length;
     btn.classList.remove('hop'); void btn.offsetWidth; btn.classList.add('hop');
     const at = (ms, fn) => timers.push(setTimeout(fn, ms));
-    // three bubbles, one after the other: "...", the question, then the punchline
+    // three bubbles, one after the other: the question, "...", then the punchline
     const say = (html, wide) => {
       bub.classList.remove('show'); bub.classList.toggle('wide', !!wide);
       bub.innerHTML = html; void bub.offsetWidth; bub.classList.add('show');
     };
     const gap = (ms, fn) => at(ms, () => { bub.classList.remove('show'); at(350, fn); });
     const punch = () => { say(`<p>${esc(joke.a)}</p>`); at(4500, hide); };
+    const think = () => { say('<div class="dots" aria-label="..."><i></i><i></i><i></i></div>'); gap(1300, punch); };
     const ask = () => {
-      if (still) { say(`<p>${esc(joke.q)}</p>`, true); return gap(3000, punch); }
+      if (still) { say(`<p>${esc(joke.q)}</p>`, true); return gap(3000, think); }
       // typed out like an old RPG text box
       say('<p></p>', true);
       const p = bub.firstElementChild;
@@ -674,12 +675,11 @@ function addSnowman() {
       const type = () => {
         p.innerHTML = esc(joke.q.slice(0, ++i)) + '<span class="caret"></span>';
         if (i < joke.q.length) at(32, type);
-        else { p.textContent = joke.q; gap(1600, punch); }
+        else { p.textContent = joke.q; gap(1600, think); }
       };
       type();
     };
-    say('<div class="dots" aria-label="..."><i></i><i></i><i></i></div>');
-    gap(1300, ask);
+    ask();
   });
   document.addEventListener('click', (e) => { if (!bub.contains(e.target)) hide(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
