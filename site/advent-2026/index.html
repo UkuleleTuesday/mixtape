@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ukulele Tuesday Advent Calendar</title>
+<meta name="theme-color" content="#0b1230">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sky: #0b1230;
+    --sky-2: #16204a;
+    --cream: #fbefd2;
+    --gold: #f6c453;
+    --red: #9e1b22;
+    --green: #1f4d2b;
+    --ink: #1b1410;
+    --W: 1086; /* artwork size in px, door coordinates use this space */
+    --H: 1448;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background: radial-gradient(ellipse at 50% 0%, var(--sky-2), var(--sky) 70%);
+    color: var(--cream);
+    font-family: Nunito, system-ui, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    overflow-x: hidden;
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: max(10px, env(safe-area-inset-top)) 16px 10px;
+    max-width: 760px; margin: 0 auto;
+  }
+  h1 {
+    font-family: Silkscreen, monospace; font-weight: 700;
+    font-size: clamp(15px, 4.2vw, 22px); line-height: 1.1; margin: 0;
+    color: var(--gold); text-shadow: 2px 2px 0 #5a1010;
+  }
+  h1 small { display: block; font-size: .62em; color: var(--cream); text-shadow: none; font-weight: 400; letter-spacing: .04em; }
+  .progress {
+    font-family: Silkscreen, monospace; font-size: 12px; text-align: right; white-space: nowrap;
+    background: rgba(0,0,0,.35); border: 2px solid rgba(246,196,83,.5); padding: 6px 9px; border-radius: 4px;
+  }
+  .progress b { color: var(--gold); font-size: 15px; }
+
+  main { padding: 0 8px max(16px, env(safe-area-inset-bottom)); }
+  .calendar {
+    position: relative; margin: 0 auto;
+    width: min(100%, 760px, calc((100svh - 80px) * var(--W) / var(--H)));
+    min-width: min(100%, 340px);
+    aspect-ratio: var(--W) / var(--H);
+    background: url(assets/calendar.webp) center / 100% 100% no-repeat;
+    image-rendering: pixelated;
+    border-radius: 6px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.6), 0 0 0 3px #2a1a12;
+  }
+
+  /* --- doors --- */
+  .door {
+    position: absolute; padding: 0; border: 0; background: none; cursor: pointer;
+    left: calc(var(--x) / var(--W) * 100%); top: calc(var(--y) / var(--H) * 100%);
+    width: calc(var(--w) / var(--W) * 100%); height: calc(var(--h) / var(--H) * 100%);
+    outline: none;
+  }
+  /* what you see behind an opened door */
+  .door .inside {
+    position: absolute; inset: 0; overflow: hidden;
+    background: radial-gradient(circle at 50% 45%, #fff3b8, #f6b73c 55%, #9a5a12);
+    display: grid; place-items: center;
+    box-shadow: inset 0 0 10px rgba(80,30,0,.8);
+    color: #5a1010; font-family: Silkscreen, monospace; font-size: clamp(10px, 3vw, 20px);
+  }
+  .door .inside img { width: 100%; height: 100%; object-fit: cover; }
+  .door .inside .icon { position: absolute; font-size: clamp(14px, 4.5vw, 30px); filter: drop-shadow(1px 1px 0 #fff8); }
+  .door .inside img + .icon { color: #fff; filter: drop-shadow(0 0 3px #000); }
+  /* the door panel: a slice of the artwork that swings on its left hinge */
+  .door .panel {
+    position: absolute; inset: 0;
+    background-image: url(assets/calendar.webp);
+    background-size: calc(var(--W) / var(--w) * 100%) calc(var(--H) / var(--h) * 100%);
+    background-position:
+      calc(var(--x) / (var(--W) - var(--w)) * 100%)
+      calc(var(--y) / (var(--H) - var(--h)) * 100%);
+    image-rendering: pixelated;
+    transform-origin: left center;
+    transform: perspective(500px) rotateY(0);
+    transition: transform .9s cubic-bezier(.3,1.4,.5,1), filter .3s;
+    backface-visibility: hidden;
+  }
+  .door.opened .panel { transform: perspective(500px) rotateY(-72deg); filter: brightness(.75); }
+  .door.opening .panel { transform: perspective(500px) rotateY(-100deg); }
+
+  /* waiting for you: soft gold glow */
+  .door.ready::after {
+    content: ""; position: absolute; inset: -3px; border-radius: 3px; pointer-events: none;
+    box-shadow: 0 0 0 2px var(--gold), 0 0 14px 3px rgba(246,196,83,.75);
+    animation: glow 2.2s ease-in-out infinite;
+  }
+  .door.today::after { box-shadow: 0 0 0 3px #fff, 0 0 22px 6px rgba(255,230,140,.95); }
+  .door.today::before {
+    content: "TODAY"; position: absolute; z-index: 2; left: 50%; top: -14%;
+    transform: translate(-50%, -50%);
+    font: 700 clamp(7px, 1.8vw, 11px) Silkscreen, monospace; color: var(--ink);
+    background: var(--gold); padding: 2px 5px; border-radius: 2px; box-shadow: 2px 2px 0 #5a1010;
+    pointer-events: none;
+  }
+  @keyframes glow { 50% { opacity: .35; } }
+
+  /* not yet: frosted over */
+  .door.locked .panel { filter: grayscale(.55) brightness(.6); }
+  .door.locked:hover .panel, .door.locked:focus-visible .panel { filter: grayscale(.3) brightness(.75); }
+  .door.empty .panel { filter: brightness(.9); }
+
+  .door:focus-visible::after {
+    content: ""; position: absolute; inset: -4px; border: 3px dashed #fff; border-radius: 4px; animation: none;
+  }
+  .door:not(.locked):hover .panel { filter: brightness(1.15); }
+  .door.opened:hover .panel { transform: perspective(500px) rotateY(-80deg); filter: brightness(.85); }
+
+  .legend {
+    max-width: 760px; margin: 12px auto 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px;
+    font-size: 13px; opacity: .85;
+  }
+  .legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 6px; vertical-align: -1px; border-radius: 2px; }
+  .legend .l-ready::before { background: var(--gold); box-shadow: 0 0 6px var(--gold); }
+  .legend .l-open::before { background: linear-gradient(90deg, #5b3a1c 30%, #f6b73c 30%); }
+  .legend .l-locked::before { background: #555; }
+
+  /* --- toast --- */
+  .toast {
+    position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); z-index: 30;
+    transform: translate(-50%, calc(100% + 60px)); transition: transform .3s;
+    background: var(--ink); color: var(--cream); border: 2px solid var(--gold);
+    padding: 10px 16px; border-radius: 6px; font-weight: 700; max-width: calc(100% - 32px); text-align: center;
+    box-shadow: 4px 4px 0 rgba(0,0,0,.5);
+  }
+  .toast.show { transform: translate(-50%, 0); }
+
+  /* --- submission sheet --- */
+  dialog {
+    border: 0; padding: 0; color: var(--ink);
+    width: min(560px, 100%); max-height: min(92svh, 900px);
+    background: var(--cream); border-radius: 10px;
+    box-shadow: 0 0 0 4px var(--red), 0 0 0 8px var(--gold), 0 30px 80px rgba(0,0,0,.7);
+    overflow: hidden; display: none; flex-direction: column;
+  }
+  dialog[open] { display: flex; animation: pop .35s cubic-bezier(.3,1.4,.5,1); }
+  dialog::backdrop { background: rgba(5,8,25,.75); backdrop-filter: blur(3px); }
+  @keyframes pop { from { transform: scale(.85) translateY(30px); opacity: 0; } }
+  @media (max-width: 600px) {
+    dialog { margin: auto 0 0; width: 100%; max-width: 100%; border-radius: 14px 14px 0 0; max-height: 94svh;
+             box-shadow: 0 -4px 0 var(--gold), 0 -30px 80px rgba(0,0,0,.6); }
+    @keyframes pop { from { transform: translateY(100%); } }
+  }
+  .sheet-head {
+    display: flex; align-items: center; gap: 12px; padding: 14px 14px 12px 16px;
+    background: var(--red); color: var(--cream);
+    background-image: repeating-linear-gradient(90deg, transparent 0 18px, rgba(255,255,255,.06) 18px 36px);
+  }
+  .daynum {
+    font: 700 28px/1 Silkscreen, monospace; color: var(--gold);
+    background: var(--green); border: 3px solid var(--gold); min-width: 54px; height: 54px;
+    display: grid; place-items: center; border-radius: 4px; box-shadow: 3px 3px 0 rgba(0,0,0,.4);
+  }
+  .sheet-head h2 { margin: 0; font-size: 19px; line-height: 1.2; }
+  .sheet-head .by { font-size: 14px; opacity: .9; }
+  .sheet-head .date { font-size: 12px; opacity: .75; }
+  .sheet-head .titles { flex: 1; min-width: 0; }
+  .icon-btn {
+    border: 0; background: rgba(0,0,0,.25); color: var(--cream); width: 40px; height: 40px; border-radius: 50%;
+    font-size: 22px; cursor: pointer; flex: none;
+  }
+  .icon-btn:hover { background: rgba(0,0,0,.45); }
+  .sheet-body { padding: 16px; overflow-y: auto; display: grid; gap: 14px; }
+  .sheet-body p.message { margin: 0; font-size: 16px; line-height: 1.5; white-space: pre-wrap; }
+  .sheet-body blockquote {
+    margin: 0; padding: 10px 14px; border-left: 4px solid var(--gold); background: rgba(31,77,43,.08);
+    border-radius: 0 6px 6px 0; font-style: italic; line-height: 1.45;
+  }
+  .sheet-body blockquote::before { content: "From the performer"; display: block; font: 700 11px Silkscreen, monospace; font-style: normal; color: var(--red); margin-bottom: 4px; }
+  .sheet-body .links a { color: var(--red); font-weight: 700; }
+  .media video, .media iframe, .media img { display: block; width: 100%; border-radius: 6px; background: #000; max-height: 62svh; }
+  .media iframe { aspect-ratio: 16 / 9; border: 0; height: auto; }
+  .media audio { width: 100%; }
+  .media.audio-card {
+    background: var(--green); border-radius: 8px; padding: 14px; display: grid; gap: 10px;
+    color: var(--cream); box-shadow: inset 0 0 0 3px rgba(246,196,83,.5);
+  }
+  .media.audio-card .label { font: 700 13px Silkscreen, monospace; color: var(--gold); display: flex; gap: 8px; align-items: center; }
+  .eq { display: inline-flex; gap: 2px; align-items: flex-end; height: 14px; }
+  .eq i { width: 3px; background: var(--gold); height: 30%; }
+  .playing .eq i { animation: eq .8s ease-in-out infinite; }
+  .eq i:nth-child(2) { animation-delay: -.2s !important; } .eq i:nth-child(3) { animation-delay: -.5s !important; } .eq i:nth-child(4) { animation-delay: -.35s !important; }
+  @keyframes eq { 50% { height: 100%; } }
+  .sheet-foot {
+    display: flex; justify-content: space-between; gap: 10px; padding: 10px 14px max(12px, env(safe-area-inset-bottom));
+    border-top: 2px dashed rgba(158,27,34,.3);
+  }
+  .nav-btn {
+    font: 700 13px Silkscreen, monospace; border: 0; cursor: pointer;
+    background: var(--green); color: var(--cream); padding: 10px 14px; border-radius: 6px; box-shadow: 3px 3px 0 var(--ink);
+  }
+  .nav-btn:disabled { opacity: .3; cursor: default; }
+  .nav-btn:not(:disabled):active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+
+  footer { text-align: center; font-size: 12px; opacity: .6; padding: 8px 16px 24px; }
+  footer a { color: var(--gold); }
+
+  #snow { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
+  header, main, footer { position: relative; z-index: 2; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    #snow { display: none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<header>
+  <h1>Advent Calendar <span id="year"></span><small>Ukulele Tuesday · a song a day</small></h1>
+  <div class="progress" id="progress" aria-live="polite"></div>
+</header>
+
+<main>
+  <div class="calendar" id="calendar" role="group" aria-label="Advent calendar doors"></div>
+  <div class="legend" aria-hidden="true">
+    <span class="l-ready">Waiting for you</span>
+    <span class="l-open">Opened</span>
+    <span class="l-locked">Not yet</span>
+  </div>
+</main>
+
+<footer>Recorded and shared by the Ukulele Tuesday community. Missed a day? Just tap its door.</footer>
+
+<div class="toast" id="toast" role="status"></div>
+
+<dialog id="sheet" aria-labelledby="sheet-title">
+  <div class="sheet-head">
+    <div class="daynum" id="sheet-day"></div>
+    <div class="titles">
+      <h2 id="sheet-title"></h2>
+      <div class="by" id="sheet-by"></div>
+      <div class="date" id="sheet-date"></div>
+    </div>
+    <button class="icon-btn" id="sheet-close" aria-label="Close">×</button>
+  </div>
+  <div class="sheet-body" id="sheet-body"></div>
+  <div class="sheet-foot">
+    <button class="nav-btn" id="prev">◀ Prev</button>
+    <button class="nav-btn" id="next">Next ▶</button>
+  </div>
+</dialog>
+
+<script>
+// Door positions on the artwork (assets/calendar.webp, 1086×1448): x, y, width, height in px.
+const DOORS = {
+   1: [116, 318, 100, 96],   2: [337, 318, 112, 96],   3: [656, 318, 98, 96],    4: [872, 318, 106, 96],
+   5: [120, 500, 100, 100],  6: [366, 500, 102, 100],  7: [664, 500, 100, 100],  8: [886, 500, 98, 100],
+   9: [116, 686, 100, 100], 10: [366, 686, 104, 100], 11: [660, 686, 98, 100],  12: [892, 686, 102, 100],
+  13: [106, 872, 102, 100], 14: [360, 872, 108, 100], 15: [664, 872, 100, 100], 16: [898, 872, 104, 100],
+  17: [113, 1060, 102, 92], 18: [360, 1060, 108, 92], 19: [670, 1060, 98, 92],  20: [903, 1060, 102, 92],
+  21: [138, 1240, 104, 98], 22: [352, 1240, 106, 98], 23: [670, 1240, 104, 98], 24: [852, 1200, 152, 142],
+};
+
+const params = new URLSearchParams(location.search);
+// Submissions and recordings live in the ut-mixtape bucket, not in git.
+// Run locally (localhost), it reads your local data/ and media/ instead: the
+// bucket only lets the GitHub Pages site read its data (CORS).
+const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
+const BASE = LOCAL ? new URL('./', location.href).href : 'https://storage.googleapis.com/ut-mixtape/advent-2026/';
+const asset = (src) => new URL(src, BASE).href;
+const STORE = 'ut-advent-opened';
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+let data, year, todayDay, opened;
+
+/** Day of December that is unlocked today in Dublin: 0 before Dec, 24 after Christmas Eve. ?today=N overrides for previews. */
+function unlockedUpTo(year) {
+  if (params.has('today')) return Math.max(0, Math.min(24, +params.get('today') || 0));
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Dublin', year: 'numeric', month: 'numeric', day: 'numeric' })
+    .formatToParts(new Date()).map((p) => [p.type, +p.value]));
+  if (parts.year > year || (parts.year === year && parts.month === 12 && parts.day > 24)) return 24;
+  if (parts.year < year || parts.month < 12) return 0;
+  return parts.day;
+}
+
+function loadOpened() {
+  if (params.has('reset')) localStorage.removeItem(STORE + year);
+  try { return new Set(JSON.parse(localStorage.getItem(STORE + year) || '[]')); } catch { return new Set(); }
+}
+const saveOpened = () => localStorage.setItem(STORE + year, JSON.stringify([...opened]));
+
+const hasSubmission = (d) => !!data.days[d];
+const isAvailable = (d) => d <= todayDay && hasSubmission(d);
+
+function doorState(d) {
+  if (d > todayDay) return 'locked';
+  if (!hasSubmission(d)) return 'empty';
+  return opened.has(d) ? 'opened' : 'ready';
+}
+
+function insideFor(d) {
+  const s = data.days[d];
+  if (!s) return '';
+  const first = s.media?.[0] || {};
+  const thumb = (first.poster && asset(first.poster)) || (first.type === 'image' ? asset(first.src) : null) ||
+    (first.type === 'youtube' ? `https://i.ytimg.com/vi/${youtubeId(first.src)}/mqdefault.jpg` : null);
+  const icon = { audio: '♪', video: '▶', youtube: '▶', image: '★' }[first.type] || '★';
+  return `${thumb ? `<img src="${esc(thumb)}" alt="" loading="lazy">` : ''}<span class="icon">${icon}</span>`;
+}
+
+function render() {
+  const cal = $('calendar');
+  cal.innerHTML = '';
+  for (let d = 1; d <= 24; d++) {
+    const [x, y, w, h] = DOORS[d];
+    const state = doorState(d);
+    const btn = document.createElement('button');
+    btn.className = `door ${state}${d === todayDay && state === 'ready' ? ' today' : ''}`;
+    btn.style.cssText = `--x:${x};--y:${y};--w:${w};--h:${h}`;
+    btn.dataset.day = d;
+    const label = { locked: 'opens on ' + d + ' December', empty: 'not posted yet', opened: 'opened', ready: 'new, not opened yet' }[state];
+    btn.setAttribute('aria-label', `Day ${d}: ${label}`);
+    btn.innerHTML = `<span class="inside">${state === 'opened' || state === 'ready' ? insideFor(d) : ''}</span><span class="panel"></span>`;
+    btn.addEventListener('click', () => onDoor(d, btn));
+    cal.appendChild(btn);
+  }
+  const available = Object.keys(data.days).map(Number).filter(isAvailable);
+  const seen = available.filter((d) => opened.has(d)).length;
+  $('progress').innerHTML = available.length
+    ? `<b>${seen}</b>/${available.length} opened`
+    : (todayDay ? 'First door soon' : `Opens 1 Dec`);
+}
+
+function onDoor(d, btn) {
+  const state = doorState(d);
+  if (state === 'locked') return toast(`No peeking! Door ${d} opens on ${d} December.`);
+  if (state === 'empty') return toast(`Day ${d} hasn't been posted yet. Check back soon!`);
+  if (state === 'ready') {
+    opened.add(d); saveOpened();
+    btn.classList.remove('ready', 'today'); btn.classList.add('opening');
+    setTimeout(() => { btn.classList.replace('opening', 'opened'); openSheet(d); render(); }, 650);
+    return;
+  }
+  openSheet(d);
+}
+
+let toastTimer;
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+function youtubeId(url) {
+  const m = String(url).match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/);
+  return m ? m[1] : url;
+}
+
+function mediaHtml(m) {
+  switch (m.type) {
+    case 'audio':
+      return `<div class="media audio-card"><div class="label"><span class="eq"><i></i><i></i><i></i><i></i></span>${esc(m.label || 'Listen')}</div>
+              <audio controls preload="metadata" src="${esc(asset(m.src))}"></audio></div>`;
+    case 'video':
+      return `<div class="media"><video controls playsinline preload="metadata" src="${esc(asset(m.src))}" ${m.poster ? `poster="${esc(asset(m.poster))}"` : ''}></video></div>`;
+    case 'youtube':
+      return `<div class="media"><iframe src="https://www.youtube-nocookie.com/embed/${esc(youtubeId(m.src))}" title="YouTube video"
+              allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>`;
+    case 'image':
+      return `<div class="media"><img src="${esc(asset(m.src))}" alt="${esc(m.alt || '')}"></div>`;
+    default:
+      return '';
+  }
+}
+
+let current = null;
+function openSheet(d) {
+  const s = data.days[d];
+  current = d;
+  $('sheet-day').textContent = d;
+  $('sheet-title').textContent = s.title || `Day ${d}`;
+  $('sheet-by').textContent = s.by ? `by ${s.by}` : '';
+  $('sheet-date').textContent = new Date(Date.UTC(year, 11, d)).toLocaleDateString('en-IE', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+  $('sheet-body').innerHTML =
+    (s.message ? `<p class="message">${esc(s.message)}</p>` : '') +
+    (s.note ? `<blockquote>${esc(s.note)}</blockquote>` : '') +
+    (s.media || []).map(mediaHtml).join('') +
+    (s.links?.length ? `<p class="links">${s.links.map((l) => `<a href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join(' · ')}</p>` : '');
+  $('sheet-body').scrollTop = 0;
+  $('sheet-body').querySelectorAll('audio, video').forEach((el) => {
+    const card = el.closest('.audio-card');
+    if (card) { el.addEventListener('play', () => card.classList.add('playing')); el.addEventListener('pause', () => card.classList.remove('playing')); }
+    // only one thing plays at a time
+    el.addEventListener('play', () => $('sheet-body').querySelectorAll('audio, video').forEach((o) => o !== el && o.pause()));
+  });
+  const avail = Object.keys(data.days).map(Number).filter(isAvailable).sort((a, b) => a - b);
+  $('prev').disabled = !avail.some((x) => x < d);
+  $('next').disabled = !avail.some((x) => x > d);
+  if (!$('sheet').open) $('sheet').showModal();
+  history.replaceState(null, '', `#day-${d}`);
+}
+
+function step(dir) {
+  const avail = Object.keys(data.days).map(Number).filter(isAvailable).sort((a, b) => a - b);
+  const target = dir > 0 ? avail.find((x) => x > current) : avail.reverse().find((x) => x < current);
+  if (!target) return;
+  if (!opened.has(target)) { opened.add(target); saveOpened(); render(); }
+  openSheet(target);
+}
+
+function closeSheet() { $('sheet').close(); }
+$('sheet').addEventListener('close', () => {
+  $('sheet-body').innerHTML = ''; // stops playback
+  history.replaceState(null, '', location.pathname + location.search);
+});
+$('sheet').addEventListener('click', (e) => { if (e.target === $('sheet')) closeSheet(); }); // backdrop tap
+$('sheet-close').addEventListener('click', closeSheet);
+$('prev').addEventListener('click', () => step(-1));
+$('next').addEventListener('click', () => step(1));
+document.addEventListener('keydown', (e) => {
+  if (!$('sheet').open) return;
+  if (e.key === 'ArrowLeft') step(-1);
+  if (e.key === 'ArrowRight') step(1);
+});
+
+// Gentle pixel snow
+function snow() {
+  const c = $('snow'), ctx = c.getContext('2d');
+  let flakes = [];
+  const size = () => {
+    c.width = innerWidth; c.height = innerHeight;
+    flakes = Array.from({ length: Math.round(innerWidth * innerHeight / 9000) }, () => ({
+      x: Math.random() * c.width, y: Math.random() * c.height, s: Math.random() < .2 ? 3 : 2, v: .3 + Math.random() * .7, p: Math.random() * 6,
+    }));
+  };
+  size(); addEventListener('resize', size);
+  (function tick(t) {
+    ctx.clearRect(0, 0, c.width, c.height);
+    ctx.fillStyle = 'rgba(255,255,255,.8)';
+    for (const f of flakes) {
+      f.y += f.v; f.x += Math.sin(t / 1500 + f.p) * .3;
+      if (f.y > c.height) { f.y = -4; f.x = Math.random() * c.width; }
+      ctx.fillRect(Math.round(f.x), Math.round(f.y), f.s, f.s);
+    }
+    requestAnimationFrame(tick);
+  })(0);
+}
+
+async function init() {
+  data = await (await fetch(asset('data/submissions.json'), { cache: 'no-cache' })).json();
+  year = data.year;
+  $('year').textContent = year;
+  todayDay = unlockedUpTo(year);
+  opened = loadOpened();
+  render();
+  if (params.has('debug')) document.querySelectorAll('.door').forEach((b) => (b.style.outline = '2px solid lime'));
+  const m = location.hash.match(/^#day-(\d+)$/);
+  if (m && isAvailable(+m[1])) { opened.add(+m[1]); saveOpened(); render(); openSheet(+m[1]); }
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) snow();
+}
+init().catch((e) => { console.error(e); toast('Could not load the calendar. Try refreshing.'); });
+</script>
+</body>
+</html>

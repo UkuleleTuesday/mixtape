@@ -1,0 +1,4 @@
+# Submissions (data and recordings) live in gs://ut-mixtape, never in git:
+# this repo is public. Upload them with scripts/upload.sh.
+site/*/data/
+site/*/media/
