@@ -28,6 +28,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      # Cache-bust the stylesheets: pages link "x.css?v=dev", and each deploy stamps the
+      # commit, so a browser never pairs new HTML with old cached CSS.
+      - name: Stamp stylesheet versions
+        run: |
+          find site -name '*.html' -exec sed -i "s/\.css?v=dev\"/.css?v=${GITHUB_SHA::7}\"/g" {} +
+          grep -rho '\.css?v=[a-z0-9]*' site | sort | uniq -c
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

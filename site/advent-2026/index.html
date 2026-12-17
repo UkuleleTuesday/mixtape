@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Jersey+15&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../mixtape.css">
-<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="../mixtape.css?v=dev">
+<link rel="stylesheet" href="theme.css?v=dev">
 <style>
   /* Advent-only layout and the door mechanics. Colours come from theme.css, everything else from ../mixtape.css. */
   :root { --W: 1086; --H: 1448; /* artwork size in px, door coordinates use this space */ }
@@ -28,16 +28,16 @@
   }
   .progress b { color: var(--mx-accent); font-size: 15px; }
 
-  main { padding: 0 8px max(16px, env(safe-area-inset-bottom)); }
+  main { padding: 0 8px; } /* the footer brings its own bottom spacing */
   .calendar {
     position: relative; margin: 0 auto;
-    width: min(100%, 760px, calc((100svh - 80px) * var(--W) / var(--H)));
+    /* fit the screen height too, leaving room for the header (~50-65px) and footer (~100px) */
+    width: min(100%, 760px, calc((100svh - 175px) * var(--W) / var(--H)));
     min-width: min(100%, 340px);
     aspect-ratio: var(--W) / var(--H);
     background: url(assets/calendar.webp) center / 100% 100% no-repeat;
     image-rendering: pixelated;
-    border-radius: var(--mx-radius);
-    box-shadow: 0 20px 60px rgba(0,0,0,.6), 0 0 0 3px #2a1a12;
+    /* no frame or shadow: the painting sits straight on the night sky (a fade was tried, #30, and felt smudgy) */
   }
 
   /* --- doors --- */
@@ -56,6 +56,9 @@
     color: var(--mx-accent-shadow);
   }
   .door .inside img { width: 100%; height: 100%; object-fit: cover; }
+  /* a cover (#27) fills the whole opening, partly hidden by the open panel, like a picture
+     behind a real door that's ajar (#39) */
+  .door .inside img.cover { image-rendering: pixelated; }
   .door .inside .mx-icon { position: absolute; --mx-icon-size: clamp(14px, 4vw, 28px); filter: drop-shadow(1px 1px 0 #fff8); }
   .door .inside img + .mx-icon { color: #fff; filter: drop-shadow(2px 2px 0 #000); }
   /* the door panel: a slice of the artwork that swings on its left hinge */
@@ -104,6 +107,110 @@
 
 
 
+  /* --- Easter eggs: little animations hidden in the artwork (see issue #10) ---
+     Each egg is a box in artwork pixels, like a door. Nothing shows or runs at rest:
+     they play on hover, or for a moment after a tap on phones. */
+  .egg {
+    position: absolute; z-index: 1;
+    left: calc(var(--x) / var(--W) * 100%); top: calc(var(--y) / var(--H) * 100%);
+    width: calc(var(--w) / var(--W) * 100%); height: calc(var(--h) / var(--H) * 100%);
+  }
+  /* candles: a warm glow on each flame and across the window, flickering in 8-bit steps */
+  .egg.candles::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+    background: radial-gradient(ellipse at 50% 40%, rgba(255,214,120,.55), transparent 70%);
+    mix-blend-mode: screen;
+  }
+  .egg .flame {
+    position: absolute; aspect-ratio: 1; transform: translate(-50%, -50%); pointer-events: none; opacity: 0;
+    background: radial-gradient(circle, #fff6c8 0 18%, rgba(255,196,80,.75) 40%, transparent 70%);
+    mix-blend-mode: screen;
+  }
+  .egg.candles:hover .flame, .egg.candles.play .flame { animation: flicker .45s steps(1) infinite; }
+  .egg.candles:hover::after, .egg.candles.play::after { animation: glow-flicker .45s steps(1) infinite; }
+  .egg .flame:nth-of-type(2) { animation-delay: -.15s !important; }
+  .egg .flame:nth-of-type(3) { animation-delay: -.3s !important; }
+  @keyframes flicker {
+    0%   { opacity: .95; transform: translate(-50%, -50%) scale(1); }
+    33%  { opacity: .55; transform: translate(-50%, -58%) scale(.8, 1.1); }
+    66%  { opacity: 1;   transform: translate(-50%, -50%) scale(1.15); }
+  }
+  @keyframes glow-flicker { 0% { opacity: .9; } 33% { opacity: .55; } 66% { opacity: 1; } }
+
+  /* --- Ambient life on the artwork: slow, small and never in the way of the doors ---
+     Positioned in artwork pixels like doors and eggs; pointer-events off. */
+  .amb {
+    position: absolute; z-index: 1; pointer-events: none;
+    left: calc(var(--x) / var(--W) * 100%); top: calc(var(--y) / var(--H) * 100%);
+    width: calc(var(--w) / var(--W) * 100%); height: calc(var(--h) / var(--H) * 100%);
+  }
+  /* sparkle stars: a pixel plus that glints now and then */
+  .amb.star {
+    opacity: 0; mix-blend-mode: screen; animation: glint 5.5s steps(1) infinite;
+    background:
+      linear-gradient(#fff3c0, #fff3c0) center / 12% 100% no-repeat,
+      linear-gradient(#fff3c0, #fff3c0) center / 100% 12% no-repeat,
+      radial-gradient(circle, rgba(255, 230, 150, .55), transparent 45%);
+  }
+  @keyframes glint {
+    0%, 70%, 100% { opacity: 0; transform: scale(.6); }
+    76% { opacity: .55; transform: scale(.8); }
+    82% { opacity: 1;   transform: scale(1); }
+    88% { opacity: .55; transform: scale(.8); }
+  }
+  /* chimney smoke: square pixel puffs drifting up and right, fading out */
+  .amb.smoke i {
+    position: absolute; left: 14%; bottom: 0; width: 72%; aspect-ratio: 1;
+    background: #f1eef8; opacity: 0; animation: puff 6s steps(12) infinite;
+    /* a round pixel puff: a circle drawn in square steps */
+    clip-path: polygon(30% 0, 70% 0, 70% 10%, 90% 10%, 90% 30%, 100% 30%, 100% 70%, 90% 70%, 90% 90%, 70% 90%, 70% 100%, 30% 100%, 30% 90%, 10% 90%, 10% 70%, 0 70%, 0 30%, 10% 30%, 10% 10%, 30% 10%);
+  }
+  .amb.smoke i:nth-child(2) { animation-delay: -2s; }
+  .amb.smoke i:nth-child(3) { animation-delay: -4s; }
+  @keyframes puff {
+    0%   { opacity: 0;   transform: translate(0, 0) scale(.5); }
+    12%  { opacity: .9; }
+    100% { opacity: 0;   transform: translate(70%, -190%) scale(1.2); }
+  }
+  /* the tower clock tells the real time: a cream disc hides the painted hands */
+  .amb.clock { border-radius: 50%; background: #fce3b3; }
+  .amb.clock i {
+    position: absolute; left: 50%; bottom: 50%; background: #1b1410; transform-origin: 50% 100%;
+    transform: translateX(-50%) rotate(var(--a, 0deg));
+  }
+  .amb.clock .h { width: 8%; height: 30%; }
+  .amb.clock .m { width: 6%; height: 44%; }
+  .amb.clock::after { content: ""; position: absolute; left: 50%; top: 50%; width: 12%; height: 12%; background: #1b1410; transform: translate(-50%, -50%); }
+  /* light sources: a warm glow that breathes and flickers gently, each out of step */
+  .amb.glow {
+    border-radius: 50%; mix-blend-mode: screen; opacity: var(--o, .6);
+    background: radial-gradient(circle, rgba(255, 246, 190, 1) 0 22%, rgba(255, 200, 80, .7) 36%, transparent 58%);
+    animation: lamp var(--t, 3.2s) steps(1) infinite; animation-delay: var(--d, 0s);
+  }
+  .amb.glow.soft { background: radial-gradient(circle, rgba(255, 220, 140, .5), transparent 65%); animation: breathe 4s ease-in-out infinite; animation-delay: var(--d, 0s); }
+  @keyframes breathe { 0%, 100% { opacity: calc(var(--o, .6) * .7); } 50% { opacity: var(--o, .6); } }
+  /* an irregular gas-lamp flicker: quick dips and flares, not a steady breath */
+  @keyframes lamp {
+    0%   { opacity: calc(var(--o, .6) * .8);  transform: scale(.96); }
+    7%   { opacity: var(--o, .6);             transform: scale(1); }
+    11%  { opacity: calc(var(--o, .6) * .45); transform: scale(.92); }
+    15%  { opacity: calc(var(--o, .6) * 1.1); transform: scale(1.05); }
+    31%  { opacity: calc(var(--o, .6) * .85); }
+    36%  { opacity: calc(var(--o, .6) * 1.15); transform: scale(1.06); }
+    39%  { opacity: calc(var(--o, .6) * .55); transform: scale(.94); }
+    44%  { opacity: var(--o, .6);             transform: scale(1); }
+    61%  { opacity: calc(var(--o, .6) * .7); }
+    64%  { opacity: calc(var(--o, .6) * 1.1); transform: scale(1.04); }
+    81%  { opacity: calc(var(--o, .6) * .9); }
+    86%  { opacity: calc(var(--o, .6) * .4);  transform: scale(.92); }
+    89%  { opacity: calc(var(--o, .6) * 1.05); transform: scale(1.03); }
+    100% { opacity: calc(var(--o, .6) * .8);  transform: scale(.96); }
+  }
+  /* tree lights: tiny bulbs twinkling one after another */
+  .amb.bulb { mix-blend-mode: screen; border-radius: 50%; background: radial-gradient(circle, #fff 0 18%, var(--c) 35%, transparent 70%); animation: bulb 2.4s steps(1) infinite; animation-delay: var(--d, 0s); opacity: .25; }
+  @keyframes bulb { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .amb.star, .amb.smoke { display: none; } }
+
   /* ambient: pixel snow */
   #snow { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
   header, main, footer { position: relative; z-index: 2; }
@@ -123,7 +230,7 @@
 </main>
 
 <footer class="mx-footer">
-  <p>Recorded and shared by the Ukulele Tuesday community.</p>
+  <p>Recorded by the UT community. Tap a door to open.</p>
   <p>Want to change or remove your recording? <a class="mx-link" href="../#privacy">Let us know <i class="mx-icon mx-icon--play"></i></a></p>
 </footer>
 
@@ -157,6 +264,17 @@ const DOORS = {
   17: [113, 1060, 102, 92], 18: [360, 1060, 108, 92], 19: [670, 1060, 98, 92],  20: [903, 1060, 102, 92],
   21: [138, 1240, 104, 98], 22: [352, 1240, 106, 98], 23: [670, 1240, 104, 98], 24: [852, 1200, 152, 142],
 };
+
+// Easter eggs hidden in the artwork (issue #10), in the same pixel space as DOORS.
+// candles: box is the window [x, y, w, h]; each flame is [x, y, size] in artwork px.
+const EGGS = [
+  { kind: 'candles', box: [55, 522, 53, 60], flames: [[81, 549, 22]] },                            // by door 5
+  { kind: 'candles', box: [302, 727, 53, 55], flames: [[326, 741, 20], [314, 764, 14], [339, 756, 14]] }, // by door 10
+  { kind: 'candles', box: [610, 720, 38, 52], flames: [[629, 735, 20]] },                          // by door 11
+  { kind: 'candles', box: [764, 720, 47, 62], flames: [[784, 735, 20], [772, 756, 14], [794, 757, 14]] }, // by door 11
+  { kind: 'candles', box: [75, 1262, 60, 68], flames: [[92, 1288, 14], [107, 1278, 16], [122, 1286, 14]] }, // candelabra by door 21
+  { kind: 'candles', box: [616, 1271, 51, 58], flames: [[642, 1307, 18]] },                        // lantern by door 23
+];
 
 const params = new URLSearchParams(location.search);
 // Submissions and recordings live in the ut-mixtape bucket, not in git.
@@ -210,15 +328,16 @@ function insideFor(d) {
   const s = data.days[d];
   if (!s) return '';
   const first = s.media?.[0] || {};
-  const thumb = (first.poster && asset(first.poster)) || (first.type === 'image' ? asset(first.src) : null) ||
+  const thumb = (s.cover && asset(s.cover)) || (first.poster && asset(first.poster)) || (first.type === 'image' ? asset(first.src) : null) ||
     (first.type === 'youtube' ? `https://i.ytimg.com/vi/${youtubeId(first.src)}/mqdefault.jpg` : null);
   const icon = { audio: 'note', video: 'play', youtube: 'play', image: 'star' }[first.type] || 'star';
-  return `${thumb ? `<img src="${esc(thumb)}" alt="" loading="lazy">` : ''}<i class="mx-icon mx-icon--${icon}"></i>`;
+  // a cover is the entry's own picture: show it whole, without the media icon on top
+  return `${thumb ? `<img${s.cover ? ' class="cover"' : ''} src="${esc(thumb)}" alt="" loading="lazy">` : ''}${s.cover ? '' : `<i class="mx-icon mx-icon--${icon}"></i>`}`;
 }
 
 function render() {
   const cal = $('calendar');
-  cal.innerHTML = '';
+  cal.querySelectorAll('.door').forEach((el) => el.remove()); // eggs stay
   for (let d = 1; d <= 24; d++) {
     const [x, y, w, h] = DOORS[d];
     const state = doorState(d);
@@ -226,7 +345,7 @@ function render() {
     btn.className = `door ${state}${d === todayDay && state === 'ready' ? ' today' : ''}`;
     btn.style.cssText = `--x:${x};--y:${y};--w:${w};--h:${h}`;
     btn.dataset.day = d;
-    const label = { locked: 'opens on ' + d + ' December', empty: 'not posted yet', opened: 'open, tap to shut it and keep it for later', ready: 'new, not listened yet' }[state];
+    const label = { locked: 'opens on ' + d + ' December', empty: 'not posted yet', opened: 'open, tap to listen again', ready: 'new, not listened yet' }[state];
     btn.setAttribute('aria-label', `Day ${d}: ${label}`);
     btn.innerHTML = `<span class="inside">${state === 'opened' || state === 'ready' ? insideFor(d) : ''}</span><span class="panel"></span>`;
     btn.addEventListener('click', () => onDoor(d, btn));
@@ -243,14 +362,7 @@ function onDoor(d, btn) {
   const state = doorState(d);
   if (state === 'locked') return toast(`No peeking! Door ${d} opens on ${d} December.`);
   if (state === 'empty') return toast(`Day ${d} hasn't been posted yet. Check back soon!`);
-  if (state === 'opened') {
-    // Like a paper calendar: push an open door shut. Shutting means "not listened yet":
-    // the door swings closed, then glows as new again and leaves the opened count.
-    opened.delete(d); saveOpened();
-    btn.classList.remove('opened');
-    setTimeout(render, 900);
-    return;
-  }
+  if (state === 'opened') return openSheet(d); // already open: show it again
   // new: swing it open, then show what's inside
   markOpen(d);
   btn.classList.remove('ready', 'today'); btn.classList.add('opening');
@@ -274,10 +386,10 @@ const playerBar = (video) => `<div class="mx-player"><button class="mx-play" ari
   <input class="mx-seek" type="range" min="0" max="0" step="1" value="0" aria-label="Position in the ${video ? 'video' : 'song'}">
   <span class="mx-time">0:00</span>${video ? '<button class="mx-full" aria-label="Full screen"><i class="mx-icon mx-icon--full"></i></button>' : ''}</div>`;
 
-function mediaHtml(m) {
+function mediaHtml(m, cover) {
   switch (m.type) {
     case 'audio':
-      return `<div class="media media-card audio-card">${cardLabel(m.label || 'Listen')}${playerBar(false)}
+      return `<div class="media media-card audio-card${cover ? ' has-cover' : ''}">${cover ? `<img class="cover" src="${esc(asset(cover))}" alt="">` : ''}${cardLabel(m.label || 'Listen')}${playerBar(false)}
               <audio preload="metadata" src="${esc(asset(m.src))}"></audio></div>`;
     case 'video':
       return `<div class="media media-card video-card">${cardLabel(m.label || 'Watch')}
@@ -348,7 +460,7 @@ function openSheet(d) {
   $('sheet-body').innerHTML =
     (s.message ? `<p class="message">${esc(s.message)}</p>` : '') +
     (s.note ? `<blockquote>${esc(s.note)}</blockquote>` : '') +
-    (s.media || []).map(mediaHtml).join('') +
+    (s.media || []).map((m) => mediaHtml(m, s.cover)).join('') +
     (s.links?.length ? `<p class="links">${s.links.map((l) => `<a href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)}<i class="mx-icon mx-icon--out" aria-hidden="true"></i></a>`).join(' · ')}</p>` : '');
   $('sheet-body').scrollTop = 0;
   $('sheet-body').querySelectorAll('.media-card').forEach(pixelPlayer);
@@ -410,6 +522,73 @@ function snow() {
   })(0);
 }
 
+function addEggs() {
+  const cal = $('calendar');
+  for (const egg of EGGS) {
+    const [x, y, w, h] = egg.box;
+    const el = document.createElement('div');
+    el.className = `egg ${egg.kind}`;
+    el.setAttribute('aria-hidden', 'true');
+    el.style.cssText = `--x:${x};--y:${y};--w:${w};--h:${h}`;
+    el.innerHTML = (egg.flames || []).map(([fx, fy, size]) =>
+      `<span class="flame" style="left:${(fx - x) / w * 100}%;top:${(fy - y) / h * 100}%;width:${size / w * 100}%"></span>`).join('');
+    // phones have no hover: a tap plays it for a moment
+    el.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse') return;
+      el.classList.add('play'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('play'), 2400);
+    });
+    cal.appendChild(el);
+  }
+}
+
+// Ambient life on the artwork (issue #10): [x, y, w, h] boxes in artwork pixels.
+const AMBIENT = {
+  stars: [[193, 36], [385, 30], [679, 58], [892, 25], [1044, 20]],
+  plumes: [[450, 65], [742, 107]],      // where each painted smoke plume ends: puffs carry on from there
+  clock: [543, 210, 27],                // centre and radius of the cream face, inside the ticks
+  // light sources: [x, y, glow diameter, strength 0-1, 'soft' for non-lamps]
+  glows: [
+    // centred on the lit glass, a little wider than it
+    [541, 936, 50, 1], [543, 1133, 54, 1],             // the tower lantern and the one over the front door
+    [814, 1257, 54, 1], [1033, 1257, 54, 1],           // street lanterns either side of door 24
+    [543, 505, 120, .35, 'soft'],                      // the Christmas tree window
+    [541, 1243, 46, .35, 'soft'], [543, 840, 70, .3, 'soft'],  // the two wreaths
+  ],
+  bulbs: [[530, 482, '#ff5a5a'], [553, 500, '#ffd84a'], [522, 522, '#6ad1ff'], [561, 530, '#ff5a5a'], [541, 548, '#ffd84a'], [549, 466, '#9dff7a'], [533, 538, '#6ad1ff']],
+};
+function addAmbient() {
+  const cal = $('calendar');
+  const add = (cls, [x, y, w, h], html = '', style = '') => {
+    const el = document.createElement('div');
+    el.className = 'amb ' + cls; el.setAttribute('aria-hidden', 'true');
+    el.style.cssText = `--x:${x};--y:${y};--w:${w};--h:${h};${style}`;
+    el.innerHTML = html; cal.appendChild(el); return el;
+  };
+  AMBIENT.stars.forEach(([x, y], i) => add('star', [x - 16, y - 16, 32, 32], '', `animation-delay:${-i * 1.9}s`));
+  AMBIENT.plumes.forEach(([x, y]) => add('smoke', [x - 14, y - 66, 28, 80], '<i></i><i></i><i></i>'));
+  AMBIENT.glows.forEach(([x, y, size, o, kind], i) => add('glow' + (kind ? ' ' + kind : ''), [x - size / 2, y - size / 2, size, size], '',
+    `--o:${o};--t:${(2.6 + (i * 0.7) % 1.9).toFixed(2)}s;--d:${(-i * 0.83).toFixed(2)}s`));
+  AMBIENT.bulbs.forEach(([x, y, c], i) => add('bulb', [x - 7, y - 7, 14, 14], '', `--c:${c};--d:${(-i * 0.37).toFixed(2)}s`));
+  const [cx, cy, r] = AMBIENT.clock;
+  const clock = add('clock', [cx - r, cy - r, 2 * r, 2 * r], '<i class="h"></i><i class="m"></i>');
+  const tickClock = () => {
+    const d = new Date(), m = d.getMinutes();
+    clock.querySelector('.h').style.setProperty('--a', ((d.getHours() % 12) * 30 + m / 2) + 'deg');
+    clock.querySelector('.m').style.setProperty('--a', (m * 6) + 'deg');
+  };
+  tickClock(); setInterval(tickClock, 20000);
+  // now and then, one candle window flickers on its own
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const candles = [...cal.querySelectorAll('.egg.candles')];
+    const flick = () => {
+      const el = candles[Math.floor(Math.random() * candles.length)];
+      if (el && !el.classList.contains('play')) { el.classList.add('play'); setTimeout(() => el.classList.remove('play'), 1200); }
+      setTimeout(flick, 7000 + Math.random() * 6000);
+    };
+    setTimeout(flick, 4000);
+  }
+}
+
 async function init() {
   data = await (await fetch(asset('data/submissions.json'), { cache: 'no-cache' })).json();
   year = data.year;
@@ -418,7 +597,13 @@ async function init() {
   opened = loadOpened();
   migrateShut();
   render();
-  if (params.has('debug')) document.querySelectorAll('.door').forEach((b) => (b.style.outline = '2px solid lime'));
+  addEggs();
+  addAmbient();
+  if (params.has('debug')) {
+    document.querySelectorAll('.door').forEach((b) => (b.style.outline = '2px solid lime'));
+    document.querySelectorAll('.egg').forEach((b) => (b.style.outline = '2px solid magenta'));
+    document.querySelectorAll('.amb').forEach((b) => (b.style.outline = '1px solid cyan'));
+  }
   const m = location.hash.match(/^#day-(\d+)$/);
   if (m && isAvailable(+m[1])) { markOpen(+m[1]); render(); openSheet(+m[1]); }
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) snow();

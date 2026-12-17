@@ -73,12 +73,18 @@ entry sheet, pixel player, and footer.
   handle you can drag, and the time in the pixel font. It drives an `<audio>`
   or `<video>` that has no controls of its own. The card is framed like a
   door: ink border, gold inset, with a Silkscreen label ("Listen", "Watch")
-  and the equaliser.
+  and the equaliser. When the entry has a `cover`, the audio card shows it on
+  the left like a record sleeve.
   - **Video** (`.video-card`) adds a dark screen for the picture, a big square
     play button over it while paused, tap-the-picture to play or pause, and a
     full-screen button. Full screen takes the whole card, so the pixel
     controls come along; on iPhone, where only a video can go full screen, it
     falls back to the phone's own player.
+- **Covers** (an entry's `cover`): square pixel art in the theme's palette,
+  one bold subject on a plain background, no text. Behind a door it fills the
+  whole opening (about 33 × 32 px on a phone) and the open panel hides its left
+  third, like a picture behind a real door that's ajar. It must still read as
+  a blurry blob at that size.
 - **Footer** (`.mx-footer`): a row of pixel dots, short reading text, and links
   as `.mx-link`: pixel font, blocky underline. Keep link text short.
 
@@ -157,9 +163,9 @@ mixtape's look.
 - **Signature interaction: the doors.** They behave like a paper calendar.
   - Tapping a shut door swings it open on its left hinge (a springy 3D rotate)
     and shows the day in the entry sheet.
-  - Tapping an open door pushes it shut, with no sheet. Shutting means "not
-    listened yet": the door glows as new again and leaves the opened count, so
-    people can peek, then keep a day for later.
+  - Tapping an open door shows its entry sheet again. Doors don't shut (tried in
+    #5, dropped in #26: not everyone wants a to-listen list, and replaying a day
+    shouldn't take two taps).
   - An open door stays ajar, showing a thumbnail of what's inside.
   - Door states need no legend:
     - **New:** a gold glow that pulses.
