@@ -182,7 +182,6 @@
   }
   .bubble::before { left: calc(38% - var(--px) * 2); width: calc(var(--px) * 8); height: calc(var(--px) * 7); background: var(--mx-ink); }
   .bubble::after { left: calc(38% - var(--px)); top: calc(100% - var(--px)); width: calc(var(--px) * 5); height: calc(var(--px) * 6); background: var(--mx-paper); }
-  .bubble.wide { width: min(250px, 70%); } /* the question: full width from the start, so typing doesn't reflow it */
   .bubble p { margin: 0; }
   /* the hint: now and then a tiny "..." puff by his hat, like he's about to say something */
   .hint {
@@ -201,7 +200,7 @@
   .hint.show i:nth-child(3) { animation-delay: .6s; }
   @keyframes hint { 0% { opacity: .5; } 8%, 88% { opacity: 1; } 96% { opacity: .5; } 100% { opacity: 0; } }
   @keyframes dot { 0% { opacity: .25; } 33% { opacity: 1; } }
-  .bubble .caret { display: inline-block; width: .4em; height: .8em; background: currentColor; margin-left: 2px; animation: caret .6s steps(1) infinite; }
+  .bubble .caret { display: inline-block; width: .4em; height: .8em; background: currentColor; margin: 0 calc(-.4em - 2px) 0 2px; /* takes no room */ animation: caret .6s steps(1) infinite; }
   @keyframes caret { 50% { opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { .bubble.show, .egg.snowman.hop, .hint.show i { animation: none; } .bubble.show { transform: translateX(-38%); } }
 
@@ -657,8 +656,8 @@ function addSnowman() {
     btn.classList.remove('hop'); void btn.offsetWidth; btn.classList.add('hop');
     const at = (ms, fn) => timers.push(setTimeout(fn, ms));
     // three bubbles, one after the other: the question, "...", then the punchline
-    const say = (html, wide) => {
-      bub.classList.remove('show'); bub.classList.toggle('wide', !!wide);
+    const say = (html) => {
+      bub.classList.remove('show');
       bub.innerHTML = html; void bub.offsetWidth; bub.classList.add('show');
     };
     const gap = (ms, fn) => at(ms, () => { bub.classList.remove('show'); at(350, fn); });
@@ -670,13 +669,14 @@ function addSnowman() {
       if (rest.length) gap(1600, think); else at(4500, hide);
     };
     const ask = () => {
-      if (still) { say(`<p>${esc(joke.q)}</p>`, true); return gap(3000, think); }
-      // typed out like an old RPG text box
-      say('<p></p>', true);
+      if (still) { say(`<p>${esc(joke.q)}</p>`); return gap(3000, think); }
+      // typed out like an old RPG text box; the untyped rest is there but invisible,
+      // so the bubble is the line's own size from the start and nothing reflows
+      say('<p></p>');
       const p = bub.firstElementChild;
       let i = 0;
       const type = () => {
-        p.innerHTML = esc(joke.q.slice(0, ++i)) + '<span class="caret"></span>';
+        p.innerHTML = esc(joke.q.slice(0, ++i)) + '<span class="caret"></span><span style="visibility:hidden">' + esc(joke.q.slice(i)) + '</span>';
         if (i < joke.q.length) at(32, type);
         else { p.textContent = joke.q; gap(1600, think); }
       };
