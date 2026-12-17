@@ -35,6 +35,11 @@
     image-rendering: pixelated;
     /* no frame or shadow: the painting sits straight on the night sky (a fade was tried, #30, and felt smudgy) */
   }
+  /* portrait phones: edge to edge, every pixel of width goes to the doors (the footer can scroll) */
+  @media (max-width: 600px) and (orientation: portrait) {
+    main { padding: 0; }
+    .calendar { width: 100%; min-width: 0; }
+  }
 
   /* --- doors --- */
   .door {
@@ -44,6 +49,20 @@
     outline: none;
   }
   /* what you see behind an opened door */
+  /* phones: the tap area reaches into the wall around the painted door (padding set by hitPads in the script),
+     so a ~35 px door takes a ~60 px tap. Mouse users keep the exact door, and the candle windows under it. */
+  .door .hit { position: absolute; display: none; }
+  @media (pointer: coarse) {
+    .door { z-index: 2; } /* over the candle windows: a door beats an Easter egg */
+    .egg.snowman { z-index: 3; }
+    .bubble { z-index: 4; }
+    .door .hit {
+      display: block;
+      left: calc(var(--hl) / var(--w) * -100%); right: calc(var(--hr) / var(--w) * -100%);
+      top: calc(var(--ht) / var(--h) * -100%); bottom: calc(var(--hb) / var(--h) * -100%);
+    }
+    .door:not(.locked):active .panel { filter: brightness(1.2); } /* phones have no hover: light up under the finger */
+  }
   .door .inside {
     position: absolute; inset: 0; overflow: hidden;
     background: radial-gradient(circle at 50% 45%, #fff3b8, #f6b73c 55%, #9a5a12);
@@ -84,7 +103,7 @@
   .door.today::before {
     content: "TODAY"; position: absolute; z-index: 2; left: 50%; top: -14%;
     transform: translate(-50%, -50%);
-    font: 700 clamp(7px, 1.8vw, 11px) var(--mx-font-display); color: var(--mx-ink);
+    font: 700 clamp(8px, 2.4vw, 11px) var(--mx-font-display); color: var(--mx-ink);
     background: var(--mx-accent); padding: 2px 5px; border-radius: 2px; box-shadow: 2px 2px 0 var(--mx-accent-shadow);
     pointer-events: none;
   }
@@ -312,6 +331,26 @@ const EGGS = [
   { kind: 'candles', box: [616, 1271, 51, 58], flames: [[642, 1307, 18]] },                        // lantern by door 23
 ];
 
+// Phones: each door's tap area grows by up to HIT_PAD artwork px a side, stopping halfway to the next
+// door and short of the snowman. Neighbours are found from DOORS, so new artwork needs no extra numbers.
+const HIT_PAD = 40;
+function hitPads(d) {
+  const [x, y, w, h] = DOORS[d];
+  const pad = { l: HIT_PAD, r: HIT_PAD, t: HIT_PAD, b: HIT_PAD };
+  const others = Object.entries(DOORS).filter(([k]) => +k !== d).map(([, box]) => [box, 2]); // doors share a gap
+  others.push([SNOWMAN, 1]); // the snowman doesn't grow: a door may come right up to him
+  for (const [[ox, oy, ow, oh], share] of others) {
+    if (oy < y + h && oy + oh > y) { // side by side
+      if (ox >= x + w) pad.r = Math.min(pad.r, (ox - x - w) / share);
+      else if (ox + ow <= x) pad.l = Math.min(pad.l, (x - ox - ow) / share);
+    } else if (ox < x + w && ox + ow > x) { // one above the other
+      if (oy >= y + h) pad.b = Math.min(pad.b, (oy - y - h) / share);
+      else if (oy + oh <= y) pad.t = Math.min(pad.t, (y - oy - oh) / share);
+    }
+  }
+  return `--hl:${pad.l};--hr:${pad.r};--ht:${pad.t};--hb:${pad.b}`;
+}
+
 const params = new URLSearchParams(location.search);
 // Submissions and recordings live in the ut-mixtape bucket, not in git.
 // Run locally (localhost), it reads your local data/ and media/ instead: the
@@ -379,11 +418,11 @@ function render() {
     const state = doorState(d);
     const btn = document.createElement('button');
     btn.className = `door ${state}${d === todayDay && state === 'ready' ? ' today' : ''}`;
-    btn.style.cssText = `--x:${x};--y:${y};--w:${w};--h:${h}`;
+    btn.style.cssText = `--x:${x};--y:${y};--w:${w};--h:${h};${hitPads(d)}`;
     btn.dataset.day = d;
     const label = { locked: 'opens on ' + d + ' December', empty: 'not posted yet', opened: 'open, tap to listen again', ready: 'new, not listened yet' }[state];
     btn.setAttribute('aria-label', `Day ${d}: ${label}`);
-    btn.innerHTML = `<span class="inside">${state === 'opened' || state === 'ready' ? insideFor(d) : ''}</span><span class="panel"></span>`;
+    btn.innerHTML = `<span class="hit"></span><span class="inside">${state === 'opened' || state === 'ready' ? insideFor(d) : ''}</span><span class="panel"></span>`;
     btn.addEventListener('click', () => onDoor(d, btn));
     cal.appendChild(btn);
   }
@@ -677,6 +716,7 @@ async function init() {
   addAmbient();
   if (params.has('debug')) {
     document.querySelectorAll('.door').forEach((b) => (b.style.outline = '2px solid lime'));
+    document.querySelectorAll('.door .hit').forEach((b) => (b.style.outline = '1px dashed yellow'));
     document.querySelectorAll('.egg').forEach((b) => (b.style.outline = '2px solid magenta'));
     document.querySelectorAll('.amb').forEach((b) => (b.style.outline = '1px solid cyan'));
   }
