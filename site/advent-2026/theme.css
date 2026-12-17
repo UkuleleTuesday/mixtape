@@ -3,8 +3,8 @@
  * Brand rules (fonts, shapes, shadows) come from ../mixtape.css; see DESIGN.md.
  */
 [data-theme="advent-2026"] {
-  --mx-bg: #0b1230;            /* midnight sky */
-  --mx-bg-2: #16204a;          /* moonlit haze */
+  --mx-bg: #02144b;            /* midnight sky: the painting's own sky, so it sits seamlessly on the page */
+  --mx-bg-2: #02144b;          /* no glow: a lighter top would show a seam against the painting */
   --mx-text: #fbefd2;          /* snow */
   --mx-paper: #fbefd2;         /* snow */
   --mx-ink: #1b1410;           /* chimney soot */
