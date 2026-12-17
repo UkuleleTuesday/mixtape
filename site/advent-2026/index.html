@@ -56,6 +56,9 @@
     color: var(--mx-accent-shadow);
   }
   .door .inside img { width: 100%; height: 100%; object-fit: cover; }
+  /* a cover (issue #27) fills only the part the open panel leaves visible (about the right two-thirds),
+     so its centred subject isn't hidden behind the panel */
+  .door .inside img.cover { position: absolute; left: 34%; width: 66%; image-rendering: pixelated; }
   .door .inside .mx-icon { position: absolute; --mx-icon-size: clamp(14px, 4vw, 28px); filter: drop-shadow(1px 1px 0 #fff8); }
   .door .inside img + .mx-icon { color: #fff; filter: drop-shadow(2px 2px 0 #000); }
   /* the door panel: a slice of the artwork that swings on its left hinge */
@@ -295,10 +298,11 @@ function insideFor(d) {
   const s = data.days[d];
   if (!s) return '';
   const first = s.media?.[0] || {};
-  const thumb = (first.poster && asset(first.poster)) || (first.type === 'image' ? asset(first.src) : null) ||
+  const thumb = (s.cover && asset(s.cover)) || (first.poster && asset(first.poster)) || (first.type === 'image' ? asset(first.src) : null) ||
     (first.type === 'youtube' ? `https://i.ytimg.com/vi/${youtubeId(first.src)}/mqdefault.jpg` : null);
   const icon = { audio: 'note', video: 'play', youtube: 'play', image: 'star' }[first.type] || 'star';
-  return `${thumb ? `<img src="${esc(thumb)}" alt="" loading="lazy">` : ''}<i class="mx-icon mx-icon--${icon}"></i>`;
+  // a cover is the entry's own picture: show it whole, without the media icon on top
+  return `${thumb ? `<img${s.cover ? ' class="cover"' : ''} src="${esc(thumb)}" alt="" loading="lazy">` : ''}${s.cover ? '' : `<i class="mx-icon mx-icon--${icon}"></i>`}`;
 }
 
 function render() {
@@ -347,10 +351,10 @@ function youtubeId(url) {
   return m ? m[1] : url;
 }
 
-function mediaHtml(m) {
+function mediaHtml(m, cover) {
   switch (m.type) {
     case 'audio':
-      return `<div class="media audio-card"><div class="label"><span class="eq"><i></i><i></i><i></i><i></i></span>${esc(m.label || 'Listen')}</div>
+      return `<div class="media audio-card${cover ? ' has-cover' : ''}">${cover ? `<img class="cover" src="${esc(asset(cover))}" alt="">` : ''}<div class="label"><span class="eq"><i></i><i></i><i></i><i></i></span>${esc(m.label || 'Listen')}</div>
               <div class="mx-player"><button class="mx-play" aria-label="Play"><i class="mx-icon mx-icon--play"></i></button>
               <input class="mx-seek" type="range" min="0" max="0" step="1" value="0" aria-label="Position in the song">
               <span class="mx-time">0:00</span></div>
@@ -406,7 +410,7 @@ function openSheet(d) {
   $('sheet-body').innerHTML =
     (s.message ? `<p class="message">${esc(s.message)}</p>` : '') +
     (s.note ? `<blockquote>${esc(s.note)}</blockquote>` : '') +
-    (s.media || []).map(mediaHtml).join('') +
+    (s.media || []).map((m) => mediaHtml(m, s.cover)).join('') +
     (s.links?.length ? `<p class="links">${s.links.map((l) => `<a href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)}<i class="mx-icon mx-icon--out" aria-hidden="true"></i></a>`).join(' · ')}</p>` : '');
   $('sheet-body').scrollTop = 0;
   $('sheet-body').querySelectorAll('.audio-card').forEach(pixelPlayer);

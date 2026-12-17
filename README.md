@@ -45,8 +45,11 @@ In the bucket it lives under `gs://ut-mixtape/<challenge>/`.
 - The home page tells performers how to ask for changes or removal: by email
   to dev@ukuleletuesday.ie (the Developers group), or via the organiser or exec.
 - Opt-outs: remove the entry from `submissions.json`, run `scripts/upload.sh`,
-  and delete the recording:
+  and delete the recording and its cover, if it has one:
   `gcloud storage rm gs://ut-mixtape/<challenge>/media/<file>`
+- Covers are made with Gemini on Vertex AI in the same project, from an
+  entry's title and messages only (never the recording). Under Vertex AI's
+  terms Google doesn't train on what we send; the home page tells performers.
 
 ## Lighthouse
 
@@ -103,6 +106,7 @@ performer messages word for word.
      "by": "Performer(s), when there's a title",
      "message": "The organiser's post",
      "note": "Optional message from the performer",
+     "cover": "media/day15-cover.webp",
      "media": [
        { "type": "video", "src": "media/day15.mp4", "poster": "media/day15.jpg" },
        { "type": "audio", "src": "media/day15.m4a" },
@@ -113,7 +117,30 @@ performer messages word for word.
    }
    ```
 
-3. `scripts/upload.sh advent-2026`. No commit needed: data and media only live in the bucket.
+3. Optionally give it a cover (see below).
+4. `scripts/upload.sh advent-2026`. No commit needed: data and media only live in the bucket.
+
+## Covers
+
+An entry's `cover` is the picture behind its door and next to its audio
+player, so audio days don't all look the same (issue #27). It wins over a
+video poster or YouTube thumbnail. Covers live in the bucket with the media.
+
+To generate pixel-art covers with Gemini for the audio days that don't have
+one yet, then check them **at door size** before uploading:
+
+```sh
+gcloud auth application-default login   # once, with your ukuleletuesday.ie account
+scripts/covers.py advent-2026 --preview /tmp/covers.png
+scripts/upload.sh advent-2026
+```
+
+`--days 3 7 --regenerate` redoes particular days. A cover shows tiny on a
+phone (about 22 × 32 px behind an open door), so the prompt asks for one
+bold, upright subject on a plain night sky; the preview shows each cover at
+that size. A cover you'd rather pick by hand is just a square image in
+`media/` named in `cover`. Vertex AI rate-limits image generation, so expect
+about a minute per cover.
 
 The door positions are hand-measured on this artwork (`DOORS` in the page);
 new artwork needs them re-measured with `?debug`.
