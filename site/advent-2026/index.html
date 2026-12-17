@@ -184,10 +184,6 @@
   .bubble::after { left: calc(38% - var(--px)); top: calc(100% - var(--px)); width: calc(var(--px) * 5); height: calc(var(--px) * 6); background: var(--mx-paper); }
   .bubble.wide { width: min(250px, 70%); } /* the question: full width from the start, so typing doesn't reflow it */
   .bubble p { margin: 0; }
-  .bubble .dots { display: flex; gap: calc(var(--px) * 2); padding: calc(var(--px) * 2) 0; }
-  .bubble .dots i { width: calc(var(--px) * 2); height: calc(var(--px) * 2); background: var(--mx-ink); animation: dot .9s steps(1) infinite; }
-  .bubble .dots i:nth-child(2) { animation-delay: .3s; }
-  .bubble .dots i:nth-child(3) { animation-delay: .6s; }
   /* the hint: now and then a tiny "..." puff by his hat, like he's about to say something */
   .hint {
     --px: clamp(1.5px, .3vw, 2px);
@@ -207,7 +203,7 @@
   @keyframes dot { 0% { opacity: .25; } 33% { opacity: 1; } }
   .bubble .caret { display: inline-block; width: .4em; height: .8em; background: currentColor; margin-left: 2px; animation: caret .6s steps(1) infinite; }
   @keyframes caret { 50% { opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) { .bubble.show, .egg.snowman.hop, .hint.show i, .bubble .dots i { animation: none; } .bubble.show { transform: translateX(-38%); } }
+  @media (prefers-reduced-motion: reduce) { .bubble.show, .egg.snowman.hop, .hint.show i { animation: none; } .bubble.show { transform: translateX(-38%); } }
 
   /* --- Ambient life on the artwork: slow, small and never in the way of the doors ---
      Positioned in artwork pixels like doors and eggs; pointer-events off. */
@@ -665,7 +661,8 @@ function addSnowman() {
     };
     const gap = (ms, fn) => at(ms, () => { bub.classList.remove('show'); at(350, fn); });
     const punch = () => { say(`<p>${esc(joke.a)}</p>`); at(4500, hide); };
-    const think = () => { say('<div class="dots" aria-label="..."><i></i><i></i><i></i></div>'); gap(1300, punch); };
+    // a beat before the punchline: just still dots, a pause, not a loading animation
+    const think = () => { say('<p>...</p>'); gap(2000, punch); };
     const ask = () => {
       if (still) { say(`<p>${esc(joke.q)}</p>`, true); return gap(3000, think); }
       // typed out like an old RPG text box
