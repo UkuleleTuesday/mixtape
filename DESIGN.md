@@ -151,9 +151,9 @@ mixtape's look.
 - **Signature interaction: the doors.** They behave like a paper calendar.
   - Tapping a shut door swings it open on its left hinge (a springy 3D rotate)
     and shows the day in the entry sheet.
-  - Tapping an open door pushes it shut, with no sheet. Shutting means "not
-    listened yet": the door glows as new again and leaves the opened count, so
-    people can peek, then keep a day for later.
+  - Tapping an open door shows its entry sheet again. Doors don't shut (tried in
+    #5, dropped in #26: not everyone wants a to-listen list, and replaying a day
+    shouldn't take two taps).
   - An open door stays ajar, showing a thumbnail of what's inside.
   - Door states need no legend:
     - **New:** a gold glow that pulses.

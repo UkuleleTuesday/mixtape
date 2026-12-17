@@ -227,7 +227,7 @@ function render() {
     btn.className = `door ${state}${d === todayDay && state === 'ready' ? ' today' : ''}`;
     btn.style.cssText = `--x:${x};--y:${y};--w:${w};--h:${h}`;
     btn.dataset.day = d;
-    const label = { locked: 'opens on ' + d + ' December', empty: 'not posted yet', opened: 'open, tap to shut it and keep it for later', ready: 'new, not listened yet' }[state];
+    const label = { locked: 'opens on ' + d + ' December', empty: 'not posted yet', opened: 'open, tap to listen again', ready: 'new, not listened yet' }[state];
     btn.setAttribute('aria-label', `Day ${d}: ${label}`);
     btn.innerHTML = `<span class="inside">${state === 'opened' || state === 'ready' ? insideFor(d) : ''}</span><span class="panel"></span>`;
     btn.addEventListener('click', () => onDoor(d, btn));
@@ -244,14 +244,7 @@ function onDoor(d, btn) {
   const state = doorState(d);
   if (state === 'locked') return toast(`No peeking! Door ${d} opens on ${d} December.`);
   if (state === 'empty') return toast(`Day ${d} hasn't been posted yet. Check back soon!`);
-  if (state === 'opened') {
-    // Like a paper calendar: push an open door shut. Shutting means "not listened yet":
-    // the door swings closed, then glows as new again and leaves the opened count.
-    opened.delete(d); saveOpened();
-    btn.classList.remove('opened');
-    setTimeout(render, 900);
-    return;
-  }
+  if (state === 'opened') return openSheet(d); // already open: show it again
   // new: swing it open, then show what's inside
   markOpen(d);
   btn.classList.remove('ready', 'today'); btn.classList.add('opening');
