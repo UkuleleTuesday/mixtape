@@ -121,14 +121,6 @@
   .door:not(.locked):hover .panel { filter: brightness(1.15); }
   .door.opened:hover .panel { transform: perspective(500px) rotateY(-80deg); filter: brightness(.85); }
 
-  .legend {
-    max-width: 760px; margin: 12px auto 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px;
-    font-size: 13px; opacity: .85;
-  }
-  .legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 6px; vertical-align: -1px; border-radius: 2px; }
-  .legend .l-ready::before { background: var(--gold); box-shadow: 0 0 6px var(--gold); }
-  .legend .l-open::before { background: linear-gradient(90deg, #5b3a1c 30%, #f6b73c 30%); }
-  .legend .l-locked::before { background: #555; }
 
   /* --- toast --- */
   .toast {
@@ -234,11 +226,6 @@
 
 <main>
   <div class="calendar" id="calendar" role="group" aria-label="Advent calendar doors"></div>
-  <div class="legend" aria-hidden="true">
-    <span class="l-ready">Waiting for you</span>
-    <span class="l-open">Opened</span>
-    <span class="l-locked">Not yet</span>
-  </div>
 </main>
 
 <footer>Recorded and shared by the Ukulele Tuesday community. Missed a day? Just tap its door.<br><a href="../#privacy">Your recording here? Ask to change or remove it</a></footer>
