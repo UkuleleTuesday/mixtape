@@ -184,7 +184,7 @@
   /* light sources: a warm glow that breathes and flickers gently, each out of step */
   .amb.glow {
     border-radius: 50%; mix-blend-mode: screen; opacity: var(--o, .6);
-    background: radial-gradient(circle, rgba(255, 226, 140, .9) 0 12%, rgba(255, 190, 80, .45) 35%, transparent 68%);
+    background: radial-gradient(circle, rgba(255, 240, 170, 1) 0 18%, rgba(255, 196, 80, .55) 38%, transparent 66%);
     animation: lamp var(--t, 3.2s) steps(6) infinite; animation-delay: var(--d, 0s);
   }
   .amb.glow.soft { background: radial-gradient(circle, rgba(255, 220, 140, .5), transparent 65%); }
@@ -193,6 +193,23 @@
     40% { opacity: var(--o, .6); transform: scale(1); }
     55% { opacity: calc(var(--o, .6) * .6); }
     70% { opacity: calc(var(--o, .6) * 1.1); transform: scale(1.04); }
+  }
+  /* candle flames: a bright core that flickers fast in 8-bit steps */
+  .amb.flame {
+    mix-blend-mode: screen; border-radius: 50%; opacity: .85;
+    background: radial-gradient(circle, #fff6c8 0 20%, rgba(255, 196, 80, .8) 42%, transparent 70%);
+    animation: flame .5s steps(1) infinite; animation-delay: var(--d, 0s);
+  }
+  /* on a bright window a glow vanishes: candles get a solid little pixel flame instead */
+  .amb.flame.solid {
+    mix-blend-mode: normal; opacity: 1; border-radius: 50% 50% 45% 45% / 60% 60% 40% 40%;
+    background: radial-gradient(ellipse at 50% 65%, #fffbe0 0 22%, #ffc23a 45%, #ff7a10 70%, transparent 72%);
+    transform-origin: 50% 100%;
+  }
+  @keyframes flame {
+    0%   { opacity: .9;  transform: scale(1); }
+    33%  { opacity: .55; transform: translateY(-8%) scale(.8, 1.12); }
+    66%  { opacity: 1;   transform: scale(1.15); }
   }
   /* tree lights: tiny bulbs twinkling one after another */
   .amb.bulb { mix-blend-mode: screen; border-radius: 50%; background: radial-gradient(circle, #fff 0 18%, var(--c) 35%, transparent 70%); animation: bulb 2.4s steps(1) infinite; animation-delay: var(--d, 0s); opacity: .25; }
@@ -514,12 +531,14 @@ const AMBIENT = {
   clock: [543, 210, 27],                // centre and radius of the cream face, inside the ticks
   // light sources: [x, y, glow diameter, strength 0-1, 'soft' for non-lamps]
   glows: [
-    [542, 925, 70, .7], [543, 1123, 70, .75],          // the tower lantern and the one over the front door
-    [812, 1253, 64, .75], [1032, 1253, 64, .75],       // street lanterns either side of door 24
-    [105, 1298, 70, .6], [640, 1293, 60, .6],          // candle and lantern windows on the bottom row
+    // centred on the lit glass, a little wider than it
+    [541, 936, 46, .9], [543, 1133, 50, .9],           // the tower lantern and the one over the front door
+    [814, 1257, 50, .9], [1033, 1257, 50, .9],         // street lanterns either side of door 24
     [543, 505, 120, .35, 'soft'],                      // the Christmas tree window
     [541, 1243, 46, .35, 'soft'], [543, 840, 70, .3, 'soft'],  // the two wreaths
   ],
+  // small flames that twinkle (candles, the little lantern by door 23): [x, y, size]
+  flames: [[92, 1290, 9, 'solid'], [107, 1280, 10, 'solid'], [122, 1288, 9, 'solid'], [640, 1305, 16]],
   bulbs: [[530, 482, '#ff5a5a'], [553, 500, '#ffd84a'], [522, 522, '#6ad1ff'], [561, 530, '#ff5a5a'], [541, 548, '#ffd84a'], [549, 466, '#9dff7a'], [533, 538, '#6ad1ff']],
 };
 function addAmbient() {
@@ -534,6 +553,7 @@ function addAmbient() {
   AMBIENT.plumes.forEach(([x, y]) => add('smoke', [x - 14, y - 66, 28, 80], '<i></i><i></i><i></i>'));
   AMBIENT.glows.forEach(([x, y, size, o, kind], i) => add('glow' + (kind ? ' ' + kind : ''), [x - size / 2, y - size / 2, size, size], '',
     `--o:${o};--t:${(2.6 + (i * 0.7) % 1.9).toFixed(2)}s;--d:${(-i * 0.83).toFixed(2)}s`));
+  AMBIENT.flames.forEach(([x, y, size, kind], i) => add('flame' + (kind ? ' ' + kind : ''), [x - size / 2, y - size, size, size * 1.5], '', `--d:${(-i * 0.13).toFixed(2)}s`));
   AMBIENT.bulbs.forEach(([x, y, c], i) => add('bulb', [x - 7, y - 7, 14, 14], '', `--c:${c};--d:${(-i * 0.37).toFixed(2)}s`));
   const [cx, cy, r] = AMBIENT.clock;
   const clock = add('clock', [cx - r, cy - r, 2 * r, 2 * r], '<i class="h"></i><i class="m"></i>');
