@@ -675,19 +675,15 @@ function addSnowman() {
   document.addEventListener('click', (e) => { if (!bub.contains(e.target)) hide(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
   // The clue has to be earned: once you've opened 3 doors, closing an entry makes him
-  // look like he's about to say something, once per visit, until you've found him.
-  // A mouse hovering over him also gets it.
-  const FOUND = 'ut-snowman-found';
-  const found = () => { try { return !!localStorage.getItem(FOUND); } catch { return false; } };
+  // look like he's about to say something, once per visit. A mouse hovering over him also gets it.
   const puff = () => {
     if (bub.classList.contains('show')) return;
     hint.classList.remove('show'); void hint.offsetWidth; hint.classList.add('show');
   };
-  btn.addEventListener('click', () => { try { localStorage.setItem(FOUND, '1'); } catch {} });
   btn.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') puff(); });
   let hinted = false;
   $('sheet').addEventListener('close', () => {
-    if (hinted || found() || opened.size < 3) return;
+    if (hinted || opened.size < 3) return;
     hinted = true; setTimeout(puff, 1500);
   });
 }
