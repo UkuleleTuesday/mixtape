@@ -369,6 +369,19 @@ dialog.sheet::backdrop { background: rgba(5,8,25,.75); backdrop-filter: blur(3px
 .mx-link:hover { color: var(--mx-text); }
 .mx-link:active { transform: translateY(1px); }
 
+/* ---------- touch ----------
+ * On phones every control is at least 44 px, the size of a fingertip. Desktop keeps the
+ * tighter sizes above. */
+@media (pointer: coarse) {
+  .icon-btn, .mx-full { width: 44px; height: 44px; }
+  .mx-btn, .nav-btn { min-height: 44px; }
+  .mx-seek { height: 36px; } /* the whole bar height grabs the handle, not just the thin track */
+}
+/* small screens: Prev and Next split the sheet's foot, one under each thumb */
+@media (max-width: 600px) {
+  .sheet-foot .nav-btn { flex: 1; justify-content: center; }
+}
+
 /* ---------- motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

@@ -82,7 +82,7 @@ entry sheet, pixel player, and footer.
     falls back to the phone's own player.
 - **Covers** (an entry's `cover`): square pixel art in the theme's palette,
   one bold subject on a plain background, no text. Behind a door it fills the
-  whole opening (about 33 × 32 px on a phone) and the open panel hides its left
+  whole opening (about 36 × 34 px on a phone) and the open panel hides its left
   third, like a picture behind a real door that's ajar. It must still read as
   a blurry blob at that size.
 - **Footer** (`.mx-footer`): a row of pixel dots, short reading text, and links
@@ -173,6 +173,11 @@ mixtape's look.
     - **Opened:** ajar.
     - **Not yet:** frosted, greyed out.
   - Tapping a locked door gives a playful toast instead of an error.
+  - On phones a door's tap area is bigger than the painted door: it reaches up
+    to 40 artwork px into the wall around it, stopping halfway to the next door
+    and short of the snowman (`hitPads`), so a ~35 px door takes a ~60 px tap.
+    `?debug` outlines it in dashed yellow. In portrait the calendar fills the
+    screen width.
 - **Ambient.** Pixel snow: square flakes, 2–3px, drifting.
 - **Voice.** "No peeking!", "Day 20 hasn't been posted yet. Check back soon!" The page shows
   the organiser's announcements and the performers' notes word for word.
