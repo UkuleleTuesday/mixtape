@@ -78,9 +78,9 @@
     <li><b>Buttons press in:</b> on tap they shift into their shadow, like a console button.</li>
     <li><b>Pixel art stays crisp</b> (<code>image-rendering: pixelated</code>). Use sprites or crops of the artwork, not emoji: emoji are smooth OS drawings and break the illusion.</li>
     <li><b>Pixel icons, not symbol characters:</b> <code>.mx-icon--play</code>, <code>--prev</code>, <code>--pause</code>,
-      <code>--close</code>, <code>--note</code>, <code>--star</code>, <code>--out</code>. Characters like ▶ and × turn into emoji on some phones.
-      <span class="row" style="display:inline-flex;margin:0 0 0 6px;gap:10px;vertical-align:middle;color:var(--mx-accent)"><i class="mx-icon mx-icon--play"></i><i class="mx-icon mx-icon--prev"></i><i class="mx-icon mx-icon--pause"></i><i class="mx-icon mx-icon--close"></i><i class="mx-icon mx-icon--note"></i><i class="mx-icon mx-icon--star"></i><i class="mx-icon mx-icon--out"></i></span></li>
-    <li><b>No native controls on show:</b> audio plays through the pixel player, which looks the same on every phone.</li>
+      <code>--close</code>, <code>--note</code>, <code>--star</code>, <code>--out</code>, <code>--full</code>. Characters like ▶ and × turn into emoji on some phones.
+      <span class="row" style="display:inline-flex;margin:0 0 0 6px;gap:10px;vertical-align:middle;color:var(--mx-accent)"><i class="mx-icon mx-icon--play"></i><i class="mx-icon mx-icon--prev"></i><i class="mx-icon mx-icon--pause"></i><i class="mx-icon mx-icon--close"></i><i class="mx-icon mx-icon--note"></i><i class="mx-icon mx-icon--star"></i><i class="mx-icon mx-icon--out"></i><i class="mx-icon mx-icon--full"></i></span></li>
+    <li><b>No native controls on show:</b> audio and video play through the pixel player, which looks the same on every phone.</li>
     <li><b>Motion is springy and chunky</b> (<code>--mx-bounce</code>, stepped animations), and switches off under reduced motion.</li>
     <li><b>Components use tokens only,</b> never raw colours, so any theme can restyle them.</li>
   </ul>
@@ -118,6 +118,11 @@
         <span class="mx-label" style="margin-top:24px">Panel</span>
         <section class="mx-panel"><h2>Panel heading</h2><p style="margin:0;font-size:18px">An aside on the page background, e.g. the privacy note.</p></section>
 
+        <span class="mx-label" style="margin-top:20px">Pixel player: video</span>
+        <div class="media media-card video-card"><div class="label"><span class="eq"><i></i><i></i><i></i><i></i></span>Watch</div>
+          <div class="mx-screen"><video preload="none" style="aspect-ratio:16/9"></video><button class="mx-bigplay" aria-label="Play" tabindex="-1"><i class="mx-icon mx-icon--play"></i></button></div>
+          <div class="mx-player"><button class="mx-play" aria-label="Play"><i class="mx-icon mx-icon--play"></i></button><input class="mx-seek" type="range" min="0" max="95" value="0" aria-label="Position in the video"><span class="mx-time">0:00 / 1:35</span><button class="mx-full" aria-label="Full screen"><i class="mx-icon mx-icon--full"></i></button></div></div>
+
         <span class="mx-label" style="margin-top:20px">Toast</span>
         <div><div class="toast show">No peeking! Door 20 opens on 20 December.</div></div>
       </div>
@@ -134,7 +139,7 @@
           <div class="sheet-body">
             <p class="message">The organiser's announcement, word for word.</p>
             <blockquote>A note from the performer.</blockquote>
-            <div class="media audio-card playing"><div class="label"><span class="eq"><i></i><i></i><i></i><i></i></span>Listen</div><div class="mx-player"><button class="mx-play" aria-label="Pause"><i class="mx-icon mx-icon--pause"></i></button><input class="mx-seek" type="range" min="0" max="229" value="80" style="--p:35%" aria-label="Position in the song"><span class="mx-time">1:20 / 3:49</span></div></div>
+            <div class="media media-card audio-card playing"><div class="label"><span class="eq"><i></i><i></i><i></i><i></i></span>Listen</div><div class="mx-player"><button class="mx-play" aria-label="Pause"><i class="mx-icon mx-icon--pause"></i></button><input class="mx-seek" type="range" min="0" max="229" value="80" style="--p:35%" aria-label="Position in the song"><span class="mx-time">1:20 / 3:49</span></div></div>
             <p class="links" style="margin:0"><a href="#" onclick="return false">Also on SoundCloud<i class="mx-icon mx-icon--out"></i></a></p>
           </div>
           <div class="sheet-foot"><button class="nav-btn"><i class="mx-icon mx-icon--prev"></i>Prev</button><button class="nav-btn">Next<i class="mx-icon mx-icon--play"></i></button></div>

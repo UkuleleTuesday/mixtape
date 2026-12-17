@@ -65,6 +65,7 @@ body {
 .mx-icon--note { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h3v1h-3zM3 1h1v1h-1zM5 1h2v1h-2zM3 2h1v1h-1zM3 3h1v1h-1zM1 4h3v1h-3zM0 5h4v1h-4zM1 6h2v1h-2z'/%3E%3C/svg%3E"); }
 .mx-icon--star { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h1v1h-1zM2 1h3v1h-3zM0 2h7v1h-7zM1 3h5v1h-5zM2 4h3v1h-3zM1 5h2v1h-2zM4 5h2v1h-2zM1 6h1v1h-1zM5 6h1v1h-1z'/%3E%3C/svg%3E"); }
 .mx-icon--prev { transform: scaleX(-1); }
+.mx-icon--full { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h3v1h-3zM4 0h3v1h-3zM0 1h2v1h-2zM5 1h2v1h-2zM0 2h1v1h-1zM6 2h1v1h-1zM0 4h1v1h-1zM6 4h1v1h-1zM0 5h2v1h-2zM5 5h2v1h-2zM0 6h3v1h-3zM4 6h3v1h-3z'/%3E%3C/svg%3E"); }
 .mx-icon--out { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h5v1h-5zM4 1h3v1h-3zM3 2h4v1h-4zM2 3h3v1h-3zM6 3h1v1h-1zM1 4h3v1h-3zM0 5h3v1h-3zM0 6h2v1h-2z'/%3E%3C/svg%3E"); }
 
 /* ---------- type ---------- */
@@ -234,17 +235,19 @@ dialog.sheet::backdrop { background: rgba(5,8,25,.75); backdrop-filter: blur(3px
 .sheet-foot .nav-btn { box-shadow: 3px 3px 0 var(--mx-ink); }
 
 /* media */
-.media video, .media iframe, .media img {
+.media iframe, .media img {
   display: block; width: 100%; border-radius: var(--mx-radius); background: #000; max-height: 62svh;
 }
 .media iframe { aspect-ratio: 16 / 9; border: 0; height: auto; }
-/* audio: a lit holly-green panel framed like the doors, with the pixel player */
-.media.audio-card {
+/* audio and video: a lit holly-green panel framed like the doors, with the pixel player */
+.media-card {
   background: var(--mx-primary); color: var(--mx-on-primary); border-radius: var(--mx-radius);
   padding: 14px; display: grid; gap: 12px;
+  grid-template-columns: minmax(0, 1fr); /* never wider than the sheet: an auto column grows to the video's own width */
   border: var(--mx-border) solid var(--mx-ink);
   box-shadow: inset 0 0 0 2px var(--mx-accent), 3px 3px 0 var(--mx-ink);
 }
+.media-card .label { font: 700 13px var(--mx-font-display); color: var(--mx-accent); display: flex; gap: 8px; align-items: center; }
 /* a cover (issue #27) sits on the left like a record sleeve, the player beside it */
 .media.audio-card.has-cover { grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 14px; }
 /* too narrow for cover and player side by side (small phones): the player gets its own full-width row */
@@ -258,7 +261,6 @@ dialog.sheet::backdrop { background: rgba(5,8,25,.75); backdrop-filter: blur(3px
   image-rendering: pixelated; border-radius: 0; background: var(--mx-ink);
   border: 2px solid var(--mx-ink); box-shadow: 0 0 0 2px var(--mx-accent);
 }
-.media.audio-card .label { font: 700 13px var(--mx-font-display); color: var(--mx-accent); display: flex; gap: 8px; align-items: center; }
 /* little 8-bit equaliser that dances while audio plays */
 .eq { display: inline-flex; gap: 2px; align-items: flex-end; height: 14px; }
 .eq i { width: 3px; background: var(--mx-accent); height: 30%; }
@@ -268,8 +270,36 @@ dialog.sheet::backdrop { background: rgba(5,8,25,.75); backdrop-filter: blur(3px
 .eq i:nth-child(4) { animation-delay: -.35s !important; }
 @keyframes mx-eq { 50% { height: 100%; } }
 
+/* video: the picture sits in a dark screen inside the card, with a big square play
+ * button over it while it's paused. Tapping the picture plays or pauses. */
+.mx-screen {
+  position: relative; border: 2px solid var(--mx-ink); border-radius: var(--mx-radius);
+  background: var(--mx-ink); overflow: hidden;
+}
+.mx-screen video { display: block; width: 100%; max-height: 52svh; object-fit: contain; background: var(--mx-ink); cursor: pointer; }
+.mx-bigplay {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: 64px; height: 64px; display: grid; place-items: center; cursor: pointer;
+  border: 0; border-radius: var(--mx-radius); padding: 0 0 0 4px; /* optical centre */
+  background: var(--mx-on-primary); color: var(--mx-primary); box-shadow: 4px 4px 0 var(--mx-ink);
+  --mx-icon-size: 28px; transition: transform .2s var(--mx-bounce);
+}
+.mx-bigplay:active { transform: translate(calc(-50% + 3px), calc(-50% + 3px)); box-shadow: var(--mx-shadow-pressed); }
+.playing .mx-bigplay { transform: translate(-50%, -50%) scale(0); pointer-events: none; }
+/* fullscreen: the whole card fills the screen, so the pixel controls come along */
+.mx-full {
+  flex: none; width: 36px; height: 36px; display: grid; place-items: center; cursor: pointer;
+  border: 0; border-radius: var(--mx-radius); padding: 0; --mx-icon-size: 14px;
+  background: color-mix(in srgb, var(--mx-ink) 35%, transparent); color: var(--mx-on-primary);
+  box-shadow: 2px 2px 0 var(--mx-ink);
+}
+.mx-full:active { transform: translate(2px, 2px); box-shadow: none; }
+.media-card:fullscreen { display: flex; flex-direction: column; justify-content: center; border-radius: 0; }
+.media-card:fullscreen .mx-screen { flex: 1; display: grid; place-items: center; }
+.media-card:fullscreen video { max-height: calc(100vh - 140px); height: 100%; }
+
 /* the pixel player: play button, a segmented progress bar you can drag, and the time.
- * It drives a hidden <audio>, so it looks the same on every phone. */
+ * It drives an <audio> or <video> with no controls of its own, so it looks the same on every phone. */
 .mx-player { display: flex; align-items: center; gap: 12px; }
 .mx-play {
   flex: none; width: 44px; height: 44px; display: grid; place-items: center; cursor: pointer;
