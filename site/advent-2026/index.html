@@ -205,6 +205,11 @@
     background: var(--green); color: var(--cream); padding: 10px 14px; border-radius: 6px; box-shadow: 3px 3px 0 var(--ink);
   }
   .nav-btn:disabled { opacity: .3; cursor: default; }
+  .shut-btn {
+    font: 700 12px Silkscreen, monospace; border: 2px solid var(--red); background: none; color: var(--red);
+    padding: 8px 10px; border-radius: 6px; cursor: pointer;
+  }
+  .shut-btn:hover { background: rgba(158,27,34,.08); }
   .nav-btn:not(:disabled):active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
 
   footer { text-align: center; font-size: 12px; opacity: .6; padding: 8px 16px 24px; }
@@ -253,6 +258,7 @@
   <div class="sheet-body" id="sheet-body"></div>
   <div class="sheet-foot">
     <button class="nav-btn" id="prev">◀ Prev</button>
+    <button class="shut-btn" id="shut" title="Close this door again, as if you hadn't opened it">Shut door</button>
     <button class="nav-btn" id="next">Next ▶</button>
   </div>
 </dialog>
@@ -417,6 +423,18 @@ function step(dir) {
 }
 
 function closeSheet() { $('sheet').close(); }
+
+// Shut the current door again: it goes back to "waiting for you" and swings closed.
+function shutDoor() {
+  const d = current;
+  closeSheet();
+  opened.delete(d); saveOpened();
+  const btn = document.querySelector(`.door[data-day="${d}"]`);
+  if (!btn) return render();
+  btn.classList.remove('opened');
+  setTimeout(render, 900); // let the panel swing shut before redrawing
+}
+$('shut').addEventListener('click', shutDoor);
 $('sheet').addEventListener('close', () => {
   $('sheet-body').innerHTML = ''; // stops playback
   history.replaceState(null, '', location.pathname + location.search);
