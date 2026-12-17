@@ -1,0 +1,10 @@
+{
+  "year": 2026,
+  "title": "Advent Calendar 2026 (test data)",
+  "source": "Made-up entries for Lighthouse in CI. No real names or recordings.",
+  "days": {
+    "1": { "title": "Test Song One", "by": "Test Performer", "message": "ADVENT DAY 1: a made-up entry for testing.", "note": "A made-up note from the performer.", "media": [{ "type": "audio", "src": "media/test.m4a" }] },
+    "2": { "title": "Test Song Two", "by": "Test Band", "message": "ADVENT DAY 2: another made-up entry.", "media": [{ "type": "audio", "src": "media/test.m4a" }] },
+    "3": { "title": "Test Song Three", "message": "ADVENT DAY 3: a third made-up entry.", "media": [{ "type": "audio", "src": "media/test.m4a" }] }
+  }
+}
