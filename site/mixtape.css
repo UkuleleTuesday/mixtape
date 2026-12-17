@@ -219,7 +219,7 @@ dialog.sheet::backdrop { background: rgba(5,8,25,.75); backdrop-filter: blur(3px
   text-shadow: 2px 2px 0 color-mix(in srgb, var(--mx-ink) 55%, transparent);
 }
 .sheet-head .by { font-size: 18px; opacity: .95; }
-.sheet-head .date { font-size: 16px; opacity: .8; }
+.sheet-head .date { font-size: 16px; opacity: .9; } /* .8 fell under 4.5:1 on the lighter stripes */
 .sheet-head .icon-btn { align-self: flex-start; }
 
 .sheet-body {
@@ -236,8 +236,8 @@ dialog.sheet::backdrop { background: rgba(5,8,25,.75); backdrop-filter: blur(3px
   content: "From the performer"; display: block; margin-bottom: 4px;
   font: 700 11px var(--mx-font-display); color: var(--mx-secondary);
 }
-.sheet-body .links a { color: var(--mx-secondary); }
-.sheet-body .links .mx-icon { --mx-icon-size: 10px; margin-left: 4px; vertical-align: 0; }
+.sheet-body a { color: var(--mx-secondary); } /* the links row, and addresses in a post */
+.sheet-body a .mx-icon { --mx-icon-size: 10px; margin-left: 4px; vertical-align: 0; }
 .sheet-foot {
   display: flex; justify-content: space-between; gap: 10px;
   padding: 10px 14px max(12px, env(safe-area-inset-bottom));

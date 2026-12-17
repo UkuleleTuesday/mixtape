@@ -278,6 +278,13 @@
   @keyframes bulb { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { .amb.star, .amb.smoke { display: none; } }
 
+  /* the data didn't load: a message and a retry button over the painting, where the doors would be */
+  .load-error {
+    position: absolute; z-index: 5; left: 50%; top: 45%; transform: translate(-50%, -50%);
+    width: min(90%, 340px); text-align: center; background: color-mix(in srgb, var(--mx-bg) 92%, transparent);
+  }
+  .load-error p { margin: 0 0 12px; }
+
   /* ambient: pixel snow */
   #snow { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
   header, main, footer { position: relative; z-index: 2; }
@@ -431,8 +438,12 @@ function render() {
     btn.className = `door ${state}${d === todayDay && state === 'ready' ? ' today' : ''}`;
     btn.style.cssText = `--x:${x};--y:${y};--w:${w};--h:${h};${hitPads(d)}`;
     btn.dataset.day = d;
-    const label = { locked: 'opens on ' + d + ' December', empty: 'not posted yet', opened: 'open, tap to listen again', ready: 'new, not listened yet' }[state];
+    // what a screen reader says: the title once you've opened it, "today" for today's door, no "tap"
+    const title = data.days[d]?.title;
+    const label = { locked: `opens on ${d} December`, empty: 'not posted yet', opened: title ? `${title}, opened` : 'opened',
+      ready: d === todayDay ? 'today, new' : 'new, not opened yet' }[state];
     btn.setAttribute('aria-label', `Day ${d}: ${label}`);
+    if (state === 'locked' || state === 'empty') btn.setAttribute('aria-disabled', 'true'); // still pressable: it says why in the toast
     btn.innerHTML = `<span class="hit"></span><span class="inside">${state === 'opened' || state === 'ready' ? insideFor(d) : ''}</span><span class="panel"></span>`;
     btn.addEventListener('click', () => onDoor(d, btn));
     cal.appendChild(btn);
@@ -440,6 +451,7 @@ function render() {
 }
 
 function onDoor(d, btn) {
+  if (btn.classList.contains('opening')) return; // a second tap mid-swing: it's already on its way
   const state = doorState(d);
   if (state === 'locked') return toast(`No peeking! Door ${d} opens on ${d} December.`);
   if (state === 'empty') return toast(`Day ${d} hasn't been posted yet. Check back soon!`);
@@ -454,7 +466,8 @@ let toastTimer;
 function toast(msg) {
   const t = $('toast');
   t.textContent = msg; t.classList.add('show');
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+  // long enough to read twice: at least 4 s, more for a longer message
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), Math.max(4000, msg.length * 90));
 }
 
 function youtubeId(url) {
@@ -462,23 +475,41 @@ function youtubeId(url) {
   return m ? m[1] : url;
 }
 
+// Web addresses in a post become links showing the site's name (on.soundcloud.com/F3d… reads "soundcloud.com").
+// Each piece of text is escaped on its own, so nothing in a post can become markup.
+const URL_RE = /https?:\/\/[^\s<>"']*[^\s<>"'.,;:!?)]/g;
+function linkify(text) {
+  const s = String(text ?? '');
+  let out = '', last = 0;
+  for (const m of s.matchAll(URL_RE)) {
+    let host;
+    try { host = new URL(m[0]).hostname.replace(/^(www|on|m)\./, ''); } catch { continue; }
+    out += esc(s.slice(last, m.index)) +
+      `<a href="${esc(m[0])}" target="_blank" rel="noopener">${esc(host)}<i class="mx-icon mx-icon--out" aria-hidden="true"></i></a>`;
+    last = m.index + m[0].length;
+  }
+  return out + esc(s.slice(last));
+}
+
 const cardLabel = (text) => `<div class="label"><span class="eq"><i></i><i></i><i></i><i></i></span>${esc(text)}</div>`;
 const playerBar = (video) => `<div class="mx-player"><button class="mx-play" aria-label="Play"><i class="mx-icon mx-icon--play"></i></button>
   <input class="mx-seek" type="range" min="0" max="0" step="1" value="0" aria-label="Position in the ${video ? 'video' : 'song'}">
   <span class="mx-time">0:00</span>${video ? '<button class="mx-full" aria-label="Full screen"><i class="mx-icon mx-icon--full"></i></button>' : ''}</div>`;
 
-function mediaHtml(m, cover) {
+/** name: the entry's title, so a screen reader hears which song a player plays, not just "audio" */
+function mediaHtml(m, cover, name) {
+  const named = `role="group" aria-label="${esc(name)}"`;
   switch (m.type) {
     case 'audio':
-      return `<div class="media media-card audio-card${cover ? ' has-cover' : ''}">${cover ? `<img class="cover" src="${esc(asset(cover))}" alt="">` : ''}${cardLabel(m.label || 'Listen')}${playerBar(false)}
-              <audio preload="metadata" src="${esc(asset(m.src))}"></audio></div>`;
+      return `<div class="media media-card audio-card${cover ? ' has-cover' : ''}" ${named}>${cover ? `<img class="cover" src="${esc(asset(cover))}" alt="">` : ''}${cardLabel(m.label || 'Listen')}${playerBar(false)}
+              <audio preload="metadata" src="${esc(asset(m.src))}" aria-label="${esc(name)}"></audio></div>`;
     case 'video':
-      return `<div class="media media-card video-card">${cardLabel(m.label || 'Watch')}
-              <div class="mx-screen"><video playsinline preload="metadata" src="${esc(asset(m.src))}" ${m.poster ? `poster="${esc(asset(m.poster))}"` : ''}></video>
+      return `<div class="media media-card video-card" ${named}>${cardLabel(m.label || 'Watch')}
+              <div class="mx-screen"><video playsinline preload="metadata" src="${esc(asset(m.src))}" aria-label="${esc(name)}" ${m.poster ? `poster="${esc(asset(m.poster))}"` : ''}></video>
               <button class="mx-bigplay" aria-label="Play" tabindex="-1"><i class="mx-icon mx-icon--play"></i></button></div>
               ${playerBar(true)}</div>`;
     case 'youtube':
-      return `<div class="media"><iframe src="https://www.youtube-nocookie.com/embed/${esc(youtubeId(m.src))}" title="YouTube video"
+      return `<div class="media"><iframe src="https://www.youtube-nocookie.com/embed/${esc(youtubeId(m.src))}" title="${esc(name)}, YouTube"
               allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>`;
     case 'image':
       return `<div class="media"><img src="${esc(asset(m.src))}" alt="${esc(m.alt || '')}"></div>`;
@@ -531,7 +562,8 @@ function pixelPlayer(card) {
 }
 
 let current = null;
-function openSheet(d) {
+let ownStep = false; // the history entry we're on is the one opening the entry added
+function openSheet(d, fromHistory = false) {
   const s = data.days[d];
   current = d;
   $('sheet-day').textContent = d;
@@ -539,9 +571,9 @@ function openSheet(d) {
   $('sheet-by').textContent = s.by ? `by ${s.by}` : '';
   $('sheet-date').textContent = new Date(Date.UTC(year, 11, d)).toLocaleDateString('en-IE', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
   $('sheet-body').innerHTML =
-    (s.message ? `<p class="message">${esc(s.message)}</p>` : '') +
-    (s.note ? `<blockquote>${esc(s.note)}</blockquote>` : '') +
-    (s.media || []).map((m) => mediaHtml(m, s.cover)).join('') +
+    (s.message ? `<p class="message">${linkify(s.message)}</p>` : '') +
+    (s.note ? `<blockquote>${linkify(s.note)}</blockquote>` : '') +
+    (s.media || []).map((m) => mediaHtml(m, s.cover, s.title || `Day ${d}`)).join('') +
     (s.links?.length ? `<p class="links">${s.links.map((l) => `<a href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)}<i class="mx-icon mx-icon--out" aria-hidden="true"></i></a>`).join(' · ')}</p>` : '');
   $('sheet-body').scrollTop = 0;
   $('sheet-body').querySelectorAll('.media-card').forEach(pixelPlayer);
@@ -552,8 +584,13 @@ function openSheet(d) {
   const avail = Object.keys(data.days).map(Number).filter(isAvailable).sort((a, b) => a - b);
   $('prev').disabled = !avail.some((x) => x < d);
   $('next').disabled = !avail.some((x) => x > d);
-  if (!$('sheet').open) { $('sheet').showModal(); $('sheet').focus(); }
-  history.replaceState(null, '', `#day-${d}`);
+  if (!$('sheet').open) {
+    $('sheet').showModal(); $('sheet').focus();
+    // a history step of its own, so Back (Android, the iOS edge swipe, WhatsApp) closes the entry
+    // instead of leaving the calendar. Coming back to it with Forward, the step is already there.
+    if (!fromHistory) history.pushState(null, '', `#day-${d}`);
+    ownStep = true;
+  } else history.replaceState(null, '', `#day-${d}`); // Prev / Next: same step, new day
 }
 
 function step(dir) {
@@ -568,14 +605,24 @@ function closeSheet() { $('sheet').close(); }
 
 $('sheet').addEventListener('close', () => {
   $('sheet-body').innerHTML = ''; // stops playback
-  history.replaceState(null, '', location.pathname + location.search);
+  // the door you came from was rebuilt while the entry was open: put focus back on it, not on door 1
+  document.querySelector(`.door[data-day="${current}"]`)?.focus();
+  if (ownStep) { ownStep = false; history.back(); } // closed by ×, Escape or the backdrop: undo our step
+  else history.replaceState(null, '', location.pathname + location.search);
+});
+addEventListener('popstate', () => {
+  const m = location.hash.match(/^#day-(\d+)$/);
+  if ($('sheet').open) { if (!m) { ownStep = false; closeSheet(); } } // Back
+  else if (m && isAvailable(+m[1])) openSheet(+m[1], true);          // Forward
 });
 $('sheet').addEventListener('click', (e) => { if (e.target === $('sheet')) closeSheet(); }); // backdrop tap
 $('sheet-close').addEventListener('click', closeSheet);
 $('prev').addEventListener('click', () => step(-1));
 $('next').addEventListener('click', () => step(1));
 document.addEventListener('keydown', (e) => {
-  if (!$('sheet').open || e.target.matches('input')) return; // the seek bar uses the arrow keys itself
+  // ← → change the day only from the sheet itself or Prev / Next: in a player, on a link or anything
+  // else that takes keys, the arrows are theirs (the seek bar seeks with them)
+  if (!$('sheet').open || !(e.target === $('sheet') || e.target.matches('.nav-btn, #sheet-close'))) return;
   if (e.key === 'ArrowLeft') step(-1);
   if (e.key === 'ArrowRight') step(1);
 });
@@ -592,12 +639,14 @@ function snow() {
   };
   size(); addEventListener('resize', size);
   (function tick(t) {
-    ctx.clearRect(0, 0, c.width, c.height);
-    ctx.fillStyle = 'rgba(255,255,255,.8)';
-    for (const f of flakes) {
-      f.y += f.v; f.x += Math.sin(t / 1500 + f.p) * .3;
-      if (f.y > c.height) { f.y = -4; f.x = Math.random() * c.width; }
-      ctx.fillRect(Math.round(f.x), Math.round(f.y), f.s, f.s);
+    if (!$('sheet').open) { // holds still while an entry is open: nothing moves behind what you're reading
+      ctx.clearRect(0, 0, c.width, c.height);
+      ctx.fillStyle = 'rgba(255,255,255,.8)';
+      for (const f of flakes) {
+        f.y += f.v; f.x += Math.sin(t / 1500 + f.p) * .3;
+        if (f.y > c.height) { f.y = -4; f.x = Math.random() * c.width; }
+        ctx.fillRect(Math.round(f.x), Math.round(f.y), f.s, f.s);
+      }
     }
     requestAnimationFrame(tick);
   })(0);
@@ -769,10 +818,21 @@ async function init() {
     document.querySelectorAll('.amb').forEach((b) => (b.style.outline = '1px solid cyan'));
   }
   const m = location.hash.match(/^#day-(\d+)$/);
-  if (m && isAvailable(+m[1])) { markOpen(+m[1]); render(); openSheet(+m[1]); }
+  if (m && isAvailable(+m[1])) {
+    history.replaceState(null, '', location.pathname + location.search); // the calendar under it, so Back lands there
+    markOpen(+m[1]); render(); openSheet(+m[1]);
+  }
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) snow();
 }
-init().catch((e) => { console.error(e); toast('Could not load the calendar. Try refreshing.'); });
+// No data, no doors: say so where the doors would be, with a way to try again (patchy mobile data)
+init().catch((e) => {
+  console.error(e);
+  const box = document.createElement('div');
+  box.className = 'mx-panel load-error'; box.setAttribute('role', 'alert');
+  box.innerHTML = '<p>The doors didn\'t load. Check your connection and try again.</p><button class="mx-btn">Try again</button>';
+  box.querySelector('button').addEventListener('click', () => location.reload());
+  $('calendar').appendChild(box);
+});
 </script>
 </body>
 </html>
