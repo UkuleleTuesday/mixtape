@@ -161,7 +161,7 @@
   .bubble {
     --px: clamp(2px, .45vw, 3px); /* one "pixel" of the bubble */
     position: absolute; z-index: 3; bottom: calc((1448 - 1300) / 1448 * 100%);
-    left: calc(478 / 1086 * 100%); width: min(250px, 70%);
+    left: calc(478 / 1086 * 100%); width: max-content; max-width: min(250px, 70%);
     transform: translateX(-38%) scale(0); transform-origin: 38% 100%;
     background: var(--mx-paper); color: var(--mx-ink);
     padding: calc(var(--px) * 3) calc(var(--px) * 4);
@@ -182,9 +182,12 @@
   }
   .bubble::before { left: calc(38% - var(--px) * 2); width: calc(var(--px) * 8); height: calc(var(--px) * 7); background: var(--mx-ink); }
   .bubble::after { left: calc(38% - var(--px)); top: calc(100% - var(--px)); width: calc(var(--px) * 5); height: calc(var(--px) * 6); background: var(--mx-paper); }
-  .bubble .q { margin: 0; min-height: 2.1em; }
-  .bubble .a { margin: calc(var(--px) * 2) 0 0; visibility: hidden; }
-  .bubble .a.show { visibility: visible; }
+  .bubble.wide { width: min(250px, 70%); } /* the question: full width from the start, so typing doesn't reflow it */
+  .bubble p { margin: 0; }
+  .bubble .dots { display: flex; gap: calc(var(--px) * 2); padding: calc(var(--px) * 2) 0; }
+  .bubble .dots i { width: calc(var(--px) * 2); height: calc(var(--px) * 2); background: var(--mx-ink); animation: dot .9s steps(1) infinite; }
+  .bubble .dots i:nth-child(2) { animation-delay: .3s; }
+  .bubble .dots i:nth-child(3) { animation-delay: .6s; }
   /* the hint: now and then a tiny "..." puff by his hat, like he's about to say something */
   .hint {
     --px: clamp(1.5px, .3vw, 2px);
@@ -204,7 +207,7 @@
   @keyframes dot { 0% { opacity: .25; } 33% { opacity: 1; } }
   .bubble .caret { display: inline-block; width: .4em; height: .8em; background: currentColor; margin-left: 2px; animation: caret .6s steps(1) infinite; }
   @keyframes caret { 50% { opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) { .bubble.show, .egg.snowman.hop, .hint.show i { animation: none; } .bubble.show { transform: translateX(-38%); } }
+  @media (prefers-reduced-motion: reduce) { .bubble.show, .egg.snowman.hop, .hint.show i, .bubble .dots i { animation: none; } .bubble.show { transform: translateX(-38%); } }
 
   /* --- Ambient life on the artwork: slow, small and never in the way of the doors ---
      Positioned in artwork pixels like doors and eggs; pointer-events off. */
@@ -639,38 +642,44 @@ function addSnowman() {
   btn.style.cssText = `--x:${x};--y:${y};--w:${w};--h:${h}`;
   const bub = document.createElement('div');
   bub.className = 'bubble'; bub.setAttribute('role', 'status');
-  bub.innerHTML = '<p class="q"></p><p class="a"></p>';
   const hint = document.createElement('div');
   hint.className = 'hint'; hint.setAttribute('aria-hidden', 'true');
   hint.innerHTML = '<i></i><i></i><i></i>';
   cal.append(btn, hint, bub);
-  const q = bub.querySelector('.q'), a = bub.querySelector('.a');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let next = Math.floor(Math.random() * JOKES.length);
   let timers = [];
   const clear = () => { timers.forEach(clearTimeout); timers = []; };
-  const hide = () => { clear(); bub.classList.remove('show'); a.classList.remove('show'); };
+  const hide = () => { clear(); bub.classList.remove('show'); };
   btn.addEventListener('click', (e) => {
     e.stopPropagation();
     if (bub.classList.contains('show')) return hide(); // tap again to close
     clear(); hint.classList.remove('show');
     const joke = JOKES[next]; next = (next + 1) % JOKES.length;
     btn.classList.remove('hop'); void btn.offsetWidth; btn.classList.add('hop');
-    a.textContent = joke.a; a.classList.remove('show');
-    bub.classList.add('show');
     const at = (ms, fn) => timers.push(setTimeout(fn, ms));
-    // the punchline stays up a few seconds, then the bubble goes
-    const punch = () => { q.textContent = joke.q; a.classList.add('show'); at(4500, hide); };
-    if (still) { q.textContent = joke.q; at(1500, punch); }
-    else {
-      // typed out like an old RPG text box, then a beat before the punchline
+    // three bubbles, one after the other: "...", the question, then the punchline
+    const say = (html, wide) => {
+      bub.classList.remove('show'); bub.classList.toggle('wide', !!wide);
+      bub.innerHTML = html; void bub.offsetWidth; bub.classList.add('show');
+    };
+    const gap = (ms, fn) => at(ms, () => { bub.classList.remove('show'); at(350, fn); });
+    const punch = () => { say(`<p>${esc(joke.a)}</p>`); at(4500, hide); };
+    const ask = () => {
+      if (still) { say(`<p>${esc(joke.q)}</p>`, true); return gap(3000, punch); }
+      // typed out like an old RPG text box
+      say('<p></p>', true);
+      const p = bub.firstElementChild;
       let i = 0;
       const type = () => {
-        q.innerHTML = esc(joke.q.slice(0, ++i)) + '<span class="caret"></span>';
-        if (i < joke.q.length) at(32, type); else at(1100, punch);
+        p.innerHTML = esc(joke.q.slice(0, ++i)) + '<span class="caret"></span>';
+        if (i < joke.q.length) at(32, type);
+        else { p.textContent = joke.q; gap(1600, punch); }
       };
       type();
-    }
+    };
+    say('<div class="dots" aria-label="..."><i></i><i></i><i></i></div>');
+    gap(1300, ask);
   });
   document.addEventListener('click', (e) => { if (!bub.contains(e.target)) hide(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
