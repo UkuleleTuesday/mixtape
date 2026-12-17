@@ -49,6 +49,23 @@ body {
 /* pixel-art images stay crisp at any size */
 .mx-pixel { image-rendering: pixelated; }
 
+/* ---------- pixel icons ----------
+ * Drawn on a 7×7 grid and painted in currentColor, so they take the colour of the
+ * button they sit in. Use these, not ▶ × ↗ ♪ characters: phones draw those as
+ * emoji, each in its own style. Size: a multiple of 7px keeps every pixel square. */
+.mx-icon {
+  display: inline-block; flex: none; vertical-align: -1px;
+  width: var(--mx-icon-size, 14px); height: var(--mx-icon-size, 14px); background: currentColor;
+  -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat;
+}
+.mx-icon--play, .mx-icon--prev { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath d='M1 0h1v1h-1zM1 1h2v1h-2zM1 2h3v1h-3zM1 3h4v1h-4zM1 4h3v1h-3zM1 5h2v1h-2zM1 6h1v1h-1z'/%3E%3C/svg%3E"); }
+.mx-icon--pause { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath d='M1 0h2v1h-2zM4 0h2v1h-2zM1 1h2v1h-2zM4 1h2v1h-2zM1 2h2v1h-2zM4 2h2v1h-2zM1 3h2v1h-2zM4 3h2v1h-2zM1 4h2v1h-2zM4 4h2v1h-2zM1 5h2v1h-2zM4 5h2v1h-2zM1 6h2v1h-2zM4 6h2v1h-2z'/%3E%3C/svg%3E"); }
+.mx-icon--close { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h2v1h-2zM5 0h2v1h-2zM0 1h3v1h-3zM4 1h3v1h-3zM1 2h5v1h-5zM2 3h3v1h-3zM1 4h5v1h-5zM0 5h3v1h-3zM4 5h3v1h-3zM0 6h2v1h-2zM5 6h2v1h-2z'/%3E%3C/svg%3E"); }
+.mx-icon--note { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h3v1h-3zM3 1h1v1h-1zM5 1h2v1h-2zM3 2h1v1h-1zM3 3h1v1h-1zM1 4h3v1h-3zM0 5h4v1h-4zM1 6h2v1h-2z'/%3E%3C/svg%3E"); }
+.mx-icon--star { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h1v1h-1zM2 1h3v1h-3zM0 2h7v1h-7zM1 3h5v1h-5zM2 4h3v1h-3zM1 5h2v1h-2zM4 5h2v1h-2zM1 6h1v1h-1zM5 6h1v1h-1z'/%3E%3C/svg%3E"); }
+.mx-icon--prev { transform: scaleX(-1); }
+.mx-icon--out { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h5v1h-5zM4 1h3v1h-3zM3 2h4v1h-4zM2 3h3v1h-3zM6 3h1v1h-1zM1 4h3v1h-3zM0 5h3v1h-3zM0 6h2v1h-2z'/%3E%3C/svg%3E"); }
+
 /* ---------- type ---------- */
 .mx-title {
   font: 700 var(--mx-title-size, clamp(22px, 6vw, 32px))/1.1 var(--mx-font-display);
@@ -72,13 +89,15 @@ body {
 .mx-btn:disabled, .nav-btn:disabled { opacity: .3; cursor: default; }
 .mx-btn:not(:disabled):active, .nav-btn:not(:disabled):active { transform: translate(3px, 3px); box-shadow: var(--mx-shadow-pressed); }
 
-/* square close/icon button */
+/* square close/icon button: holds a .mx-icon, and presses in like the others */
 .icon-btn {
-  border: 0; border-radius: var(--mx-radius); cursor: pointer; flex: none;
-  width: 40px; height: 40px; font: 700 24px/1 var(--mx-font-body); /* glyphs like × read badly in the pixel font */
-  background: rgba(0,0,0,.25); color: inherit;
+  border: 0; border-radius: var(--mx-radius); cursor: pointer; flex: none; padding: 0;
+  width: 40px; height: 40px; display: grid; place-items: center; --mx-icon-size: 14px;
+  background: color-mix(in srgb, var(--mx-ink) 35%, transparent); color: inherit;
+  box-shadow: 3px 3px 0 color-mix(in srgb, var(--mx-ink) 70%, transparent);
 }
-.icon-btn:hover { background: rgba(0,0,0,.45); }
+.icon-btn:hover { background: color-mix(in srgb, var(--mx-ink) 55%, transparent); }
+.icon-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 color-mix(in srgb, var(--mx-ink) 70%, transparent); }
 
 /* ---------- card: a link to a mixtape, wearing that mixtape's theme ---------- */
 .mx-card {
@@ -108,16 +127,19 @@ body {
   transform: translate(-50%, calc(100% + 60px)); transition: transform .3s var(--mx-bounce);
   background: var(--mx-ink); color: var(--mx-text); border: 2px solid var(--mx-accent);
   padding: 10px 16px; border-radius: var(--mx-radius); font-weight: 700;
-  max-width: calc(100% - 32px); text-align: center; box-shadow: 4px 4px 0 rgba(0,0,0,.5);
+  max-width: calc(100% - 32px); text-align: center; box-shadow: 4px 4px 0 color-mix(in srgb, var(--mx-ink) 70%, transparent);
 }
 .toast.show { transform: translate(-50%, 0); }
 
-/* ---------- entry sheet: one submission (message, note, media) ---------- */
+/* ---------- entry sheet: one submission (message, note, media) ----------
+ * It's what's behind the door, so it's built from the same street: a dark timber
+ * frame like the calendar's, snow on the roof, a string of fairy lights, a striped
+ * shop awning with a scalloped edge, and a day badge that is one of the doors. */
 dialog.sheet {
   border: 0; padding: 0; color: var(--mx-ink);
   width: min(560px, 100%); max-height: min(92svh, 900px);
   background: var(--mx-paper); border-radius: var(--mx-radius);
-  box-shadow: 0 0 0 4px var(--mx-secondary), 0 0 0 8px var(--mx-accent), 0 30px 80px rgba(0,0,0,.7);
+  box-shadow: 0 0 0 4px var(--mx-ink), 8px 8px 0 4px color-mix(in srgb, var(--mx-ink) 70%, transparent), 0 30px 80px rgba(0,0,0,.7);
   overflow: hidden; display: none; flex-direction: column;
 }
 dialog.sheet:focus { outline: none; } /* it takes focus when opened, so the close button doesn't flash a ring */
@@ -128,25 +150,66 @@ dialog.sheet::backdrop { background: rgba(5,8,25,.75); backdrop-filter: blur(3px
   dialog.sheet {
     margin: auto 0 0; width: 100%; max-width: 100%; max-height: 94svh;
     border-radius: var(--mx-radius) var(--mx-radius) 0 0;
-    box-shadow: 0 -4px 0 var(--mx-accent), 0 -30px 80px rgba(0,0,0,.6);
+    box-shadow: 0 -4px 0 var(--mx-ink), 0 -30px 80px rgba(0,0,0,.6);
   }
   @keyframes mx-pop { from { transform: translateY(100%); } }
 }
+
+/* header: the awning over the door */
 .sheet-head {
-  display: flex; align-items: center; gap: 12px; padding: 14px 14px 12px 16px;
+  position: relative; z-index: 1; /* its scalloped edge hangs over the body */
+  display: flex; align-items: center; gap: 12px; padding: 36px 14px 16px 16px;
   background: var(--mx-secondary); color: var(--mx-on-secondary);
-  background-image: repeating-linear-gradient(90deg, transparent 0 18px, rgba(255,255,255,.06) 18px 36px);
+  background-image: repeating-linear-gradient(90deg, transparent 0 24px, color-mix(in srgb, var(--mx-on-secondary) 14%, transparent) 24px 48px);
 }
+/* snow on the roof: a pixel drift along the top edge */
+.sheet-head::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 15px;
+  background: var(--mx-paper);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 5' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h24v1h-24zM0 1h24v1h-24zM0 2h7v1h-7zM8 2h11v1h-11zM21 2h3v1h-3zM1 3h4v1h-4zM9 3h8v1h-8zM22 3h1v1h-1zM2 4h2v1h-2zM10 4h5v1h-5z'/%3E%3C/svg%3E") 0 0 / 72px 15px repeat-x;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 5' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h24v1h-24zM0 1h24v1h-24zM0 2h7v1h-7zM8 2h11v1h-11zM21 2h3v1h-3zM1 3h4v1h-4zM9 3h8v1h-8zM22 3h1v1h-1zM2 4h2v1h-2zM10 4h5v1h-5z'/%3E%3C/svg%3E") 0 0 / 72px 15px repeat-x;
+}
+/* the awning's scalloped edge, one scallop per stripe, in the header's own stripes */
+.sheet-head::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -5px; height: 6px; /* 1px overlap: no seam */
+  background: inherit;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 3' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h12v1h-12zM1 1h10v1h-10zM3 2h6v1h-6z'/%3E%3C/svg%3E") 0 0 / 24px 6px repeat-x;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 3' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h12v1h-12zM1 1h10v1h-10zM3 2h6v1h-6z'/%3E%3C/svg%3E") 0 0 / 24px 6px repeat-x;
+}
+/* fairy lights strung under the snow; they chase in steps, like the calendar's garlands */
+.sheet-lights {
+  position: absolute; left: 0; right: 0; top: 17px; height: 8px; pointer-events: none;
+  background:
+    linear-gradient(var(--mx-ink), var(--mx-ink)) 0 1px / 100% 2px no-repeat,
+    repeating-linear-gradient(90deg,
+      transparent 0 4px, var(--mx-accent) 4px 8px,
+      transparent 8px 16px, var(--mx-on-secondary) 16px 20px,
+      transparent 20px 28px, var(--mx-accent) 28px 32px,
+      transparent 32px 40px, var(--mx-primary) 40px 44px, transparent 44px 48px) 0 2px / 48px 4px repeat-x;
+  animation: mx-lights 1.6s steps(1) infinite;
+}
+@keyframes mx-lights { 50% { background-position: 0 1px, 12px 2px; } }
+
+/* the day badge is a door: holly-green planks in a gold frame */
 .daynum {
   font: 700 28px/1 var(--mx-font-display); color: var(--mx-accent);
-  background: var(--mx-primary); border: var(--mx-border) solid var(--mx-accent); border-radius: var(--mx-radius);
-  min-width: 54px; height: 54px; display: grid; place-items: center; box-shadow: 3px 3px 0 rgba(0,0,0,.4);
+  text-shadow: 2px 2px 0 var(--mx-ink);
+  background: var(--mx-primary);
+  background-image: repeating-linear-gradient(90deg, transparent 0 9px, color-mix(in srgb, var(--mx-ink) 25%, transparent) 9px 11px);
+  border: var(--mx-border) solid var(--mx-accent); border-radius: var(--mx-radius);
+  min-width: 56px; height: 56px; display: grid; place-items: center;
+  box-shadow: inset 0 0 0 2px var(--mx-ink), 3px 3px 0 var(--mx-ink);
 }
 .sheet-head .titles { flex: 1; min-width: 0; }
-.sheet-head h2 { margin: 0; font-size: 19px; line-height: 1.2; }
-.sheet-head .by { font-size: 14px; opacity: .9; }
-.sheet-head .date { font-size: 12px; opacity: .75; }
-.sheet-body { padding: 16px; overflow-y: auto; display: grid; gap: 14px; }
+.sheet-head h2 {
+  margin: 0 0 4px; font: 700 17px/1.25 var(--mx-font-display); overflow-wrap: anywhere;
+  text-shadow: 2px 2px 0 color-mix(in srgb, var(--mx-ink) 55%, transparent);
+}
+.sheet-head .by { font-size: 14px; opacity: .95; }
+.sheet-head .date { font-size: 12px; opacity: .8; }
+.sheet-head .icon-btn { align-self: flex-start; }
+
+.sheet-body { padding: 20px 16px 16px; overflow-y: auto; display: grid; gap: 14px; }
 .sheet-body p.message { margin: 0; font-size: 16px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 .sheet-body blockquote {
   margin: 0; padding: 10px 14px; border-left: 4px solid var(--mx-accent);
@@ -158,6 +221,7 @@ dialog.sheet::backdrop { background: rgba(5,8,25,.75); backdrop-filter: blur(3px
   font: 700 11px var(--mx-font-display); font-style: normal; color: var(--mx-secondary);
 }
 .sheet-body .links a { color: var(--mx-secondary); font-weight: 700; }
+.sheet-body .links .mx-icon { --mx-icon-size: 10px; margin-left: 4px; vertical-align: 0; }
 .sheet-foot {
   display: flex; justify-content: space-between; gap: 10px;
   padding: 10px 14px max(12px, env(safe-area-inset-bottom));
@@ -170,12 +234,12 @@ dialog.sheet::backdrop { background: rgba(5,8,25,.75); backdrop-filter: blur(3px
   display: block; width: 100%; border-radius: var(--mx-radius); background: #000; max-height: 62svh;
 }
 .media iframe { aspect-ratio: 16 / 9; border: 0; height: auto; }
-.media audio { width: 100%; display: block; border-radius: var(--mx-radius); }
-.media audio::-webkit-media-controls-enclosure { border-radius: var(--mx-radius); background: var(--mx-paper); }
+/* audio: a lit holly-green panel framed like the doors, with the pixel player */
 .media.audio-card {
   background: var(--mx-primary); color: var(--mx-on-primary); border-radius: var(--mx-radius);
-  padding: 14px; display: grid; gap: 10px;
-  box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--mx-accent) 50%, transparent);
+  padding: 14px; display: grid; gap: 12px;
+  border: var(--mx-border) solid var(--mx-ink);
+  box-shadow: inset 0 0 0 2px var(--mx-accent), 3px 3px 0 var(--mx-ink);
 }
 .media.audio-card .label { font: 700 13px var(--mx-font-display); color: var(--mx-accent); display: flex; gap: 8px; align-items: center; }
 /* little 8-bit equaliser that dances while audio plays */
@@ -187,10 +251,65 @@ dialog.sheet::backdrop { background: rgba(5,8,25,.75); backdrop-filter: blur(3px
 .eq i:nth-child(4) { animation-delay: -.35s !important; }
 @keyframes mx-eq { 50% { height: 100%; } }
 
-/* ---------- footer ---------- */
-.mx-footer { text-align: center; font-size: 12px; padding: 8px 16px 24px; color: color-mix(in srgb, var(--mx-text) 65%, transparent); }
-.mx-footer a { color: var(--mx-accent); }
-.mx-footer nav { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-top: 6px; }
+/* the pixel player: play button, a segmented progress bar you can drag, and the time.
+ * It drives a hidden <audio>, so it looks the same on every phone. */
+.mx-player { display: flex; align-items: center; gap: 12px; }
+.mx-play {
+  flex: none; width: 44px; height: 44px; display: grid; place-items: center; cursor: pointer;
+  border: 0; border-radius: var(--mx-radius); padding: 0;
+  background: var(--mx-on-primary); color: var(--mx-primary); box-shadow: 3px 3px 0 var(--mx-ink);
+  --mx-icon-size: 21px;
+}
+.mx-play:active { transform: translate(2px, 2px); box-shadow: var(--mx-shadow-pressed); }
+.mx-play .mx-icon--play { margin-left: 3px; } /* optical centre */
+.mx-time { flex: none; font: 700 12px var(--mx-font-display); color: var(--mx-on-primary); min-width: 9ch; text-align: right; }
+.mx-seek {
+  --p: 0%; flex: 1; min-width: 0; height: 24px; margin: 0; background: none; cursor: pointer;
+  -webkit-appearance: none; appearance: none;
+}
+.mx-seek:focus-visible { outline: 3px dashed var(--mx-accent); outline-offset: 2px; }
+/* the bar: gold blocks for what's played, dark blocks for what's left, like a health bar */
+.mx-seek::-webkit-slider-runnable-track {
+  height: 14px; border-radius: 0; border: 2px solid var(--mx-ink);
+  background:
+    repeating-linear-gradient(90deg, transparent 0 6px, var(--mx-ink) 6px 8px),
+    linear-gradient(90deg, var(--mx-accent) var(--p), color-mix(in srgb, var(--mx-ink) 55%, var(--mx-primary)) var(--p));
+}
+.mx-seek::-moz-range-track {
+  height: 10px; border: 2px solid var(--mx-ink);
+  background:
+    repeating-linear-gradient(90deg, transparent 0 6px, var(--mx-ink) 6px 8px),
+    linear-gradient(90deg, var(--mx-accent) var(--p), color-mix(in srgb, var(--mx-ink) 55%, var(--mx-primary)) var(--p));
+}
+/* the handle: a square block, never a circle */
+.mx-seek::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 12px; height: 22px; margin-top: -6px; border-radius: 0;
+  background: var(--mx-on-primary); border: 2px solid var(--mx-ink); box-shadow: 2px 2px 0 var(--mx-ink);
+}
+.mx-seek::-moz-range-thumb {
+  width: 8px; height: 18px; border-radius: 0;
+  background: var(--mx-on-primary); border: 2px solid var(--mx-ink); box-shadow: 2px 2px 0 var(--mx-ink);
+}
+
+/* ---------- footer ----------
+ * A row of pixel dots to set it off, small reading text, and links in the pixel
+ * font with a blocky underline (keep link text short so it doesn't wrap). */
+.mx-footer {
+  text-align: center; font-size: 13px; line-height: 1.5; padding: 14px 16px max(24px, env(safe-area-inset-bottom));
+  color: color-mix(in srgb, var(--mx-text) 70%, transparent);
+}
+.mx-footer::before {
+  content: ""; display: block; width: 94px; height: 4px; margin: 0 auto 14px;
+  background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--mx-accent) 60%, transparent) 0 4px, transparent 4px 10px);
+}
+.mx-footer p { margin: 0 0 6px; }
+.mx-link {
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; text-decoration: none;
+  font: 700 12px var(--mx-font-display); color: var(--mx-accent);
+  border-bottom: 2px solid currentColor; padding-bottom: 1px; --mx-icon-size: 7px;
+}
+.mx-link:hover { color: var(--mx-text); }
+.mx-link:active { transform: translateY(1px); }
 
 /* ---------- motion ---------- */
 @media (prefers-reduced-motion: reduce) {

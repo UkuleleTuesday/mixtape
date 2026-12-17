@@ -7,6 +7,13 @@ calendar should feel it's the same thing in a new outfit.
 See it live, with the real CSS, at
 <https://ukuleletuesday.github.io/mixtape/design/>.
 
+**The mixtape's main view is the reference.** For Advent that's the calendar:
+the pixel-art street with its doors. Everything that opens on top of it, like
+the entry sheet where the audio or video plays, should look built from the
+same world (its frame, snow, lights, doors), not like a generic web dialog. If
+this document or the design page ever disagrees with the main view, the main
+view wins: fix the doc.
+
 | Layer | File | Changes per mixtape? |
 | --- | --- | --- |
 | Brand | `site/mixtape.css` | No |
@@ -30,6 +37,13 @@ What stays the same across every mixtape:
 - **Pixel art stays crisp** (`image-rendering: pixelated`). Decoration comes
   from sprites or crops of the theme's artwork, not emoji. Emoji are smooth OS
   drawings that change from phone to phone and break the illusion.
+- **Pixel icons, not symbol characters.** `▶ ◀ × ↗ ♪ ★` turn into emoji on
+  some phones. Use `<i class="mx-icon mx-icon--play">` (also `--prev`,
+  `--pause`, `--close`, `--note`, `--star`, `--out`): drawn on a 7×7 grid, in
+  the text colour, sized in multiples of 7px.
+- **No native controls on show.** Browser controls (the audio player's round
+  slider and play button) look different on every phone. Audio uses the pixel
+  player instead.
 - **Motion** is springy (`--mx-bounce`) and chunky (stepped animations, like
   the equaliser). Everything stops under `prefers-reduced-motion`.
 - **Tokens only.** Components use `--mx-*` variables, never raw colours, so any
@@ -38,10 +52,23 @@ What stays the same across every mixtape:
   peeking! Door 20 opens on 20 December."
 
 Shared components (all in `mixtape.css`): title, button (`.mx-btn`,
-`.nav-btn`), icon button, card (`.mx-card` with `.mx-thumb`), panel
-(`.mx-panel`), toast, entry sheet (`dialog.sheet`: header with day badge,
-message, performer note, media, audio card with equaliser, Prev/Next), and
-footer.
+`.nav-btn`), icon button (`.icon-btn`, holds an `.mx-icon`), pixel icons
+(`.mx-icon`), card (`.mx-card` with `.mx-thumb`), panel (`.mx-panel`), toast,
+entry sheet, pixel player, and footer.
+
+- **Entry sheet** (`dialog.sheet`): what's behind the door, so it's made of the
+  same street. A dark timber frame like the calendar's, a pixel snowdrift on
+  its roof, a string of fairy lights that chase in steps, a striped shop awning
+  with a scalloped edge (one scallop per stripe) as the header, and a day badge
+  that is one of the doors: green planks in a gold frame. Title in the pixel
+  font; performer and date in the reading font. Then the message, performer
+  note, media, and Prev/Next.
+- **Pixel player** (`.mx-player` in an `.audio-card`): a square play/pause
+  button, a segmented progress bar like a game's health bar with a square
+  handle you can drag, and the time in the pixel font. It drives a hidden
+  `<audio>`. The card is framed like a door: ink border, gold inset.
+- **Footer** (`.mx-footer`): a row of pixel dots, short reading text, and links
+  as `.mx-link`: pixel font, blocky underline. Keep link text short.
 
 The brand's own palette, used by the home page, is midnight blue, cream and
 **UT gold**: the gold and black of the ukulele logo. Its buttons are gold with
@@ -133,8 +160,9 @@ mixtape's look.
 
 ## Known gaps
 
-- The audio player is the browser's own. In Chrome it's squared off to match,
-  but it's still a native control. A custom pixel player (play button, chunky
-  progress bar) would complete the look.
-- The page scripts (entry sheet rendering, toast) still live in the Advent
-  page. Move them into a shared script when a second mixtape needs them.
+- Video still uses the browser's own controls. A pixel overlay like the audio
+  player would complete the look.
+- The pixel player has no volume control: phones use their buttons, computers
+  their system volume.
+- The page scripts (entry sheet rendering, pixel player, toast) still live in
+  the Advent page. Move them into a shared script when a second mixtape needs them.
