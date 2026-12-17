@@ -37,8 +37,11 @@
     aspect-ratio: var(--W) / var(--H);
     background: url(assets/calendar.webp) center / 100% 100% no-repeat;
     image-rendering: pixelated;
-    border-radius: var(--mx-radius);
-    box-shadow: 0 20px 60px rgba(0,0,0,.6), 0 0 0 3px #2a1a12;
+    /* no frame: the painting melts into the night sky at its edges, so the page reads as one scene */
+    --fade: linear-gradient(to bottom, transparent, #000 5%, #000 95%, transparent),
+            linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
+    -webkit-mask: var(--fade); -webkit-mask-composite: source-in;
+    mask: var(--fade); mask-composite: intersect;
   }
 
   /* --- doors --- */
