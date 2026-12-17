@@ -184,15 +184,27 @@
   /* light sources: a warm glow that breathes and flickers gently, each out of step */
   .amb.glow {
     border-radius: 50%; mix-blend-mode: screen; opacity: var(--o, .6);
-    background: radial-gradient(circle, rgba(255, 240, 170, 1) 0 18%, rgba(255, 196, 80, .55) 38%, transparent 66%);
-    animation: lamp var(--t, 3.2s) steps(6) infinite; animation-delay: var(--d, 0s);
+    background: radial-gradient(circle, rgba(255, 246, 190, 1) 0 22%, rgba(255, 200, 80, .7) 36%, transparent 58%);
+    animation: lamp var(--t, 3.2s) steps(1) infinite; animation-delay: var(--d, 0s);
   }
-  .amb.glow.soft { background: radial-gradient(circle, rgba(255, 220, 140, .5), transparent 65%); }
+  .amb.glow.soft { background: radial-gradient(circle, rgba(255, 220, 140, .5), transparent 65%); animation: breathe 4s ease-in-out infinite; animation-delay: var(--d, 0s); }
+  @keyframes breathe { 0%, 100% { opacity: calc(var(--o, .6) * .7); } 50% { opacity: var(--o, .6); } }
+  /* an irregular gas-lamp flicker: quick dips and flares, not a steady breath */
   @keyframes lamp {
-    0%, 100% { opacity: calc(var(--o, .6) * .75); transform: scale(.94); }
-    40% { opacity: var(--o, .6); transform: scale(1); }
-    55% { opacity: calc(var(--o, .6) * .6); }
-    70% { opacity: calc(var(--o, .6) * 1.1); transform: scale(1.04); }
+    0%   { opacity: calc(var(--o, .6) * .8);  transform: scale(.96); }
+    7%   { opacity: var(--o, .6);             transform: scale(1); }
+    11%  { opacity: calc(var(--o, .6) * .45); transform: scale(.92); }
+    15%  { opacity: calc(var(--o, .6) * 1.1); transform: scale(1.05); }
+    31%  { opacity: calc(var(--o, .6) * .85); }
+    36%  { opacity: calc(var(--o, .6) * 1.15); transform: scale(1.06); }
+    39%  { opacity: calc(var(--o, .6) * .55); transform: scale(.94); }
+    44%  { opacity: var(--o, .6);             transform: scale(1); }
+    61%  { opacity: calc(var(--o, .6) * .7); }
+    64%  { opacity: calc(var(--o, .6) * 1.1); transform: scale(1.04); }
+    81%  { opacity: calc(var(--o, .6) * .9); }
+    86%  { opacity: calc(var(--o, .6) * .4);  transform: scale(.92); }
+    89%  { opacity: calc(var(--o, .6) * 1.05); transform: scale(1.03); }
+    100% { opacity: calc(var(--o, .6) * .8);  transform: scale(.96); }
   }
   /* tree lights: tiny bulbs twinkling one after another */
   .amb.bulb { mix-blend-mode: screen; border-radius: 50%; background: radial-gradient(circle, #fff 0 18%, var(--c) 35%, transparent 70%); animation: bulb 2.4s steps(1) infinite; animation-delay: var(--d, 0s); opacity: .25; }
@@ -517,8 +529,8 @@ const AMBIENT = {
   // light sources: [x, y, glow diameter, strength 0-1, 'soft' for non-lamps]
   glows: [
     // centred on the lit glass, a little wider than it
-    [541, 936, 46, .9], [543, 1133, 50, .9],           // the tower lantern and the one over the front door
-    [814, 1257, 50, .9], [1033, 1257, 50, .9],         // street lanterns either side of door 24
+    [541, 936, 50, 1], [543, 1133, 54, 1],             // the tower lantern and the one over the front door
+    [814, 1257, 54, 1], [1033, 1257, 54, 1],           // street lanterns either side of door 24
     [543, 505, 120, .35, 'soft'],                      // the Christmas tree window
     [541, 1243, 46, .35, 'soft'], [543, 840, 70, .3, 'soft'],  // the two wreaths
   ],
