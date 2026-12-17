@@ -226,19 +226,22 @@
     82% { opacity: 1;   transform: scale(1); }
     88% { opacity: .55; transform: scale(.8); }
   }
-  /* chimney smoke: square pixel puffs drifting up and right, fading out */
+  /* chimney smoke: square pixel puffs rising straight out of the chimney mouth, then drifting right and fading.
+     The box sits on the chimney cap; each chimney runs out of step with the others (--d). */
   .amb.smoke i {
     position: absolute; left: 14%; bottom: 0; width: 72%; aspect-ratio: 1;
-    background: #f1eef8; opacity: 0; animation: puff 6s steps(12) infinite;
+    background: #f1eef8; opacity: 0; transform-origin: 50% 100%;
+    animation: puff 6s steps(12) infinite; animation-delay: var(--d, 0s);
     /* a round pixel puff: a circle drawn in square steps */
     clip-path: polygon(30% 0, 70% 0, 70% 10%, 90% 10%, 90% 30%, 100% 30%, 100% 70%, 90% 70%, 90% 90%, 70% 90%, 70% 100%, 30% 100%, 30% 90%, 10% 90%, 10% 70%, 0 70%, 0 30%, 10% 30%, 10% 10%, 30% 10%);
   }
-  .amb.smoke i:nth-child(2) { animation-delay: -2s; }
-  .amb.smoke i:nth-child(3) { animation-delay: -4s; }
+  .amb.smoke i:nth-child(2) { animation-delay: calc(var(--d, 0s) - 2s); }
+  .amb.smoke i:nth-child(3) { animation-delay: calc(var(--d, 0s) - 4s); }
   @keyframes puff {
-    0%   { opacity: 0;   transform: translate(0, 0) scale(.5); }
-    12%  { opacity: .9; }
-    100% { opacity: 0;   transform: translate(70%, -190%) scale(1.2); }
+    0%   { opacity: 0;   transform: translate(0, 0) scale(.4); }
+    10%  { opacity: 1;   transform: translate(0, -20%) scale(.55); }
+    45%  { opacity: .85; transform: translate(5%, -120%) scale(.8); }
+    100% { opacity: 0;   transform: translate(65%, -250%) scale(1.2); }
   }
   /* the tower clock tells the real time: a cream disc hides the painted hands */
   .amb.clock { border-radius: 50%; background: #fce3b3; }
@@ -756,7 +759,7 @@ function addSnowman() {
 // Ambient life on the artwork (issue #10): [x, y, w, h] boxes in artwork pixels.
 const AMBIENT = {
   stars: [[193, 36], [385, 30], [679, 58], [892, 25], [1044, 20]],
-  plumes: [[450, 65], [742, 107]],      // where each painted smoke plume ends: puffs carry on from there
+  chimneys: [[249, 173, 0], [393, 132, -1.3], [697, 160, -3.1], [770, 177, -4.4]],  // centre and top of each chimney cap, smoke delay (s)
   clock: [543, 210, 27],                // centre and radius of the cream face, inside the ticks
   // light sources: [x, y, glow diameter, strength 0-1, 'soft' for non-lamps]
   glows: [
@@ -777,7 +780,7 @@ function addAmbient() {
     el.innerHTML = html; cal.appendChild(el); return el;
   };
   AMBIENT.stars.forEach(([x, y], i) => add('star', [x - 16, y - 16, 32, 32], '', `animation-delay:${-i * 1.9}s`));
-  AMBIENT.plumes.forEach(([x, y]) => add('smoke', [x - 14, y - 66, 28, 80], '<i></i><i></i><i></i>'));
+  AMBIENT.chimneys.forEach(([x, y, d]) => add('smoke', [x - 14, y - 22, 28, 24], '<i></i><i></i><i></i>', `--d:${d}s`));
   AMBIENT.glows.forEach(([x, y, size, o, kind], i) => add('glow' + (kind ? ' ' + kind : ''), [x - size / 2, y - size / 2, size, size], '',
     `--o:${o};--t:${(2.6 + (i * 0.7) % 1.9).toFixed(2)}s;--d:${(-i * 0.83).toFixed(2)}s`));
   AMBIENT.bulbs.forEach(([x, y, c], i) => add('bulb', [x - 7, y - 7, 14, 14], '', `--c:${c};--d:${(-i * 0.37).toFixed(2)}s`));
