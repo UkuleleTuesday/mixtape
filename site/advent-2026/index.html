@@ -680,14 +680,22 @@ function addSnowman() {
   });
   document.addEventListener('click', (e) => { if (!bub.contains(e.target)) hide(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
-  // the clue: every so often he looks like he's about to say something
+  // The clue has to be earned: once you've opened 3 doors, closing an entry makes him
+  // look like he's about to say something, once per visit, until you've found him.
+  // A mouse hovering over him also gets it.
+  const FOUND = 'ut-snowman-found';
+  const found = () => { try { return !!localStorage.getItem(FOUND); } catch { return false; } };
   const puff = () => {
-    if (!bub.classList.contains('show') && !$('sheet').open && !document.hidden) {
-      hint.classList.remove('show'); void hint.offsetWidth; hint.classList.add('show');
-    }
-    setTimeout(puff, 11000 + Math.random() * 7000);
+    if (bub.classList.contains('show')) return;
+    hint.classList.remove('show'); void hint.offsetWidth; hint.classList.add('show');
   };
-  setTimeout(puff, 5000);
+  btn.addEventListener('click', () => { try { localStorage.setItem(FOUND, '1'); } catch {} });
+  btn.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') puff(); });
+  let hinted = false;
+  $('sheet').addEventListener('close', () => {
+    if (hinted || found() || opened.size < 3) return;
+    hinted = true; setTimeout(puff, 1500);
+  });
 }
 
 // Ambient life on the artwork (issue #10): [x, y, w, h] boxes in artwork pixels.
