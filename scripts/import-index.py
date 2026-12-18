@@ -85,7 +85,7 @@ def main():
         if not src.exists():
             print(f"day {sub['day']}: {sub['file']} not found, skipping media", file=sys.stderr)
             continue
-        subprocess.run([str(ROOT / "scripts" / "encode.sh"), str(src), args.challenge, name], check=True)
+        subprocess.run([str(ROOT / "scripts" / "mixtape"), "encode", str(src), args.challenge, name], check=True)
 
     data_dir = site / "data"
     data_dir.mkdir(parents=True, exist_ok=True)

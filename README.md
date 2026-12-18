@@ -28,8 +28,7 @@ site/
     data/preview.json        entries uploaded but not live yet (same)
     media/                   recordings (git-ignored, live in the bucket)
 scripts/
-  mixtape                    put or replace a day's entry, then make it live (uv script)
-  encode.sh                  convert a submission for the web
+  mixtape                    put or replace a day's entry, publish it, encode (uv script)
   upload.sh                  upload a challenge's whole data/ and media/ to the bucket
 ```
 

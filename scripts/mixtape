@@ -98,14 +98,36 @@ def report_orphans(challenge, old_entries, *datas):
         typer.echo("  gcloud storage rm " + " ".join(f"{BUCKET}/{challenge}/{f}" for f in orphans))
 
 
-def encode(src, challenge, day):
+def ffmpeg(*args):
+    subprocess.run(["ffmpeg", "-v", "error", "-y", *args], check=True)
+
+
+def encode_media(src, challenge, name):
+    """Re-encode a submission for the web, as site/<challenge>/media/<name>.*:
+    video as H.264 (at most 720p) plus a poster frame, audio as AAC 128k."""
+    out = challenge_dir(challenge) / "media"
+    out.mkdir(parents=True, exist_ok=True)
+    probe = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v", "-show_entries", "stream=codec_type",
+                            "-of", "csv=p=0", str(src)], check=True, capture_output=True, text=True)
+    scale = "scale='min(720,iw)':-2"
+    if "video" in probe.stdout:
+        ffmpeg("-i", str(src), "-vf", scale, "-c:v", "libx264", "-crf", "26", "-preset", "medium",
+               "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(out / f"{name}.mp4"))
+        duration = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                                         str(src)], check=True, capture_output=True, text=True).stdout)
+        ffmpeg("-ss", str(duration / 3), "-i", str(src), "-frames:v", "1", "-vf", scale, str(out / f"{name}.jpg"))
+        media = [{"type": "video", "src": f"media/{name}.mp4", "poster": f"media/{name}.jpg"}]
+    else:
+        ffmpeg("-i", str(src), "-vn", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(out / f"{name}.m4a"))
+        media = [{"type": "audio", "src": f"media/{name}.m4a"}]
+    typer.echo(f"encoded {src} -> site/{challenge}/{media[0]['src']}")
+    return media
+
+
+def encode_for_day(src, challenge, day):
     """Encode a recording as media/dayNN-<hash>.*: a new name each time, so a replaced
     recording never comes from a browser's cache (media is cached for a day)."""
-    name = f"day{day:02d}-{hashlib.sha256(src.read_bytes()).hexdigest()[:8]}"
-    subprocess.run([str(ROOT / "scripts" / "encode.sh"), str(src), challenge, name], check=True)
-    if (ROOT / "site" / challenge / "media" / f"{name}.mp4").exists():
-        return [{"type": "video", "src": f"media/{name}.mp4", "poster": f"media/{name}.jpg"}]
-    return [{"type": "audio", "src": f"media/{name}.m4a"}]
+    return encode_media(src, challenge, f"day{day:02d}-{hashlib.sha256(src.read_bytes()).hexdigest()[:8]}")
 
 
 def link_label(url):
@@ -142,7 +164,7 @@ def put(
     preview = load(data_dir / PREVIEW, live_data.get("year"))
     key = str(day)
 
-    media = [{"type": "youtube", "src": source}] if YOUTUBE.match(source) else encode(Path(source), challenge, day)
+    media = [{"type": "youtube", "src": source}] if YOUTUBE.match(source) else encode_for_day(Path(source), challenge, day)
     entry = {
         "title": title,
         "by": by,
@@ -182,6 +204,20 @@ def put(
         typer.echo(f"Check it (give it a minute): {SITE}/{challenge}/?preview#day-{key}")
         typer.echo(f"Then make it live: scripts/mixtape publish {challenge} {key}")
     report_orphans(challenge, old, live_data, preview)
+
+
+@app.command()
+def encode(
+    source: Annotated[Path, typer.Argument(exists=True, dir_okay=False, help="The recording (audio or video file).")],
+    challenge: Annotated[str, typer.Argument(help="The challenge, e.g. advent-2026.")],
+    name: Annotated[str, typer.Argument(help="The file name to give it, without extension, e.g. day15.")],
+):
+    """Re-encode a recording for the web, without touching any entry (`put` does this for you).
+
+    Video becomes site/<challenge>/media/<name>.mp4 (H.264, at most 720p) plus
+    a <name>.jpg poster; audio becomes <name>.m4a (AAC 128k).
+    """
+    encode_media(source, challenge, name)
 
 
 @app.command()
