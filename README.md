@@ -25,10 +25,12 @@ site/
     theme.css                its theme: palette tokens and thumbnail
     assets/calendar.webp     its artwork (thumb.webp: card thumbnail)
     data/submissions.json    one entry per day (git-ignored, lives in the bucket)
+    data/preview.json        entries uploaded but not live yet (same)
     media/                   recordings (git-ignored, live in the bucket)
 scripts/
   encode.sh                  convert a submission for the web
   upload.sh                  upload a challenge's data/ and media/ to the bucket
+  publish.py                 make entries checked in preview live
 ```
 
 A new challenge is a new folder under `site/` with its own `theme.css`, plus a
@@ -78,8 +80,8 @@ Locally the page reads your own `site/<challenge>/data/` and `media/` (fetch
 them from the bucket first), since the bucket only lets the Pages site read
 its data.
 
-Advent preview flags: `?today=24` (pretend it's that day), `?reset` (forget
-opened doors), `?debug` (outline doors, and their phone tap areas). `#day-15` opens a day.
+Advent URL flags: `?preview` (also show entries not live yet, see below),
+`?today=24` (pretend it's that day), `?reset` (forget opened doors), `?debug` (outline doors, and their phone tap areas). `#day-15` opens a day.
 
 ## Importing from a collection index (Advent)
 
@@ -95,10 +97,34 @@ scripts/upload.sh advent-2026
 `index.json` is the source of truth: the page shows its announcements and
 performer messages word for word.
 
+## Checking an entry before it goes live (preview)
+
+Put a new entry in `data/preview.json` instead of `submissions.json` (same
+shape: `{ "year": 2026, "days": { "19": { ... } } }`), then
+`scripts/upload.sh advent-2026`. Everyone still sees the calendar as before;
+add `?preview` to the page's address to see it with the entries in preview:
+
+<https://ukuleletuesday.github.io/mixtape/advent-2026/?preview>
+
+There, a preview entry has a PREVIEW tag on its door and in its header, and
+opens whatever the date. A preview entry for a day that's already live
+replaces it, so a fix can be checked too. Nothing you open in preview mode is
+remembered as opened. Once it looks right:
+
+```sh
+scripts/publish.py advent-2026 19     # or --all
+scripts/upload.sh advent-2026
+```
+
+`preview.json` is as private as `submissions.json`: not listed, but anyone
+with the flag can see it. `import-index.py --preview` puts the days that
+aren't live yet in preview, and `covers.py` gives preview entries covers too.
+
 ## Adding a day by hand (Advent)
 
 1. `scripts/encode.sh "<file from WhatsApp>" advent-2026 day15`
-2. Add the day to `site/advent-2026/data/submissions.json` (your local copy of the bucket's):
+2. Add the day to `site/advent-2026/data/submissions.json` (your local copy of the bucket's),
+   or to `preview.json` to check it first (see above):
 
    ```json
    "15": {
