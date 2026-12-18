@@ -578,6 +578,9 @@ function pixelPlayer(card) {
   };
   btn.addEventListener('click', toggle);
   if (audio.tagName === 'VIDEO') {
+    // give the screen the video's own shape (see .mx-screen), so portrait videos get no side bands
+    const shape = () => audio.videoWidth && audio.parentElement.style.setProperty('--ar', audio.videoWidth / audio.videoHeight);
+    audio.addEventListener('loadedmetadata', shape); shape();
     audio.addEventListener('click', toggle);
     card.querySelector('.mx-bigplay').addEventListener('click', toggle);
     card.querySelector('.mx-full').addEventListener('click', () => {
