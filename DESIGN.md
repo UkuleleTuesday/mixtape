@@ -170,8 +170,12 @@ mixtape's look.
 - **Artwork.** `assets/calendar.webp` (1086×1448), Jérémie's prototype. Keep
   the sky above the mountains and rooftops transparent, including the space
   inside the crescent moon. Draw the stars in `paintSky()` so the same pattern
-  continues from the heading to the skyline. Door positions are measured
-  in `DOORS`. The card thumbnail
+  continues from the heading to the skyline. On wide screens, `street-mask.svg`
+  follows the buildings so the mountains and woods in `valley.webp` show
+  behind them. The valley repeats every four street widths. A whole fir
+  stands in front of the left corner. Repeat `snowbank.svg#snow` across
+  the screen and keep the cobbled paths under the steps. Phones use the
+  full painting. Door positions are measured in `DOORS`. The card thumbnail
   (`assets/thumb.webp`) is door 24, the big double door with wreaths.
 - **Heading and footer.** Gold pixel stars frame the Ukulele Tuesday name
   and year above the larger Advent Calendar title. Continue the night sky
