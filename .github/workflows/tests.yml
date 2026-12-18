@@ -1,0 +1,31 @@
+name: Tests
+
+# Runs the tests for the command-line tools (scripts/mixtape) against a fake
+# bucket: no Google Cloud access needed. Locally: uvx pytest tests/mixtape
+
+on:
+  pull_request:
+    paths: ["scripts/**", "tests/mixtape/**", ".github/workflows/tests.yml"]
+  push:
+    branches: [main]
+    paths: ["scripts/**", "tests/mixtape/**", ".github/workflows/tests.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mixtape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ffmpeg
+        run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+      - uses: astral-sh/setup-uv@v6
+      - name: Run the tests
+        run: uvx pytest tests/mixtape -v
