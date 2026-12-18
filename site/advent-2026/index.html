@@ -474,9 +474,11 @@ function insideFor(d) {
   const first = s.media?.[0] || {};
   const thumb = (s.cover && asset(s.cover)) || (first.poster && asset(first.poster)) || (first.type === 'image' ? asset(first.src) : null) ||
     (first.type === 'youtube' ? `https://i.ytimg.com/vi/${youtubeId(first.src)}/mqdefault.jpg` : null);
+  const video = first.type === 'video' || first.type === 'youtube';
   const icon = { audio: 'note', video: 'play', youtube: 'play', image: 'star' }[first.type] || 'star';
   // a cover is the entry's own picture: show it whole, without the media icon on top
-  return `${thumb ? `<img${s.cover ? ' class="cover"' : ''} src="${esc(thumb)}" alt="" loading="lazy">` : ''}${s.cover ? '' : `<i class="mx-icon mx-icon--${icon}"></i>`}`;
+  const showIcon = !s.cover && !(video && thumb);
+  return `${thumb ? `<img${s.cover ? ' class="cover"' : ''} src="${esc(thumb)}" alt="" loading="lazy">` : ''}${showIcon ? `<i class="mx-icon mx-icon--${icon}"></i>` : ''}`;
 }
 
 function render() {
