@@ -15,7 +15,7 @@ scripts/upload.sh <challenge>.
 
 With --preview, days that aren't live yet go to data/preview.json instead:
 they only show on the page with ?preview, to check them before
-scripts/publish.py makes them live (issue #58).
+`scripts/mixtape publish` makes them live (issue #58).
 """
 import argparse
 import json
@@ -63,7 +63,7 @@ def main():
     ap.add_argument("challenge")
     ap.add_argument("--reencode", action="store_true", help="re-encode media that already exists")
     ap.add_argument("--preview", action="store_true",
-                    help="put days that aren't live yet in data/preview.json, to check before publish.py")
+                    help="put days that aren't live yet in data/preview.json, to check before mixtape publish")
     args = ap.parse_args()
 
     index = json.loads((args.folder / "index.json").read_text())
@@ -85,7 +85,7 @@ def main():
         if not src.exists():
             print(f"day {sub['day']}: {sub['file']} not found, skipping media", file=sys.stderr)
             continue
-        subprocess.run([str(ROOT / "scripts" / "encode.sh"), str(src), args.challenge, name], check=True)
+        subprocess.run([str(ROOT / "scripts" / "mixtape"), "encode", str(src), args.challenge, name], check=True)
 
     data_dir = site / "data"
     data_dir.mkdir(parents=True, exist_ok=True)

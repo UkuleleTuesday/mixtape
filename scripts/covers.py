@@ -12,7 +12,7 @@
 For each entry it sends Gemini the challenge's artwork as a style reference,
 plus the entry's title, performer, organiser message and performer note
 (text only: no recordings). The result is pixelated onto a hard grid,
-saved as site/<challenge>/media/dayNN-cover.webp and recorded as "cover" in
+saved as site/<challenge>/media/dayNN-cover-<hash>.webp and recorded as "cover" in
 data/submissions.json (or data/preview.json, for entries not live yet).
 Check them at door size (--preview sheet.png), then upload with
 scripts/upload.sh.
@@ -21,6 +21,7 @@ Runs on Vertex AI in the UT project, signed in with
 `gcloud auth application-default login`.
 """
 import argparse
+import hashlib
 import io
 import json
 import sys
@@ -171,7 +172,6 @@ def main():
             continue
         if e.get("cover") and not args.regenerate:
             continue
-        name = f"media/day{day:02d}-cover.webp"
         print(f"day {day}: {e['title']}", file=sys.stderr)
         for attempt in range(4):
             try:
@@ -191,7 +191,11 @@ def main():
             args.raw.mkdir(parents=True, exist_ok=True)
             img.save(args.raw / f"day{day:02d}.png")
         cover = pixelate(img)
-        cover.save(base / name, "WEBP", lossless=True)
+        buf = io.BytesIO()
+        cover.save(buf, "WEBP", lossless=True)
+        # a new name for each cover, so a regenerated one never comes from a browser's cache
+        name = f"media/day{day:02d}-cover-{hashlib.sha256(buf.getvalue()).hexdigest()[:8]}.webp"
+        (base / name).write_bytes(buf.getvalue())
         made.append(cover)
         e["cover"] = name
         data_file.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")

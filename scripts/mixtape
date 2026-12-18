@@ -1,0 +1,238 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["typer>=0.12"]
+# ///
+"""Put, publish and encode challenge entries. Usage: README.md, or --help."""
+import hashlib
+import json
+import re
+import subprocess
+from pathlib import Path
+from typing import Annotated, Optional
+
+import typer
+
+ROOT = Path(__file__).resolve().parent.parent
+BUCKET = "gs://ut-mixtape"
+SITE = "https://ukuleletuesday.github.io/mixtape"
+LIVE, PREVIEW = "submissions.json", "preview.json"
+YOUTUBE = re.compile(r"^https?://(www\.|m\.)?(youtube\.com|youtu\.be)/")
+
+app = typer.Typer(
+    help="Put a day's entry in preview, check it with ?preview, publish it.",
+    no_args_is_help=True,
+    add_completion=False,
+    rich_markup_mode=None,
+)
+
+
+def fail(msg):
+    typer.echo(msg, err=True)
+    raise typer.Exit(1)
+
+
+def gcloud(*args):
+    subprocess.run(["gcloud", "storage", *args], check=True)
+
+
+def challenge_dir(challenge):
+    path = ROOT / "site" / challenge
+    if not path.is_dir():
+        fail(f"no challenge {challenge!r}: expected the folder site/{challenge}")
+    return path
+
+
+def fetch_data(challenge):
+    """Make the local data/ an exact copy of the bucket's, so nothing stale gets uploaded."""
+    local = challenge_dir(challenge) / "data"
+    local.mkdir(parents=True, exist_ok=True)
+    gcloud("rsync", f"{BUCKET}/{challenge}/data", str(local), "--delete-unmatched-destination-objects")
+    return local
+
+
+def load(path, year=None):
+    if path.exists():
+        return json.loads(path.read_text())
+    return {"year": year, "days": {}}
+
+
+def save(path, data):
+    data["days"] = dict(sorted(data["days"].items(), key=lambda kv: int(kv[0])))
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+
+
+def upload_data(challenge, *names):
+    for name in names:
+        gcloud("cp", str(ROOT / "site" / challenge / "data" / name), f"{BUCKET}/{challenge}/data/{name}",
+               "--cache-control=public, max-age=60")
+
+
+def upload_media(challenge, files):
+    for f in files:
+        gcloud("cp", str(ROOT / "site" / challenge / f), f"{BUCKET}/{challenge}/{f}",
+               "--cache-control=public, max-age=86400")
+
+
+def files_of(entry):
+    """The bucket files an entry uses (recordings, posters, pictures, cover)."""
+    out = {m[k] for m in entry.get("media", []) for k in ("src", "poster") if k in m and not m[k].startswith("http")}
+    return out | ({entry["cover"]} if entry.get("cover") else set())
+
+
+def report_orphans(challenge, old_entries, *datas):
+    """Files of replaced entries that nothing uses any more: say how to delete them (opt-outs)."""
+    used = set().union(*(files_of(e) for d in datas for e in d["days"].values()))
+    orphans = sorted(set().union(*(files_of(e) for e in old_entries)) - used)
+    if orphans:
+        typer.echo("\nThe entry it replaced used files nothing uses now. To delete them from the bucket:")
+        typer.echo("  gcloud storage rm " + " ".join(f"{BUCKET}/{challenge}/{f}" for f in orphans))
+
+
+def ffmpeg(*args):
+    subprocess.run(["ffmpeg", "-v", "error", "-y", *args], check=True)
+
+
+def encode_media(src, challenge, name):
+    """Re-encode a submission for the web, as site/<challenge>/media/<name>.*:
+    video as H.264 (at most 720p) plus a poster frame, audio as AAC 128k."""
+    out = challenge_dir(challenge) / "media"
+    out.mkdir(parents=True, exist_ok=True)
+    probe = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v", "-show_entries", "stream=codec_type",
+                            "-of", "csv=p=0", str(src)], check=True, capture_output=True, text=True)
+    scale = "scale='min(720,iw)':-2"
+    if "video" in probe.stdout:
+        ffmpeg("-i", str(src), "-vf", scale, "-c:v", "libx264", "-crf", "26", "-preset", "medium",
+               "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(out / f"{name}.mp4"))
+        duration = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                                         str(src)], check=True, capture_output=True, text=True).stdout)
+        ffmpeg("-ss", str(duration / 3), "-i", str(src), "-frames:v", "1", "-vf", scale, str(out / f"{name}.jpg"))
+        media = [{"type": "video", "src": f"media/{name}.mp4", "poster": f"media/{name}.jpg"}]
+    else:
+        ffmpeg("-i", str(src), "-vn", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(out / f"{name}.m4a"))
+        media = [{"type": "audio", "src": f"media/{name}.m4a"}]
+    typer.echo(f"encoded {src} -> site/{challenge}/{media[0]['src']}")
+    return media
+
+
+def encode_for_day(src, challenge, day):
+    """Encode a recording as media/dayNN-<hash>.*: a new name each time, so a replaced
+    recording never comes from a browser's cache (media is cached for a day)."""
+    return encode_media(src, challenge, f"day{day:02d}-{hashlib.sha256(src.read_bytes()).hexdigest()[:8]}")
+
+
+def link_label(url):
+    if "soundcloud" in url:
+        return "Also on SoundCloud"
+    if "youtu" in url:
+        return "Also on YouTube"
+    return "Link"
+
+
+@app.command()
+def put(
+    challenge: Annotated[str, typer.Argument(help="The challenge, e.g. advent-2026.")],
+    day: Annotated[int, typer.Argument(min=1, help="The day to put it on.")],
+    source: Annotated[str, typer.Argument(help="The recording (an audio or video file) or a YouTube link.")],
+    title: Annotated[str, typer.Option(help="The song's title, or the performer's name if there's no title.")],
+    by: Annotated[Optional[str], typer.Option(help="Performer(s), when there's a title.")] = None,
+    message: Annotated[Optional[str], typer.Option(help="The organiser's post, word for word.")] = None,
+    note: Annotated[Optional[str], typer.Option(help="The performer's message, word for word.")] = None,
+    link: Annotated[Optional[list[str]], typer.Option(metavar="URL", help="Another place to hear it. Repeat for more.")] = None,
+    cover: Annotated[bool, typer.Option(help="Generate a cover with Gemini (audio). Failure doesn't block.")] = False,
+    live: Annotated[bool, typer.Option(help="Make it live straight away, without a preview.")] = False,
+):
+    """Put or replace a day's entry, in preview unless --live. Uploads only what changed."""
+    if not YOUTUBE.match(source) and not Path(source).is_file():
+        fail(f"not a file or a YouTube link: {source}")
+    data_dir = fetch_data(challenge)
+    live_data = load(data_dir / LIVE)
+    preview = load(data_dir / PREVIEW, live_data.get("year"))
+    key = str(day)
+
+    media = [{"type": "youtube", "src": source}] if YOUTUBE.match(source) else encode_for_day(Path(source), challenge, day)
+    entry = {
+        "title": title,
+        "by": by,
+        "message": message,
+        "note": note,
+        "media": media,
+        "links": [{"label": link_label(u), "href": u} for u in link or []] or None,
+    }
+    entry = {k: v for k, v in entry.items() if v is not None}
+
+    target, target_name = (live_data, LIVE) if live else (preview, PREVIEW)
+    old = [d["days"][key] for d in (live_data, preview) if key in d["days"]]
+    if key in live_data["days"]:
+        typer.echo(f"day {key} is live now: {live_data['days'][key].get('title')}" +
+                   (" (replacing it)" if live else " (it stays live until you publish this one)"))
+    if key in preview["days"]:
+        typer.echo(f"day {key} was in preview: {preview['days'][key].get('title')} (replacing it)")
+    target["days"][key] = entry
+    changed = {target_name}
+    if live and preview["days"].pop(key, None) is not None:
+        changed.add(PREVIEW)  # live now: drop the preview, or ?preview would show the old one
+    for name in changed:
+        save(data_dir / name, live_data if name == LIVE else preview)
+
+    if cover and media[0]["type"] == "audio":
+        # covers.py finds the entry (live or preview), writes media/dayNN-cover-<hash>.webp and records it
+        try:
+            subprocess.run([str(ROOT / "scripts" / "covers.py"), challenge, "--days", key, "--regenerate"], check=True)
+        except (OSError, subprocess.CalledProcessError) as err:
+            typer.echo(f"no cover ({err}); carrying on without one", err=True)
+        target = load(data_dir / target_name)
+
+    upload_media(challenge, sorted(files_of(target["days"][key])))
+    upload_data(challenge, *sorted(changed))
+    typer.echo(f"\nday {key}: {title}" + (" is live." if live else " is in preview."))
+    if not live:
+        typer.echo(f"Check it (give it a minute): {SITE}/{challenge}/?preview#day-{key}")
+        typer.echo(f"Then make it live: scripts/mixtape publish {challenge} {key}")
+    report_orphans(challenge, old, live_data, preview)
+
+
+@app.command()
+def encode(
+    source: Annotated[Path, typer.Argument(exists=True, dir_okay=False, help="The recording (audio or video file).")],
+    challenge: Annotated[str, typer.Argument(help="The challenge, e.g. advent-2026.")],
+    name: Annotated[str, typer.Argument(help="The file name to give it, without extension, e.g. day15.")],
+):
+    """Encode a recording for the web, without touching any entry (put does this)."""
+    encode_media(source, challenge, name)
+
+
+@app.command()
+def publish(
+    challenge: Annotated[str, typer.Argument(help="The challenge, e.g. advent-2026.")],
+    days: Annotated[Optional[list[int]], typer.Argument(help="The days to make live.")] = None,
+    all_: Annotated[bool, typer.Option("--all", help="Make everything in preview live.")] = False,
+):
+    """Make preview entries live. Their doors still only open on their own day."""
+    if bool(days) == all_:
+        fail("give the days to make live, or --all")
+    data_dir = fetch_data(challenge)
+    live_data, preview = load(data_dir / LIVE), load(data_dir / PREVIEW)
+    keys = sorted(preview["days"], key=int) if all_ else [str(d) for d in days]
+    if not keys:
+        fail("nothing in preview")
+    missing = [k for k in keys if k not in preview["days"]]
+    if missing:
+        fail(f"not in preview: day {', '.join(missing)}")
+    replaced = []
+    for k in keys:
+        note = ""
+        if k in live_data["days"]:
+            replaced.append(live_data["days"][k])
+            note = " (replaces the live entry)"
+        live_data["days"][k] = preview["days"].pop(k)
+        typer.echo(f"day {k}: {live_data['days'][k].get('title', '')}{note}")
+    save(data_dir / LIVE, live_data)
+    save(data_dir / PREVIEW, preview)
+    upload_data(challenge, LIVE, PREVIEW)
+    typer.echo("Live (give it a minute). A door still opens on its own day.")
+    report_orphans(challenge, replaced, live_data, preview)
+
+
+if __name__ == "__main__":
+    app()
