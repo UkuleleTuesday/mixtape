@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="assets/thumb.webp" type="image/webp">
 <!-- the painting is a CSS background, found late: fetch it first, it's the biggest thing on screen -->
-<link rel="preload" href="assets/calendar.webp?v=4" as="image" fetchpriority="high">
+<link rel="preload" href="assets/calendar.webp?v=5" as="image" fetchpriority="high">
 <link rel="preload" href="../fonts/silkscreen-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../fonts/jersey15-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../mixtape.css?v=dev">
@@ -54,7 +54,7 @@
     position: relative; margin: 0 auto;
     width: min(100%, var(--street));
     aspect-ratio: var(--W) / var(--H);
-    background: url(assets/calendar.webp?v=4) center / 100% 100% no-repeat;
+    background: url(assets/calendar.webp?v=5) center / 100% 100% no-repeat;
     image-rendering: pixelated;
     /* no frame or shadow: the painting sits straight on the night sky (a fade was tried, #30, and felt smudgy) */
   }
@@ -128,7 +128,7 @@
   /* the door panel: a slice of the artwork that swings on its left hinge */
   .door .panel {
     position: absolute; inset: 0;
-    background-image: url(assets/calendar.webp?v=4);
+    background-image: url(assets/calendar.webp?v=5);
     background-size: calc(var(--W) / var(--w) * 100%) calc(var(--H) / var(--h) * 100%);
     background-position:
       calc(var(--x) / (var(--W) - var(--w)) * 100%)
@@ -278,6 +278,20 @@
     width: calc(var(--w) / var(--W) * 100%); height: calc(var(--h) / var(--H) * 100%);
   }
   .amb.smoke canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+  /* Six 16px frames: resting, blinking, then four stages of a tail flick. */
+  .amb.cat {
+    background: url(assets/window-cat.png) 0 0 / 600% 100% no-repeat;
+    animation: window-cat 10s steps(1) infinite;
+  }
+  body:has(#sheet[open]) .amb.cat { animation-play-state: paused; }
+  @keyframes window-cat {
+    0%, 23%, 64%, 86%, 100% { background-position-x: 0%; }
+    21%, 84% { background-position-x: 20%; }
+    55%, 63% { background-position-x: 40%; }
+    56%, 62% { background-position-x: 60%; }
+    57%, 61% { background-position-x: 80%; }
+    58% { background-position-x: 100%; }
+  }
   /* the tower clock tells the real time: a cream disc hides the painted hands */
   .amb.clock { border-radius: 50%; background: #fce3b3; }
   .amb.clock i {
@@ -977,6 +991,7 @@ function addSnowman() {
 
 // Ambient life on the artwork (issue #10): [x, y, w, h] boxes in artwork pixels.
 const AMBIENT = {
+  cat: [49, 735, 48, 48],
   chimneys: [[250, 176, 13], [393, 136, 22], [697, 165, 28], [771, 184, 43]], // x, y at the rim and starting frame
   clock: [543, 210, 27],                // centre and radius of the cream face, inside the ticks
   // light sources: [x, y, glow diameter, strength 0-1, 'soft' for non-lamps]
@@ -1078,6 +1093,7 @@ function addAmbient() {
     el.innerHTML = html; cal.appendChild(el); return el;
   };
   animateNight(addSmoke(add));
+  add('cat', AMBIENT.cat);
   AMBIENT.glows.forEach(([x, y, size, o, kind], i) => add('glow' + (kind ? ' ' + kind : ''), [x - size / 2, y - size / 2, size, size], '',
     `--o:${o};--t:${(2.6 + (i * 0.7) % 1.9).toFixed(2)}s;--d:${(-i * 0.83).toFixed(2)}s`));
   AMBIENT.bulbs.forEach(([x, y, c], i) => add('bulb', [x - 7, y - 7, 14, 14], '', `--c:${c};--d:${(-i * 0.37).toFixed(2)}s`));

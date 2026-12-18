@@ -203,9 +203,11 @@ mixtape's look.
   rest go to a faint blue star around the heading. Use the same pixel grid for
   both animations.
   Run the stars at eight frames per second and the chimney smoke at ten.
-  Pause both while an entry is open.
+  The cat beside door 9 blinks and flicks its tail. Keep it on its own
+  transparent sprite sheet (`assets/window-cat.png`) over the empty window.
+  Pause all three while an entry is open.
   Square flakes drift in front of the rooftops and doors, behind the text.
-  With reduced motion, keep the stars steady and the snowy ground visible.
+  With reduced motion, keep the stars steady, the cat resting and the snowy ground visible.
 - **Snowbank.** A fox cub and a hare play catch on either side of the footer.
   Keep the snowball above the lettering as it crosses the path. Their sprite
   sheet uses the same pixel grid as the stars and smoke. Leave the layout and
