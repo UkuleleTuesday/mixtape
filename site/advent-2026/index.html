@@ -278,22 +278,30 @@
     width: calc(var(--w) / var(--W) * 100%); height: calc(var(--h) / var(--H) * 100%);
   }
   .amb.smoke canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
-  /* 17×19 cells: rest, blink, four tail poses, then the snowflake chase. */
+  /* 17×19 cells: 0–5 idle, 6–25 snowflake, 26–33 curl up, 34–36 nap, 37–40 wake. */
   .amb.cat {
-    background: url(assets/window-cat.png?v=2) 0 0 / 2600% 100% no-repeat;
-    animation: window-cat 12s steps(1) infinite;
+    background: url(assets/window-cat.png?v=3) 0 0 / 4100% 100% no-repeat;
+    animation: window-cat 16s steps(1) infinite;
   }
   body:has(#sheet[open]) .amb.cat { animation-play-state: paused; }
   @keyframes window-cat {
-    0%, 11%, 41%, 67%, 87%, 100% { background-position-x: 0%; }
-    9%, 85% { background-position-x: 4%; }
-    20% { background-position-x: 24%; animation-timing-function: steps(19); }
-    39% { background-position-x: 100%; }
-    58%, 66% { background-position-x: 8%; }
-    59%, 65% { background-position-x: 12%; }
-    60%, 64% { background-position-x: 16%; }
-    61% { background-position-x: 20%; }
-    81% { background-position-x: 24%; }
+    0%, 8%, 28%, 42%, 93%, 100% { background-position-x: 0%; }
+    6.5% { background-position-x: 2.5%; }
+    12% { background-position-x: 15%; animation-timing-function: steps(19); }
+    26.25% { background-position-x: 62.5%; }
+    35% { background-position-x: 5%; animation-timing-function: steps(3); }
+    37.25% { background-position-x: 12.5%; }
+    39% { background-position-x: 12.5%; animation-timing-function: steps(3); }
+    41.25% { background-position-x: 5%; }
+    47% { background-position-x: 15%; }
+    49% { background-position-x: 65%; animation-timing-function: steps(8); }
+    57%, 68%, 80% { background-position-x: 85%; }
+    62%, 74%, 77% { background-position-x: 87.5%; }
+    76% { background-position-x: 90%; }
+    86% { background-position-x: 92.5%; animation-timing-function: steps(3); }
+    89% { background-position-x: 100%; }
+    90% { background-position-x: 70%; animation-timing-function: steps(2); }
+    92% { background-position-x: 65%; }
   }
   /* the tower clock tells the real time: a cream disc hides the painted hands */
   .amb.clock { border-radius: 50%; background: #fce3b3; }

@@ -204,7 +204,8 @@ mixtape's look.
   both animations.
   Run the stars at eight frames per second and the chimney smoke at ten.
   The cat beside door 9 tracks a falling snowflake and bats it away.
-  Between swipes it blinks, glances left and flicks its tail. Keep it on its own
+  Between swipes it blinks, flicks its tail and curls into a ball for a nap.
+  Its back rises and falls twice before it sits up again. Keep it on its own
   transparent sprite sheet (`assets/window-cat.png`) over the empty window.
   Pause all three while an entry is open.
   Square flakes drift in front of the rooftops and doors, behind the text.
