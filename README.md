@@ -92,7 +92,7 @@ Needs [uv](https://docs.astral.sh/uv/), ffmpeg, and gcloud signed in with
 bucket write access (`gcloud auth login`, ukuleletuesday.ie account).
 
 ```sh
-scripts/mixtape put advent-2026 19 "<file or YouTube link>" \
+scripts/mixtape put advent-2026 19 "<file or link>" \
   --title "Song title" --by "Performer(s)" \
   --message "The organiser's post" --note "The performer's message"
 # check: https://ukuleletuesday.github.io/mixtape/advent-2026/?preview#day-19
@@ -106,6 +106,13 @@ scripts/mixtape publish advent-2026 19
 - Both commands fetch the bucket's data first and upload only what changed.
 - Replacing an entry prints its unused files and the command to delete them.
 - `scripts/mixtape --help` for the rest. No commit needed.
+
+### From any device
+
+In GitHub: Actions > **Put a day** > Run workflow, then **Publish days**. Same
+commands, run by GitHub. The recording must be a link that opens without
+signing in: share it as **"Anyone with the link"**, not with specific people
+(Drive, Dropbox, any direct download), or use a YouTube link.
 
 ### Preview mode
 

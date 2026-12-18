@@ -107,8 +107,36 @@ def test_put_carries_on_when_the_cover_fails(repo, media):
     assert "carrying on without one" in res.stderr
 
 
+def test_put_from_a_download_link(repo, media, server):
+    repo.run("put", "advent-2026", 19, f"{server}/song.wav", "--title", "Linked")
+    entry = repo.bucket_json("preview.json")["days"]["19"]
+    assert re.fullmatch(r"media/day19-[0-9a-f]{8}\.m4a", src(entry))
+    assert src(entry)[len("media/"):] in repo.bucket_media()
+
+
+def test_put_refuses_a_link_to_a_web_page(repo, server):
+    res = repo.run("put", "advent-2026", 19, f"{server}/page.html", "--title", "x", ok=False)
+    assert "gives a web page, not a file" in res.stderr
+    assert repo.uploads() == []
+
+
+def test_share_links_become_download_links(repo):
+    code = ("import importlib.machinery as m, importlib.util as u, sys; l = m.SourceFileLoader('mixtape', sys.argv[1]); "
+            "mod = u.module_from_spec(u.spec_from_loader('mixtape', l)); l.exec_module(mod); "
+            "[print(mod.direct_url(x)) for x in sys.argv[2:]]")
+    out = subprocess.run(["uv", "run", "-q", "--with", "typer", "python", "-c", code, str(repo.scripts / "mixtape"),
+                          "https://drive.google.com/file/d/1AbC-d_E/view?usp=sharing",
+                          "https://drive.google.com/open?id=XYZ",
+                          "https://www.dropbox.com/s/x/a.m4a?dl=0",
+                          "https://example.com/a.mp3"], check=True, capture_output=True, text=True).stdout.split()
+    assert out == ["https://drive.usercontent.google.com/download?id=1AbC-d_E&export=download&confirm=t",
+                   "https://drive.usercontent.google.com/download?id=XYZ&export=download&confirm=t",
+                   "https://www.dropbox.com/s/x/a.m4a?dl=1",
+                   "https://example.com/a.mp3"]
+
+
 def test_put_refuses_bad_input(repo, media):
-    assert "not a file or a YouTube link" in repo.run("put", "advent-2026", 5, "/nope.wav", "--title", "x", ok=False).stderr
+    assert "not a file or a link" in repo.run("put", "advent-2026", 5, "/nope.wav", "--title", "x", ok=False).stderr
     assert "no challenge" in repo.run("put", "nope-2026", 5, media["song"], "--title", "x", ok=False).stderr
     assert "--title" in repo.run("put", "advent-2026", 5, media["song"], ok=False).stderr
     assert repo.uploads() == []

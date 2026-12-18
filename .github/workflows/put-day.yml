@@ -1,0 +1,75 @@
+name: Put a day
+
+# Put or replace a day's entry from any device: Actions > Put a day > Run
+# workflow. The recording is a link: Google Drive or Dropbox (shared with
+# anyone who has the link), any direct download, or YouTube.
+# Signs in to Google Cloud as mixtape-deploy (UkuleleTuesday/infrastructure,
+# mixtape.tf); needs the repo variable GCP_WIF_PROVIDER. Runs from main only.
+
+on:
+  workflow_dispatch:
+    inputs:
+      day:
+        description: Day
+        type: number
+        required: true
+      source:
+        description: 'Recording link, shared as "Anyone with the link" (Drive, Dropbox, download or YouTube)'
+        required: true
+      title:
+        description: Title (the performer's name if there's no title)
+        required: true
+      by:
+        description: Performer(s), when there's a title
+      message:
+        description: The organiser's post
+      note:
+        description: The performer's message
+      live:
+        description: Live straight away (skip the preview)
+        type: boolean
+        default: false
+      challenge:
+        description: Challenge
+        default: advent-2026
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: mixtape-data
+  cancel-in-progress: false
+
+jobs:
+  put:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ffmpeg
+        run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+      - uses: astral-sh/setup-uv@v6
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: mixtape-deploy@ukulele-tuesday-website.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Put the entry
+        env:
+          CHALLENGE: ${{ inputs.challenge }}
+          DAY: ${{ inputs.day }}
+          SOURCE: ${{ inputs.source }}
+          TITLE: ${{ inputs.title }}
+          BY: ${{ inputs.by }}
+          MESSAGE: ${{ inputs.message }}
+          NOTE: ${{ inputs.note }}
+          LIVE: ${{ inputs.live }}
+        run: |
+          args=(put "$CHALLENGE" "$DAY" "$SOURCE" --title "$TITLE")
+          [ -n "$BY" ] && args+=(--by "$BY")
+          [ -n "$MESSAGE" ] && args+=(--message "$MESSAGE")
+          [ -n "$NOTE" ] && args+=(--note "$NOTE")
+          [ "$LIVE" = true ] && args+=(--live)
+          scripts/mixtape "${args[@]}" | tee out.txt
+          { echo '```'; cat out.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
