@@ -199,8 +199,9 @@ mixtape's look.
   Next are at least 48 px tall. Closing the entry stops playback.
 - **Ambient.** Five gold stars take turns above the roofs. Three flare and
   shed four tiny sparks. Two give a shorter wink. A few faint blue stars
-  twinkle around the heading. Draw the stars and chimney smoke on the same
-  pixel grid at ten frames per second. Pause both while an entry is open.
+  twinkle around the heading. Use the same pixel grid for both animations.
+  Run the stars at eight frames per second and the chimney smoke at ten.
+  Pause both while an entry is open.
   Square flakes drift in front of the rooftops and doors, behind the text.
   With reduced motion, keep the stars steady and the snowy ground visible.
 - **Voice.** "No peeking!", "Day 20 hasn't been posted yet. Check back soon!" The page shows

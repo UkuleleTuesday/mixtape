@@ -1006,22 +1006,21 @@ function addSmoke(add) {
   return frame => plumes.forEach(({ ctx, phase }) => draw(ctx, (frame + phase) % 48));
 }
 
-// One ten-frame-per-second clock for both animations.
+// Give the stars a little longer on each frame without changing the chimney breeze.
 function animateNight(drawSmoke) {
   const still = matchMedia('(prefers-reduced-motion: reduce)');
-  let frame = 0, timer;
-  function tick() {
-    if ($('sheet').open) return;
-    drawSmoke(frame);
-    drawStars(frame);
-    frame++;
-  }
+  let smokeFrame = 0, starFrame = 0, smokeTimer, starTimer;
+  const tickSmoke = () => { if (!$('sheet').open) drawSmoke(smokeFrame++); };
+  const tickStars = () => { if (!$('sheet').open) drawStars(starFrame++); };
   function syncMotion() {
-    clearInterval(timer);
+    clearInterval(smokeTimer);
+    clearInterval(starTimer);
     if (still.matches) { drawStars(); return; }
     if (document.hidden) return;
-    tick();
-    timer = setInterval(tick, 100);
+    tickSmoke();
+    tickStars();
+    smokeTimer = setInterval(tickSmoke, 100);
+    starTimer = setInterval(tickStars, 125);
   }
   still.addEventListener('change', syncMotion);
   document.addEventListener('visibilitychange', syncMotion);
