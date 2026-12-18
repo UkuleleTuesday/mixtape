@@ -3,11 +3,14 @@ in a throwaway copy of the repo, against a fake bucket.
 
 Run: uvx pytest tests/mixtape   (needs uv and ffmpeg)
 """
+import functools
+import http.server
 import json
 import os
 import shutil
 import subprocess
 import sys
+import threading
 from pathlib import Path
 
 import pytest
@@ -120,3 +123,15 @@ def media(tmp_path_factory):
         "video": _make(d / "clip.mp4", "-f", "lavfi", "-i", "testsrc=duration=1:size=320x240:rate=10",
                        "-f", "lavfi", "-i", "sine=duration=1", "-shortest"),
     }
+
+
+@pytest.fixture(scope="session")
+def server(media):
+    """A local web server for the recordings, plus page.html, a web page."""
+    folder = media["song"].parent
+    (folder / "page.html").write_text("<html>Sign in</html>")
+    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(folder))
+    httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{httpd.server_port}"
+    httpd.shutdown()

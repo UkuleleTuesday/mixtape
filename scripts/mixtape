@@ -8,6 +8,8 @@ import hashlib
 import json
 import re
 import subprocess
+import tempfile
+import urllib.request
 from pathlib import Path
 from typing import Annotated, Optional
 
@@ -18,6 +20,7 @@ BUCKET = "gs://ut-mixtape"
 SITE = "https://ukuleletuesday.github.io/mixtape"
 LIVE, PREVIEW = "submissions.json", "preview.json"
 YOUTUBE = re.compile(r"^https?://(www\.|m\.)?(youtube\.com|youtu\.be)/")
+DRIVE = re.compile(r"^https://drive\.google\.com/(?:file/d/|open\?id=|uc\?.*id=)([\w-]+)")
 
 app = typer.Typer(
     help="Put a day's entry in preview, check it with ?preview, publish it.",
@@ -121,6 +124,29 @@ def encode_for_day(src, challenge, day):
     return encode_media(src, challenge, f"day{day:02d}-{hashlib.sha256(src.read_bytes()).hexdigest()[:8]}")
 
 
+def direct_url(url):
+    """A share link's direct download address (Google Drive, Dropbox); other URLs as they are."""
+    if m := DRIVE.match(url):
+        return f"https://drive.usercontent.google.com/download?id={m[1]}&export=download&confirm=t"
+    if url.startswith("https://www.dropbox.com/"):
+        return re.sub(r"([?&])dl=0", r"\1dl=1", url) if "dl=0" in url else url + ("&" if "?" in url else "?") + "dl=1"
+    return url
+
+
+def download(url, folder):
+    """Download a recording. A web page instead of a file usually means a private share link."""
+    req = urllib.request.Request(direct_url(url), headers={"User-Agent": "mixtape"})
+    try:
+        with urllib.request.urlopen(req, timeout=120) as res:
+            if res.headers.get_content_type() == "text/html":
+                fail(f"{url} gives a web page, not a file. Is it shared with anyone who has the link?")
+            path = Path(folder) / "recording"
+            path.write_bytes(res.read())
+    except OSError as err:
+        fail(f"couldn't download {url}: {err}")
+    return path
+
+
 def link_label(url):
     if "soundcloud" in url:
         return "Also on SoundCloud"
@@ -133,7 +159,7 @@ def link_label(url):
 def put(
     challenge: Annotated[str, typer.Argument(help="The challenge, e.g. advent-2026.")],
     day: Annotated[int, typer.Argument(min=1, help="The day to put it on.")],
-    source: Annotated[str, typer.Argument(help="The recording (an audio or video file) or a YouTube link.")],
+    source: Annotated[str, typer.Argument(help="The recording: a file, a download or Drive link, or a YouTube link.")],
     title: Annotated[str, typer.Option(help="The song's title, or the performer's name if there's no title.")],
     by: Annotated[Optional[str], typer.Option(help="Performer(s), when there's a title.")] = None,
     message: Annotated[Optional[str], typer.Option(help="The organiser's post, word for word.")] = None,
@@ -143,14 +169,21 @@ def put(
     live: Annotated[bool, typer.Option(help="Make it live straight away, without a preview.")] = False,
 ):
     """Put or replace a day's entry, in preview unless --live. Uploads only what changed."""
-    if not YOUTUBE.match(source) and not Path(source).is_file():
-        fail(f"not a file or a YouTube link: {source}")
+    url = re.match(r"^https?://", source)
+    if not url and not Path(source).is_file():
+        fail(f"not a file or a link: {source}")
     data_dir = fetch_data(challenge)
     live_data = load(data_dir / LIVE)
     preview = load(data_dir / PREVIEW, live_data.get("year"))
     key = str(day)
 
-    media = [{"type": "youtube", "src": source}] if YOUTUBE.match(source) else encode_for_day(Path(source), challenge, day)
+    if YOUTUBE.match(source):
+        media = [{"type": "youtube", "src": source}]
+    elif url:
+        with tempfile.TemporaryDirectory() as tmp:
+            media = encode_for_day(download(source, tmp), challenge, day)
+    else:
+        media = encode_for_day(Path(source), challenge, day)
     entry = {
         "title": title,
         "by": by,
