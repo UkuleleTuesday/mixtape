@@ -171,9 +171,11 @@ mixtape's look.
   positions are measured onto it in `DOORS`. The card thumbnail
   (`assets/thumb.webp`) is door 24, the big double door with wreaths.
 - **Heading and footer.** Gold pixel stars frame the Ukulele Tuesday name
-  and year above the larger Advent Calendar title. Below the street, keep
-  “Tap a door to open.” and a short “Your recording” link. The link opens
-  the privacy information in a new tab.
+  and year above the larger Advent Calendar title. Continue the night sky
+  around the lettering, leaving enough clear space to read both lines.
+  Carry the cobbles and snow below the street. “Tap a door to open.” and
+  the “Your recording” link sit directly on the snow. The link opens the
+  privacy information in a new tab.
 - **The doors** behave like a paper calendar.
   - Tapping a shut door swings it open on its left hinge (a springy 3D rotate)
     and reveals the entry after 580 ms. With reduced motion, show it immediately.
@@ -193,7 +195,8 @@ mixtape's look.
   recording. Give Play a 56 px square, put the time beside the audio label
   and leave the row below for seeking. Close is 46 px square and Prev and
   Next are at least 48 px tall. Closing the entry stops playback.
-- **Ambient.** Pixel snow: square flakes, 2–3px, drifting.
+- **Ambient.** Square flakes drift in front of the rooftops and doors,
+  behind the text. Keep the sky and ground visible with reduced motion.
 - **Voice.** "No peeking!", "Day 20 hasn't been posted yet. Check back soon!" The page shows
   the organiser's announcements and the performers' notes word for word.
 
