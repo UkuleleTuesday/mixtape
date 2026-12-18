@@ -28,7 +28,7 @@ site/
     data/preview.json        entries uploaded but not live yet (same)
     media/                   recordings (git-ignored, live in the bucket)
 scripts/
-  day.py                     put or replace a day's entry, then make it live
+  mixtape                    put or replace a day's entry, then make it live (uv script)
   encode.sh                  convert a submission for the web
   upload.sh                  upload a challenge's whole data/ and media/ to the bucket
 ```
@@ -64,7 +64,7 @@ made-up entries from `tests/lighthouse/`, since real submissions aren't in git.
 ## Deploying
 
 - **Pages:** pushing `site/` to `main` runs `.github/workflows/pages.yml`.
-- **Submissions:** `scripts/day.py` (below), with gcloud signed in to an
+- **Submissions:** `scripts/mixtape` (below), with gcloud signed in to an
   account that can write to the bucket (e.g. your ukuleletuesday.ie account).
   `scripts/upload.sh advent-2026` uploads your whole local `data/` and
   `media/`, overwriting the bucket's: fetch the live data first, or you'll
@@ -87,15 +87,18 @@ Advent URL flags: `?preview` (also show entries not live yet, see below),
 
 ## Putting or replacing a day's entry
 
-This is the flow for adding a day, or replacing one. You need gcloud signed
-in with write access to the bucket (`gcloud auth login` with your
-ukuleletuesday.ie account), and ffmpeg.
+This is the flow for adding a day, or replacing one, with `scripts/mixtape`.
+You need [uv](https://docs.astral.sh/uv/) (it fetches the script's Python
+dependencies by itself), ffmpeg, and gcloud signed in with write access to
+the bucket (`gcloud auth login` with your ukuleletuesday.ie account).
+`scripts/mixtape --help` lists the commands, and `--help` after one explains
+it.
 
 1. **Put it in preview.** Give the recording (the file from WhatsApp) or a
    YouTube link, and the words to show, copied word for word:
 
    ```sh
-   scripts/day.py put advent-2026 19 "<file or YouTube link>" \
+   scripts/mixtape put advent-2026 19 "<file or YouTube link>" \
      --title "Song title" --by "Performer(s)" \
      --message "The organiser's post" --note "The performer's message"
    ```
@@ -110,7 +113,7 @@ ukuleletuesday.ie account), and ffmpeg.
    Without `?preview` nobody sees it yet. To fix something, run `put` again:
    it replaces that day's preview.
 
-3. **Make it live:** `scripts/day.py publish advent-2026 19`. It can go live
+3. **Make it live:** `scripts/mixtape publish advent-2026 19`. It can go live
    early: the door still only opens on its own day.
 
 `put` always fetches the bucket's data first and uploads only what it changed,
@@ -168,7 +171,7 @@ scripts/upload.sh advent-2026
 performer messages word for word.
 
 With `--preview`, the days that aren't live yet go to `preview.json`, to
-check before `scripts/day.py publish` makes them live.
+check before `scripts/mixtape publish` makes them live.
 
 ## Covers
 
@@ -185,7 +188,7 @@ scripts/covers.py advent-2026 --preview /tmp/covers.png
 scripts/upload.sh advent-2026   # fetch the live data first: see Deploying
 ```
 
-For a single new entry, `scripts/day.py put ... --cover` does this for you.
+For a single new entry, `scripts/mixtape put ... --cover` does this for you.
 
 `--days 3 7 --regenerate` redoes particular days. A cover shows tiny on a
 phone (about 36 × 34 px, the left third behind the open door panel), so the

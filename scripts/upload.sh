@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Upload a challenge's whole data/ and media/ to the bucket, overwriting the
-# bucket's copies: fetch the live data first. For one entry, use scripts/day.py.
+# bucket's copies: fetch the live data first. For one entry, use scripts/mixtape.
 # Needs gcloud signed in with write access to gs://ut-mixtape (e.g. a
 # ukuleletuesday.ie account).
 #   scripts/upload.sh advent-2026
