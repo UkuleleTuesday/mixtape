@@ -7,7 +7,7 @@ instead of it getting buried in the WhatsApp group.
 
 Static pages, no build step, no backend.
 
-- **Site:** GitHub Pages, <https://ukuleletuesday.github.io/mixtape/>
+- **Site:** GitHub Pages, <https://mixtape.ukuleletuesday.ie/> (custom domain: a CNAME at Blacknight to `ukuleletuesday.github.io`, like songbooks; the old `ukuleletuesday.github.io/mixtape/` links redirect)
 - **Submissions** (each challenge's `submissions.json` and recordings): the
   `ut-mixtape` bucket on Google Cloud Storage. They are **never committed**:
   this repo is public, and performers' names and recordings must stay
@@ -95,7 +95,7 @@ bucket write access (`gcloud auth login`, ukuleletuesday.ie account).
 scripts/mixtape put advent-2026 19 "<file or link>" \
   --title "Song title" --by "Performer(s)" \
   --message "The organiser's post" --note "The performer's message"
-# check: https://ukuleletuesday.github.io/mixtape/advent-2026/?preview#day-19
+# check: https://mixtape.ukuleletuesday.ie/advent-2026/?preview#day-19
 scripts/mixtape publish advent-2026 19
 ```
 

@@ -17,7 +17,7 @@ import typer
 
 ROOT = Path(__file__).resolve().parent.parent
 BUCKET = "gs://ut-mixtape"
-SITE = "https://ukuleletuesday.github.io/mixtape"
+SITE = "https://mixtape.ukuleletuesday.ie"
 LIVE, PREVIEW = "submissions.json", "preview.json"
 YOUTUBE = re.compile(r"^https?://(www\.|m\.)?(youtube\.com|youtu\.be)/")
 DRIVE = re.compile(r"^https://drive\.google\.com/(?:file/d/|open\?id=|uc\?.*id=)([\w-]+)")
