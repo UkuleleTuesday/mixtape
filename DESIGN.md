@@ -203,7 +203,8 @@ mixtape's look.
   rest go to a faint blue star around the heading. Use the same pixel grid for
   both animations.
   Run the stars at eight frames per second and the chimney smoke at ten.
-  The cat beside door 9 blinks and flicks its tail. Keep it on its own
+  The cat beside door 9 tracks a falling snowflake and bats it away.
+  Between swipes it blinks, glances left and flicks its tail. Keep it on its own
   transparent sprite sheet (`assets/window-cat.png`) over the empty window.
   Pause all three while an entry is open.
   Square flakes drift in front of the rooftops and doors, behind the text.
