@@ -283,9 +283,13 @@ dialog.sheet::backdrop { background: rgba(5,8,25,.75); backdrop-filter: blur(3px
 
 /* video: the picture sits in a dark screen inside the card, with a big square play
  * button over it while it's paused. Tapping the picture plays or pauses. */
+/* The screen takes the video's own shape (--ar, its width / height, set once its size is known),
+ * so a portrait phone video gets a narrow, tall screen instead of dark bands at its sides.
+ * Landscape videos still fill the card's width; every screen stays under 52svh tall. */
 .mx-screen {
   position: relative; border: 2px solid var(--mx-ink); border-radius: var(--mx-radius);
   background: var(--mx-ink); overflow: hidden;
+  width: min(100%, calc(52svh * var(--ar, 1.7778)) + 4px); margin-inline: auto; /* + the 2px borders */
 }
 .mx-screen video { display: block; width: 100%; max-height: 52svh; object-fit: contain; background: var(--mx-ink); cursor: pointer; }
 .mx-bigplay {
@@ -306,7 +310,7 @@ dialog.sheet::backdrop { background: rgba(5,8,25,.75); backdrop-filter: blur(3px
 }
 .mx-full:active { transform: translate(2px, 2px); box-shadow: none; }
 .media-card:fullscreen { display: flex; flex-direction: column; justify-content: center; border-radius: 0; }
-.media-card:fullscreen .mx-screen { flex: 1; display: grid; place-items: center; }
+.media-card:fullscreen .mx-screen { flex: 1; display: grid; place-items: center; width: 100%; }
 .media-card:fullscreen video { max-height: calc(100vh - 140px); height: 100%; }
 
 /* the pixel player: play button, a segmented progress bar you can drag, and the time.
