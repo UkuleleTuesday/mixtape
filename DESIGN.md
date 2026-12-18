@@ -177,7 +177,7 @@ mixtape's look.
   and year above the larger Advent Calendar title. Continue the night sky
   around the lettering, leaving enough clear space to read both lines.
   Carry the cobbles and snow below the street. “Tap a door to open.” and
-  the “Your recording” link sit directly on the snow. The link opens the
+  the “Privacy” link sit directly on the snow. The link opens the
   privacy information in a new tab.
 - **The doors** behave like a paper calendar.
   - Tapping a shut door swings it open on its left hinge (a springy 3D rotate)
