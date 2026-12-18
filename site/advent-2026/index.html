@@ -416,7 +416,7 @@ function insideFor(d) {
   return `${thumb ? `<img${s.cover ? ' class="cover"' : ''} src="${esc(thumb)}" alt="" loading="lazy">` : ''}${s.cover ? '' : `<i class="mx-icon mx-icon--${icon}"></i>`}`;
 }
 
-function render() {
+function render(select = onDoor, reveal = insideFor) {
   const cal = $('calendar');
   cal.querySelectorAll('.door').forEach((el) => el.remove()); // eggs stay
   for (let d = 1; d <= 24; d++) {
@@ -432,8 +432,8 @@ function render() {
       ready: d === todayDay ? 'today, new' : 'new, not opened yet' }[state];
     btn.setAttribute('aria-label', `Day ${d}: ${label}`);
     if (state === 'locked' || state === 'empty') btn.setAttribute('aria-disabled', 'true'); // still pressable: it says why in the toast
-    btn.innerHTML = `<span class="hit"></span><span class="inside">${state === 'opened' || state === 'ready' ? insideFor(d) : ''}</span><span class="panel"></span>`;
-    btn.addEventListener('click', () => onDoor(d, btn));
+    btn.innerHTML = `<span class="hit"></span><span class="inside">${state === 'opened' || state === 'ready' ? reveal(d) : ''}</span><span class="panel"></span>`;
+    btn.addEventListener('click', () => select(d, btn));
     cal.appendChild(btn);
   }
 }
@@ -591,29 +591,31 @@ function step(dir) {
 
 function closeSheet() { $('sheet').close(); }
 
-$('sheet').addEventListener('close', () => {
-  $('sheet-body').innerHTML = ''; // stops playback
-  // the door you came from was rebuilt while the entry was open: put focus back on it, not on door 1
-  document.querySelector(`.door[data-day="${current}"]`)?.focus();
-  if (ownStep) { ownStep = false; history.back(); } // closed by ×, Escape or the backdrop: undo our step
-  else history.replaceState(null, '', location.pathname + location.search);
-});
-addEventListener('popstate', () => {
-  const m = location.hash.match(/^#day-(\d+)$/);
-  if ($('sheet').open) { if (!m) { ownStep = false; closeSheet(); } } // Back
-  else if (m && isAvailable(+m[1])) openSheet(+m[1], true);          // Forward
-});
-$('sheet').addEventListener('click', (e) => { if (e.target === $('sheet')) closeSheet(); }); // backdrop tap
-$('sheet-close').addEventListener('click', closeSheet);
-$('prev').addEventListener('click', () => step(-1));
-$('next').addEventListener('click', () => step(1));
-document.addEventListener('keydown', (e) => {
-  // ← → change the day only from the sheet itself or Prev / Next: in a player, on a link or anything
-  // else that takes keys, the arrows are theirs (the seek bar seeks with them)
-  if (!$('sheet').open || !(e.target === $('sheet') || e.target.matches('.nav-btn, #sheet-close'))) return;
-  if (e.key === 'ArrowLeft') step(-1);
-  if (e.key === 'ArrowRight') step(1);
-});
+function bindEntrySheet() {
+  $('sheet').addEventListener('close', () => {
+    $('sheet-body').innerHTML = ''; // stops playback
+    // the door you came from was rebuilt while the entry was open: put focus back on it, not on door 1
+    document.querySelector(`.door[data-day="${current}"]`)?.focus();
+    if (ownStep) { ownStep = false; history.back(); } // closed by ×, Escape or the backdrop: undo our step
+    else history.replaceState(null, '', location.pathname + location.search);
+  });
+  addEventListener('popstate', () => {
+    const m = location.hash.match(/^#day-(\d+)$/);
+    if ($('sheet').open) { if (!m) { ownStep = false; closeSheet(); } } // Back
+    else if (m && isAvailable(+m[1])) openSheet(+m[1], true);          // Forward
+  });
+  $('sheet').addEventListener('click', (e) => { if (e.target === $('sheet')) closeSheet(); }); // backdrop tap
+  $('sheet-close').addEventListener('click', closeSheet);
+  $('prev').addEventListener('click', () => step(-1));
+  $('next').addEventListener('click', () => step(1));
+  document.addEventListener('keydown', (e) => {
+    // ← → change the day only from the sheet itself or Prev / Next: in a player, on a link or anything
+    // else that takes keys, the arrows are theirs (the seek bar seeks with them)
+    if (!$('sheet').open || !(e.target === $('sheet') || e.target.matches('.nav-btn, #sheet-close'))) return;
+    if (e.key === 'ArrowLeft') step(-1);
+    if (e.key === 'ArrowRight') step(1);
+  });
+}
 
 // Gentle pixel snow
 function snow() {
@@ -871,13 +873,30 @@ function addAmbient() {
 }
 
 async function init() {
-  data = await (await fetch(asset('data/submissions.json'), { cache: 'no-cache' })).json();
-  year = data.year;
-  $('year').textContent = year;
-  todayDay = unlockedUpTo(year);
-  opened = loadOpened();
-  migrateShut();
-  render();
+  // Review only. A preview never fetches submissions or touches the live opened-door history.
+  if (location.pathname.includes('/pr-preview/') || params.has('mobile-demo')) {
+    document.head.insertAdjacentHTML('beforeend', '<link rel="icon" href="assets/thumb.webp"><link rel="stylesheet" href="proposal/mobile.css?v=dev">');
+    const demo = await import('./proposal/mobile.js');
+    data = demo.entries;
+    year = data.year;
+    todayDay = demo.today;
+    opened = new Set([1, 4, 7, 10]);
+    demo.start({ $, render, opened, toast, esc, clock });
+  } else {
+    bindEntrySheet();
+    data = await (await fetch(asset('data/submissions.json'), { cache: 'no-cache' })).json();
+    year = data.year;
+    $('year').textContent = year;
+    todayDay = unlockedUpTo(year);
+    opened = loadOpened();
+    migrateShut();
+    render();
+    const m = location.hash.match(/^#day-(\d+)$/);
+    if (m && isAvailable(+m[1])) {
+      history.replaceState(null, '', location.pathname + location.search); // the calendar under it, so Back lands there
+      markOpen(+m[1]); render(); openSheet(+m[1]);
+    }
+  }
   addEggs();
   addSnowman();
   addAmbient();
@@ -886,11 +905,6 @@ async function init() {
     document.querySelectorAll('.door .hit').forEach((b) => (b.style.outline = '1px dashed yellow'));
     document.querySelectorAll('.egg').forEach((b) => (b.style.outline = '2px solid magenta'));
     document.querySelectorAll('.amb').forEach((b) => (b.style.outline = '1px solid cyan'));
-  }
-  const m = location.hash.match(/^#day-(\d+)$/);
-  if (m && isAvailable(+m[1])) {
-    history.replaceState(null, '', location.pathname + location.search); // the calendar under it, so Back lands there
-    markOpen(+m[1]); render(); openSheet(+m[1]);
   }
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) snow();
 }
