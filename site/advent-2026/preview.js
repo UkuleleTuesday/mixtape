@@ -59,7 +59,12 @@ export const entries = { year: 2026, days: {} };
     'Halfway to Christmas! Here’s a tune for the walk home after a Tuesday session.',
     'We wrote this one crossing the river on a cold night. See if you can hear the second uke come in.',
   ],
-].forEach(([title, by, message, note], i) => (entries.days[i + 1] = { title, by, message, note }));
+].forEach(([title, by, message, note], i) => {
+  // Generate a recording only when the regular entry sheet first needs it.
+  let url;
+  const media = [{ type: 'audio', get src() { return url ??= sample(i + 1); } }];
+  entries.days[i + 1] = { title, by, message, note, media };
+});
 
 // A small, original fingerpicking pattern per day. Reuse each pluck within the tune.
 const chords = {
@@ -77,7 +82,8 @@ const rate = 24000;
 
 function pluck(note) {
   const hz = 440 * 2 ** ((note - 69) / 12);
-  return Float32Array.from({ length: rate * 2 }, (_, index) => {
+  const sound = new Float32Array(rate * 2);
+  for (let index = 0; index < sound.length; index++) {
     const t = index / rate,
       phase = 2 * Math.PI * hz * t;
     const wave =
@@ -85,11 +91,12 @@ function pluck(note) {
       0.34 * Math.sin(2.001 * phase) * Math.exp(-t * 4) +
       0.17 * Math.sin(3 * phase) * Math.exp(-t * 6) +
       0.11 * Math.sin(5.002 * phase) * Math.exp(-t * 11);
-    return wave * Math.min(1, t * 250) * Math.exp(-t * 4.2) * 0.14;
-  });
+    sound[index] = wave * Math.min(1, t * 250) * Math.exp(-t * 4.2) * 0.14;
+  }
+  return sound;
 }
 
-export function sample(day) {
+function sample(day) {
   const d = day - 1;
   const beat = 0.38 + (d % 4) * 0.03,
     shift = [0, 2, 3, 5, 0, 2, 5, -2, 3, 0, 2, 0][d];
@@ -125,7 +132,10 @@ export function sample(day) {
 
 // Encode one mono PCM track for the browser's regular audio element.
 function wav(samples) {
-  const pcm = Int16Array.from(samples, (n) => Math.round(Math.max(-1, Math.min(1, n)) * 32767));
+  const pcm = new Int16Array(samples.length);
+  for (let i = 0; i < samples.length; i++) {
+    pcm[i] = Math.round(Math.max(-1, Math.min(1, samples[i])) * 32767);
+  }
   const header = new ArrayBuffer(44),
     view = new DataView(header);
   const label = (offset, text) => new Uint8Array(header, offset, text.length).set(new TextEncoder().encode(text));

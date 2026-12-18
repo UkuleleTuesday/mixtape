@@ -377,6 +377,43 @@ dialog.sheet::backdrop { background: rgba(5,8,25,.75); backdrop-filter: blur(3px
   .mx-btn, .nav-btn { min-height: 44px; }
   .mx-seek { height: 36px; } /* the whole bar height grabs the handle, not just the thin track */
 }
+/* Make the existing sheet easier to read and operate on phones. */
+@media (max-width: 600px), (max-width: 960px) and (max-height: 600px) {
+  .sheet-head .icon-btn { width: 46px; height: 46px; }
+  .sheet-body p.message { font-size: 21px; }
+  .sheet-body blockquote { font-size: 20px; }
+  .sheet-foot .nav-btn { min-height: 48px; }
+  .sheet-foot .nav-btn:disabled { opacity: .52; }
+
+  /* Let the audio label and time share a row so the seek bar has room. */
+  .media.audio-card {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "play label time" "play seek seek";
+    align-items: center; gap: 4px 10px;
+  }
+  .media.audio-card.has-cover {
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    grid-template-areas: "cover play label time" "cover play seek seek";
+  }
+  .media.audio-card.has-cover .cover { grid-area: cover; }
+  .audio-card .label { grid-area: label; font-size: 12px; overflow-wrap: anywhere; }
+  .audio-card .mx-player { display: contents; }
+  .audio-card .mx-play { grid-area: play; width: 56px; height: 56px; }
+  .audio-card .mx-time { grid-area: time; font-size: 11px; }
+  .audio-card .mx-seek { grid-area: seek; width: 100%; }
+}
+@media (max-width: 460px) {
+  .media.audio-card.has-cover {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "cover label time" "play seek seek";
+    row-gap: 12px;
+  }
+  .media.audio-card.has-cover .cover { width: 56px; }
+}
+@media (max-width: 360px) {
+  .sheet-body p.message, .sheet-body blockquote { font-size: 18px; }
+  .audio-card .mx-time { font-size: 10px; }
+}
 /* small screens: Prev and Next split the sheet's foot, one under each thumb */
 @media (max-width: 600px) {
   .sheet-foot .nav-btn { flex: 1; justify-content: center; }
