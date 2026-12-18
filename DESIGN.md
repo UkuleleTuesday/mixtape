@@ -7,12 +7,23 @@ calendar should feel it's the same thing in a new outfit.
 See it live, with the real CSS, at
 <https://ukuleletuesday.github.io/mixtape/design/>.
 
-**The mixtape's main view is the reference.** For Advent that's the calendar:
-the pixel-art street with its doors. Everything that opens on top of it, like
-the entry sheet where the audio or video plays, should look built from the
-same world (its frame, snow, lights, doors), not like a generic web dialog. If
-this document or the design page ever disagrees with the main view, the main
-view wins: fix the doc.
+## Less is more
+
+Start with what someone came to do. If they struggle, watch where it happens.
+Check the size of the tap target, the contrast, the wording and the response
+to a tap. Fix that part of the interaction first. A second way to do the same
+thing takes space and gives people another choice to make.
+
+For Advent, **the calendar is the navigation**. If people miss today's door,
+make that door easier to spot. If it's hard to tap, give it more room. Keep
+the whole width of a phone for the street, even if the footer has to scroll.
+The doors already let people find and replay songs. Keep playback inside the
+entry and leave the street free of shortcut buttons, song lists and players.
+
+**The mixtape's main view is the reference.** The entry sheet should look like
+it belongs to the same street, down to its timber frame, snow and lights.
+When the design page or this guide disagrees with the main view, update the
+documentation to match the main view.
 
 | Layer | File | Changes per mixtape? |
 | --- | --- | --- |
@@ -113,8 +124,8 @@ A theme is:
    cropped from it for the home page card. The thumbnail is set in `theme.css`
    on `.mx-thumb`, not as a token: a relative `url()` inside a custom property
    resolves against the stylesheet that uses it, not the one that defines it.
-3. **A signature interaction**, which lives in the page: Advent has doors you
-   open and push shut. Another mixtape could have a jukebox, a cassette rack or
+3. **A signature interaction** lives in the page. Advent has doors you
+   open and revisit. Another mixtape could have a jukebox, a cassette rack or
    a pot of gold.
 4. **An optional ambient effect**, also in the page: falling pixel snow for
    Advent. It must switch off under reduced motion.
@@ -159,24 +170,29 @@ mixtape's look.
 - **Artwork.** `assets/calendar.webp` (1086×1448), Jérémie's prototype. Door
   positions are measured onto it in `DOORS`. The card thumbnail
   (`assets/thumb.webp`) is door 24, the big double door with wreaths.
-- **Signature interaction: the doors.** They behave like a paper calendar.
+- **Heading and footer.** Gold pixel stars frame the Ukulele Tuesday name
+  and year above the larger Advent Calendar title. Below the street, keep
+  “Tap a door to open.” and a short “Your recording” link. The link opens
+  the privacy information in a new tab.
+- **The doors** behave like a paper calendar.
   - Tapping a shut door swings it open on its left hinge (a springy 3D rotate)
-    and shows the day in the entry sheet.
+    and reveals the entry after 580 ms. With reduced motion, show it immediately.
   - Tapping an open door shows its entry sheet again. Doors don't shut (tried in
     #5, dropped in #26: not everyone wants a to-listen list, and replaying a day
     shouldn't take two taps).
   - An open door stays ajar, showing a thumbnail of what's inside.
-  - Door states need no legend:
-    - **New:** a gold glow that pulses.
-    - **Today:** a brighter glow and a TODAY tag.
-    - **Opened:** ajar.
-    - **Not yet:** frosted, greyed out.
+  - Earlier unopened doors have a faint, steady gold outline. Only today's
+    door pulses. Its cream and gold glow and raised TODAY badge stay visible
+    after it opens. Future doors are dimmed.
   - Tapping a locked door gives a playful toast instead of an error.
   - On phones a door's tap area is bigger than the painted door: it reaches up
     to 40 artwork px into the wall around it, stopping halfway to the next door
     and short of the snowman (`hitPads`), so a ~35 px door takes a ~60 px tap.
-    `?debug` outlines it in dashed yellow. In portrait the calendar fills the
-    screen width.
+    `?debug` outlines it in dashed yellow.
+- **On phones**, the entry keeps the message and performer's note above the
+  recording. Give Play a 56 px square, put the time beside the audio label
+  and leave the row below for seeking. Close is 46 px square and Prev and
+  Next are at least 48 px tall. Closing the entry stops playback.
 - **Ambient.** Pixel snow: square flakes, 2–3px, drifting.
 - **Voice.** "No peeking!", "Day 20 hasn't been posted yet. Check back soon!" The page shows
   the organiser's announcements and the performers' notes word for word.
