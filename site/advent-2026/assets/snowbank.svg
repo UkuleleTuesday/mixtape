@@ -1,5 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 362 132" shape-rendering="crispEdges">
+<svg id="snow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 362 132" shape-rendering="crispEdges">
   <!-- The last five rows sit over the street. The two paths continue below the steps. -->
+  <style>
+    #snow:target #paths { display: none; }
+  </style>
   <defs>
     <pattern id="stones" width="36" height="10" patternUnits="userSpaceOnUse">
       <path fill="#625884" d="M0 0h36v10H0z"/>
@@ -10,7 +13,7 @@
   <path fill="#faf8ff" d="M0 5h362v47H0z"/>
   <path fill="#abb1ed" d="M0 2h6v2h9v-2h10v2h17V3h9v2h26v-3h12v2h8v-2h4v2h10v3h15v6H0z
     M212 5h20V2h6v2h10V3h12v2h10v9h-58z M308 6h14V4h11V2h7v3h12V2h10v14h-54z"/>
-  <path fill="url(#stones)" d="M119 4h11V2h8v2h21V3h9v1h23V2h11v2h28v5h5v5h6v5H108v-5h6V9h5z
+  <path id="paths" fill="url(#stones)" d="M119 4h11V2h8v2h21V3h9v1h23V2h11v2h28v5h5v5h6v5H108v-5h6V9h5z
     M262 4h9V3h10v1h19V2h9v2h12v6h-4v7h-64v-7h9z"/>
   <path fill="#faf8ff" d="M0 9h6V7h10V5h13V3h6v3h10v3h14V7h12V5h9v2h13v2h9V6h9V4h7v3h7v2h9v4h15v2h14v3h12v-2h12v-3h15v2h9v-4h14V9h4V6h6v3h9V7h8V4h8v4h11v5h10v-2h13v3h11V9h8V6h7v2h9V6h7V4h8v4h7v2h5V7h6v15H0z"/>
   <path fill="#c0c6f5" d="M0 9h9v2h12v2h15v2h-8v2H13v-2H5v-2H0z M37 6h7v2h7v2H40V8h-3z M64 8h13V6h6v4h-8v2H64z

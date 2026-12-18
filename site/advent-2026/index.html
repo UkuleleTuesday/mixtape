@@ -54,9 +54,11 @@
     position: relative; margin: 0 auto;
     width: min(100%, var(--street));
     aspect-ratio: var(--W) / var(--H);
-    background: url(assets/calendar.webp?v=5) center / 100% 100% no-repeat;
     image-rendering: pixelated;
-    /* no frame or shadow: the painting sits straight on the night sky (a fade was tried, #30, and felt smudgy) */
+  }
+  .calendar::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: url(assets/calendar.webp?v=5) center / 100% 100% no-repeat;
   }
   /* Phones: the painting gets every pixel of width. Let the footer scroll. */
   @media (max-width: 600px), (max-width: 960px) and (max-height: 600px) {
@@ -73,17 +75,32 @@
   footer.mx-footer::before {
     position: absolute; top: calc(-5 * var(--pixel)); bottom: 0; pointer-events: none;
     width: min(100%, var(--street)); height: auto; margin: 0; z-index: 2;
-    background: url(assets/snowbank.svg) center top / 100% auto no-repeat;
+    background: url(assets/snowbank.svg?v=2) center top / 100% auto no-repeat;
   }
   #snow-friends {
     position: absolute; top: max(0px, calc(50% - 44 * var(--pixel))); z-index: 2;
     width: min(100%, var(--street)); height: auto; image-rendering: pixelated; pointer-events: none;
   }
-  /* The horizon sits behind the buildings, at the same scale as the foreground. */
+  /* The valley spans four street widths. Mask only the painting, keeping door panels and hit areas intact. */
   @media (min-width: 601px) and (min-height: 601px), (min-width: 961px) {
-    footer::after {
-      content: ""; position: absolute; pointer-events: none; inset: calc(-106 * var(--pixel)) 0 0;
-      background: url(assets/foothills.svg) center top / calc(560 * var(--pixel)) auto repeat-x;
+    main {
+      background: url(assets/valley.webp) center top / min(400%, 4 * var(--street)) 100% repeat-x;
+      image-rendering: pixelated;
+    }
+    .calendar::before {
+      -webkit-mask: url(assets/street-mask.svg) center / 100% 100% no-repeat;
+      mask: url(assets/street-mask.svg) center / 100% 100% no-repeat;
+    }
+    .calendar::after {
+      content: ""; position: absolute; left: calc(-34 * 100% / 362); bottom: 0;
+      width: calc(82 * 100% / 362); aspect-ratio: 82 / 115;
+      pointer-events: none; background: url(assets/fir.png) center / 100% 100% no-repeat;
+    }
+    footer.mx-footer::before {
+      width: 100%;
+      background-image: url(assets/snowbank.svg?v=2), url(assets/snowbank.svg?v=2#snow);
+      background-repeat: no-repeat, repeat-x;
+      background-size: min(100%, var(--street)) auto;
     }
   }
   .mx-footer p, .mx-footer a { position: relative; z-index: 3; }
