@@ -204,6 +204,12 @@ mixtape's look.
   Pause both while an entry is open.
   Square flakes drift in front of the rooftops and doors, behind the text.
   With reduced motion, keep the stars steady and the snowy ground visible.
+- **Snowbank.** A fox cub and a hare play catch on either side of the footer.
+  Keep the snowball above the lettering as it crosses the path. Their sprite
+  sheet uses the same pixel grid as the stars and smoke. Leave the layout and
+  tap targets alone. Pause play while an entry is open or the footer is out
+  of view. With reduced motion, show the pair resting by the ball. Leave
+  the snowbank clear for the organiser's longer preview notice.
 - **Voice.** "No peeking!", "Day 20 hasn't been posted yet. Check back soon!" The page shows
   the organiser's announcements and the performers' notes word for word.
 

@@ -75,6 +75,10 @@
     width: min(100%, var(--street)); height: auto; margin: 0; z-index: 2;
     background: url(assets/snowbank.svg) center top / 100% auto no-repeat;
   }
+  #snow-friends {
+    position: absolute; top: max(0px, calc(50% - 44 * var(--pixel))); z-index: 2;
+    width: min(100%, var(--street)); height: auto; image-rendering: pixelated; pointer-events: none;
+  }
   /* The horizon sits behind the buildings, at the same scale as the foreground. */
   @media (min-width: 601px) and (min-height: 601px), (min-width: 961px) {
     footer::after {
@@ -346,6 +350,7 @@
 </main>
 
 <footer class="mx-footer">
+  <canvas id="snow-friends" width="362" height="45" aria-hidden="true"></canvas>
   <p id="footer-note">Tap a door to open.</p>
   <a class="mx-link" href="../#privacy" target="_blank" rel="noopener">Privacy <i class="mx-icon mx-icon--out" aria-hidden="true"></i></a>
 </footer>
@@ -807,6 +812,17 @@ skyLayout.observe(document.querySelector('header'));
 // Gentle pixel snow
 function snow() {
   const c = $('snow'), ctx = c.getContext('2d');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  let drawFriends;
+  if (!PREVIEWING) { // the organiser's longer notice needs the full snowbank
+    import('./snow-friends.js?v=1')
+      .then(({ makeFriends }) => makeFriends($('snow-friends'), pixelSprite))
+      .then(draw => {
+        drawFriends = draw;
+        if (still.matches) draw();
+      })
+      .catch(e => console.warn('Snow friends unavailable', e));
+  }
   let flakes = [];
   const size = () => {
     c.width = innerWidth; c.height = innerHeight;
@@ -815,11 +831,12 @@ function snow() {
     }));
   };
   size(); addEventListener('resize', size);
-  let last = 0;
-  (function tick(t) {
-    const dt = Math.min(t - last, 50) / 1000;
+  let last = 0, request;
+  function tick(t) {
+    const dt = Math.max(0, Math.min(t - last, 50)) / 1000;
     last = t;
     if (!$('sheet').open) { // holds still while an entry is open: nothing moves behind what you're reading
+      drawFriends?.(dt);
       ctx.clearRect(0, 0, c.width, c.height);
       ctx.fillStyle = '#fff';
       for (const f of flakes) {
@@ -829,8 +846,16 @@ function snow() {
         ctx.fillRect(Math.round(f.x), Math.round(f.y), f.s, f.s);
       }
     }
-    requestAnimationFrame(tick);
-  })(0);
+    request = requestAnimationFrame(tick);
+  }
+  function syncMotion() {
+    cancelAnimationFrame(request);
+    if (still.matches) { drawFriends?.(); return; }
+    last = performance.now();
+    request = requestAnimationFrame(tick);
+  }
+  still.addEventListener('change', syncMotion);
+  syncMotion();
 }
 
 function addEggs() {
@@ -1100,7 +1125,7 @@ async function init() {
     history.replaceState(null, '', location.pathname + location.search); // the calendar under it, so Back lands there
     markOpen(+m[1]); render(); openSheet(+m[1]);
   }
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) snow();
+  snow();
 }
 // No data, no doors: say so where the doors would be, with a way to try again (patchy mobile data)
 init().catch((e) => {
