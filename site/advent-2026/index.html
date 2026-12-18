@@ -717,9 +717,10 @@ const gleam = goldStar('      2', '      1', '      0', '     101', '    21012',
 const twinkle = [dip, bud, ray, flare, flare, gleam, gleam, ray, steady, bud];
 const wink = [dip, bud, ray, gleam, ray, bud];
 // [x, y, first frame, animation] in the gaps above the roofs. Leave uneven rests.
+const GLINT_CYCLE = 267;
 const GLINTS = [
-  [193, 36, 36, twinkle], [385, 30, 0, twinkle], [679, 58, 72, twinkle],
-  [892, 25, 16, wink], [1044, 20, 51, wink],
+  [193, 36, 108, twinkle], [385, 30, 0, twinkle], [679, 58, 216, twinkle],
+  [892, 25, 48, wink], [1044, 20, 153, wink],
 ];
 
 function drawGlint(ctx, x, y, frames, age) {
@@ -786,13 +787,13 @@ function paintSky() {
     sky.clearRect(0, 0, c.width, c.height);
     sky.drawImage(background, 0, 0);
     for (const [x, y, start, frames] of glints) {
-      const age = frame == null ? -1 : (frame + 89 - start) % 89;
+      const age = frame == null ? -1 : (frame + GLINT_CYCLE - start) % GLINT_CYCLE;
       drawGlint(sky, x, y, frames, age);
     }
     if (frame == null) return;
     sky.fillStyle = '#c4e6ff';
     for (const { x, y, depth } of pinpoints) {
-      const age = (frame + x * 7 + y * 13) % (90 + x % 37);
+      const age = (frame + x * 7 + y * 13) % (270 + x % 111);
       if (age > 8) continue;
       const arm = [1, 1, 2, 2, 3, 2, 2, 1, 1][age];
       sky.globalAlpha = (1 - depth) * (.15 + arm * .23);
