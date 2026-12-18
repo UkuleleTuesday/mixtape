@@ -77,8 +77,8 @@ entry sheet, pixel player, and footer.
   its roof, a string of fairy lights that chase in steps, a striped shop awning
   with a scalloped edge (one scallop per stripe) as the header, and a day badge
   that is one of the doors: green planks in a gold frame. Title in Silkscreen;
-  performer and date in Jersey 15. Then the message, performer
-  note, media, and Prev/Next.
+  performer and date in Jersey 15. Then the recording, links, message,
+  performer note and Prev/Next.
 - **Pixel player** (`.mx-player` in a `.media-card`): a square play/pause
   button, a segmented progress bar like a game's health bar with a square
   handle you can drag, and the time in the pixel font. It drives an `<audio>`
@@ -191,8 +191,7 @@ mixtape's look.
     to 40 artwork px into the wall around it, stopping halfway to the next door
     and short of the snowman (`hitPads`), so a ~35 px door takes a ~60 px tap.
     `?debug` outlines it in dashed yellow.
-- **On phones**, the entry keeps the message and performer's note above the
-  recording. Give Play a 56 px square, put the time beside the audio label
+- **On phones**, give Play a 56 px square, put the time beside the audio label
   and leave the row below for seeking. Close is 46 px square and Prev and
   Next are at least 48 px tall. Closing the entry stops playback.
 - **Ambient.** Square flakes drift in front of the rooftops and doors,

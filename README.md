@@ -25,10 +25,11 @@ site/
     theme.css                its theme: palette tokens and thumbnail
     assets/calendar.webp     its artwork (thumb.webp: card thumbnail)
     data/submissions.json    one entry per day (git-ignored, lives in the bucket)
+    data/preview.json        entries uploaded but not live yet (same)
     media/                   recordings (git-ignored, live in the bucket)
 scripts/
-  encode.sh                  convert a submission for the web
-  upload.sh                  upload a challenge's data/ and media/ to the bucket
+  mixtape                    put, publish and encode entries (uv script)
+  upload.sh                  bulk upload of data/ and media/ (overwrites)
 ```
 
 A new challenge is a new folder under `site/` with its own `theme.css`, plus a
@@ -51,6 +52,11 @@ In the bucket it lives under `gs://ut-mixtape/<challenge>/`.
   entry's title and messages only (never the recording). Under Vertex AI's
   terms Google doesn't train on what we send; the home page tells performers.
 
+## Tests
+
+`uvx pytest tests/mixtape` (needs uv, ffmpeg): `scripts/mixtape` end to end
+against a fake bucket. CI runs them on changes to `scripts/` or the tests.
+
 ## Lighthouse
 
 `.github/workflows/lighthouse.yml` audits the home, Advent and design pages
@@ -62,9 +68,8 @@ made-up entries from `tests/lighthouse/`, since real submissions aren't in git.
 ## Deploying
 
 - **Pages:** pushing `site/` to `main` runs `.github/workflows/pages.yml`.
-- **Submissions:** `scripts/upload.sh advent-2026`, with gcloud signed in to
-  an account that can write to the bucket (e.g. your ukuleletuesday.ie account).
-  To edit the live data, first fetch it:
+- **Submissions:** `scripts/mixtape` (below). `scripts/upload.sh advent-2026`
+  overwrites the bucket's `data/` and `media/` with yours, so fetch first:
   `gcloud storage rsync gs://ut-mixtape/advent-2026/data site/advent-2026/data`
 
 ## Run it locally
@@ -78,8 +83,67 @@ Locally the page reads your own `site/<challenge>/data/` and `media/` (fetch
 them from the bucket first), since the bucket only lets the Pages site read
 its data.
 
-Advent preview flags: `?today=24` (pretend it's that day), `?reset` (forget
-opened doors), `?debug` (outline doors, and their phone tap areas). `#day-15` opens a day.
+Advent URL flags: `?preview` (also show entries not live yet, see below),
+`?today=24` (pretend it's that day), `?reset` (forget opened doors), `?debug` (outline doors, and their phone tap areas). `#day-15` opens a day.
+
+## Putting or replacing a day's entry
+
+Needs [uv](https://docs.astral.sh/uv/), ffmpeg, and gcloud signed in with
+bucket write access (`gcloud auth login`, ukuleletuesday.ie account).
+
+```sh
+scripts/mixtape put advent-2026 19 "<file or link>" \
+  --title "Song title" --by "Performer(s)" \
+  --message "The organiser's post" --note "The performer's message"
+# check: https://ukuleletuesday.github.io/mixtape/advent-2026/?preview#day-19
+scripts/mixtape publish advent-2026 19
+```
+
+- No title: use the performer's name as `--title`, no `--by`. `--note`,
+  `--link URL` and `--cover` are optional; a failed cover doesn't block.
+- `put` again replaces that day's preview. `put --live` skips the preview.
+- Published early, a door still opens only on its day: at midnight Dublin time
+  (Europe/Dublin, for every visitor wherever they are). `?today=N` previews a day.
+- Both commands fetch the bucket's data first and upload only what changed.
+- Replacing an entry prints its unused files and the command to delete them.
+- `scripts/mixtape --help` for the rest. No commit needed.
+
+### From any device
+
+In GitHub: Actions > **Put a day** > Run workflow, then **Publish days**. Same
+commands, run by GitHub. The recording must be a link that opens without
+signing in: share it as **"Anyone with the link"**, not with specific people
+(Drive, Dropbox, any direct download), or use a YouTube link.
+
+### Preview mode
+
+`?preview` also shows `data/preview.json`: tagged PREVIEW, open whatever the
+date, and replacing the live entry for their day. Nothing opened is
+remembered. Unlisted, but anyone with the flag can see it.
+
+### Entry format (editing by hand)
+
+`data/submissions.json` (live) and `data/preview.json` hold
+`{ "year": 2026, "days": { "19": { ... } } }`, one entry per day:
+
+```json
+"15": {
+  "title": "Song title (or the performer's name if there's no title)",
+  "by": "Performer(s), when there's a title",
+  "message": "The organiser's post",
+  "note": "Optional message from the performer",
+  "cover": "media/day15-cover-1a2b3c4d.webp",
+  "media": [
+    { "type": "video", "src": "media/day15.mp4", "poster": "media/day15.jpg" },
+    { "type": "audio", "src": "media/day15.m4a" },
+    { "type": "youtube", "src": "https://youtu.be/VIDEO_ID" },
+    { "type": "image", "src": "media/day15.jpg", "alt": "..." }
+  ],
+  "links": [{ "label": "Also on SoundCloud", "href": "https://..." }]
+}
+```
+
+Fetch the live data first (see Deploying).
 
 ## Importing from a collection index (Advent)
 
@@ -95,30 +159,7 @@ scripts/upload.sh advent-2026
 `index.json` is the source of truth: the page shows its announcements and
 performer messages word for word.
 
-## Adding a day by hand (Advent)
-
-1. `scripts/encode.sh "<file from WhatsApp>" advent-2026 day15`
-2. Add the day to `site/advent-2026/data/submissions.json` (your local copy of the bucket's):
-
-   ```json
-   "15": {
-     "title": "Song title (or the performer's name if there's no title)",
-     "by": "Performer(s), when there's a title",
-     "message": "The organiser's post",
-     "note": "Optional message from the performer",
-     "cover": "media/day15-cover.webp",
-     "media": [
-       { "type": "video", "src": "media/day15.mp4", "poster": "media/day15.jpg" },
-       { "type": "audio", "src": "media/day15.m4a" },
-       { "type": "youtube", "src": "https://youtu.be/VIDEO_ID" },
-       { "type": "image", "src": "media/day15.jpg", "alt": "..." }
-     ],
-     "links": [{ "label": "Also on SoundCloud", "href": "https://..." }]
-   }
-   ```
-
-3. Optionally give it a cover (see below).
-4. `scripts/upload.sh advent-2026`. No commit needed: data and media only live in the bucket.
+`--preview` puts days that aren't live yet in `preview.json`.
 
 ## Covers
 
@@ -132,8 +173,10 @@ one yet, then check them **at door size** before uploading:
 ```sh
 gcloud auth application-default login   # once, with your ukuleletuesday.ie account
 scripts/covers.py advent-2026 --preview /tmp/covers.png
-scripts/upload.sh advent-2026
+scripts/upload.sh advent-2026   # fetch the live data first: see Deploying
 ```
+
+For a single new entry, `scripts/mixtape put ... --cover` does this for you.
 
 `--days 3 7 --regenerate` redoes particular days. A cover shows tiny on a
 phone (about 36 × 34 px, the left third behind the open door panel), so the

@@ -12,14 +12,16 @@
 For each entry it sends Gemini the challenge's artwork as a style reference,
 plus the entry's title, performer, organiser message and performer note
 (text only: no recordings). The result is pixelated onto a hard grid,
-saved as site/<challenge>/media/dayNN-cover.webp and recorded as "cover" in
-data/submissions.json. Check them at door size (--preview sheet.png), then
-upload with scripts/upload.sh.
+saved as site/<challenge>/media/dayNN-cover-<hash>.webp and recorded as "cover" in
+data/submissions.json (or data/preview.json, for entries not live yet).
+Check them at door size (--preview sheet.png), then upload with
+scripts/upload.sh.
 
 Runs on Vertex AI in the UT project, signed in with
 `gcloud auth application-default login`.
 """
 import argparse
+import hashlib
 import io
 import json
 import sys
@@ -152,13 +154,17 @@ def main():
     args = ap.parse_args()
 
     base = ROOT / "site" / args.challenge
-    data_file = base / "data" / "submissions.json"
-    data = json.loads(data_file.read_text())
     style = types.Part.from_bytes(data=(base / "assets" / "calendar.webp").read_bytes(), mime_type="image/webp")
     client = genai.Client(vertexai=True, project=PROJECT, location="global")
 
     made = []
-    for key, e in sorted(data["days"].items(), key=lambda kv: int(kv[0])):
+    # live entries and the ones in preview (not live yet, issue #58); a day in both: its preview
+    todo = {}
+    for data_file in (base / "data" / "submissions.json", base / "data" / "preview.json"):
+        if data_file.exists():
+            data = json.loads(data_file.read_text())
+            todo.update({int(key): (data_file, data, key, e) for key, e in data["days"].items()})
+    for _, (data_file, data, key, e) in sorted(todo.items()):
         day = int(key)
         if args.days and day not in args.days:
             continue
@@ -166,7 +172,6 @@ def main():
             continue
         if e.get("cover") and not args.regenerate:
             continue
-        name = f"media/day{day:02d}-cover.webp"
         print(f"day {day}: {e['title']}", file=sys.stderr)
         for attempt in range(4):
             try:
@@ -186,7 +191,11 @@ def main():
             args.raw.mkdir(parents=True, exist_ok=True)
             img.save(args.raw / f"day{day:02d}.png")
         cover = pixelate(img)
-        cover.save(base / name, "WEBP", lossless=True)
+        buf = io.BytesIO()
+        cover.save(buf, "WEBP", lossless=True)
+        # a new name for each cover, so a regenerated one never comes from a browser's cache
+        name = f"media/day{day:02d}-cover-{hashlib.sha256(buf.getvalue()).hexdigest()[:8]}.webp"
+        (base / name).write_bytes(buf.getvalue())
         made.append(cover)
         e["cover"] = name
         data_file.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")

@@ -231,6 +231,7 @@ dialog.sheet::backdrop { background: rgba(5,8,25,.75); backdrop-filter: blur(3px
   margin: 0; padding: 10px 14px; border-left: 4px solid var(--mx-accent);
   background: color-mix(in srgb, var(--mx-primary) 8%, transparent);
   border-radius: 0 var(--mx-radius) var(--mx-radius) 0; font-size: 19px; line-height: 1.2;
+  white-space: pre-wrap; overflow-wrap: anywhere; /* keep the performer's line breaks, like the intro */
 }
 .sheet-body blockquote::before {
   content: "From the performer"; display: block; margin-bottom: 4px;
@@ -283,11 +284,18 @@ dialog.sheet::backdrop { background: rgba(5,8,25,.75); backdrop-filter: blur(3px
 
 /* video: the picture sits in a dark screen inside the card, with a big square play
  * button over it while it's paused. Tapping the picture plays or pauses. */
+/* The screen takes the video's own shape (--ar, its width / height, set once its size is known),
+ * so a portrait phone video gets a narrow, tall screen instead of dark bands at its sides.
+ * Landscape videos still fill the card's width; every screen stays under 52svh tall. */
 .mx-screen {
   position: relative; border: 2px solid var(--mx-ink); border-radius: var(--mx-radius);
   background: var(--mx-ink); overflow: hidden;
+  --mx-video-h: 52svh;
+  width: min(100%, calc(var(--mx-video-h) * var(--ar, 1.7778)) + 4px); margin-inline: auto; /* + the 2px borders */
 }
-.mx-screen video { display: block; width: 100%; max-height: 52svh; object-fit: contain; background: var(--mx-ink); cursor: pointer; }
+/* portrait (phone) videos may be taller, so they're bigger rather than a narrow strip */
+.mx-screen.portrait { --mx-video-h: 70svh; }
+.mx-screen video { display: block; width: 100%; max-height: var(--mx-video-h); object-fit: contain; background: var(--mx-ink); cursor: pointer; }
 .mx-bigplay {
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
   width: 64px; height: 64px; display: grid; place-items: center; cursor: pointer;
@@ -306,7 +314,7 @@ dialog.sheet::backdrop { background: rgba(5,8,25,.75); backdrop-filter: blur(3px
 }
 .mx-full:active { transform: translate(2px, 2px); box-shadow: none; }
 .media-card:fullscreen { display: flex; flex-direction: column; justify-content: center; border-radius: 0; }
-.media-card:fullscreen .mx-screen { flex: 1; display: grid; place-items: center; }
+.media-card:fullscreen .mx-screen { flex: 1; display: grid; place-items: center; width: 100%; }
 .media-card:fullscreen video { max-height: calc(100vh - 140px); height: 100%; }
 
 /* the pixel player: play button, a segmented progress bar you can drag, and the time.
