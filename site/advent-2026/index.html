@@ -901,7 +901,7 @@ function addAmbient() {
 
 async function init() {
   // The PR preview uses the same calendar and entry sheet with in-memory demo data.
-  const demo = PREVIEW ? await import('./preview.js') : null;
+  const demo = PREVIEW ? await import('./preview.js?v=2') : null;
   data = demo ? demo.entries : await (await fetch(asset('data/submissions.json'), { cache: 'no-cache' })).json();
   year = data.year;
   $('year').textContent = year;

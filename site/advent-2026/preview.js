@@ -1,6 +1,7 @@
 // Fictional entries for a 12 December walkthrough. All audio is synthesised on the device.
 export const today = 12;
 export const entries = { year: 2026, days: {} };
+const recordings = new Map();
 [
   [
     'First Frost',
@@ -60,10 +61,16 @@ export const entries = { year: 2026, days: {} };
     'We wrote this one crossing the river on a cold night. See if you can hear the second uke come in.',
   ],
 ].forEach(([title, by, message, note], i) => {
-  // Generate a recording only when the regular entry sheet first needs it.
+  const day = i + 1;
   let url;
-  const media = [{ type: 'audio', get src() { return url ??= sample(i + 1); } }];
-  entries.days[i + 1] = { title, by, message, note, media };
+  const media = [{
+    type: 'audio',
+    get src() {
+      // An immediate tap or a deep link can beat the background render.
+      return url ??= URL.createObjectURL(recordings.get(day) ?? sample(day));
+    },
+  }];
+  entries.days[day] = { title, by, message, note, media };
 });
 
 // A small, original fingerpicking pattern per day. Reuse each pluck within the tune.
@@ -127,7 +134,7 @@ function sample(day) {
     pattern.forEach((n, j) => pick(chord[n], t + (j + 1) * beat, j === 2 ? 1 : 0.68));
     if (i % 2 === 0) pick(chord[1], t + beat * 3, 0.65);
   });
-  return URL.createObjectURL(wav(samples));
+  return wav(samples);
 }
 
 // Encode one mono PCM track for the browser's regular audio element.
@@ -152,4 +159,13 @@ function wav(samples) {
   label(36, 'data');
   view.setUint32(40, pcm.byteLength, true);
   return new Blob([header, pcm], { type: 'audio/wav' });
+}
+
+// Prepare today's tune first. Keep synthesis off the UI thread during the door swing.
+if (typeof window === 'undefined') {
+  for (let day = today; day >= 1; day--) self.postMessage([day, sample(day)]);
+  self.close();
+} else {
+  const worker = new Worker(import.meta.url, { type: 'module' });
+  worker.onmessage = ({ data: [day, recording] }) => recordings.set(day, recording);
 }
