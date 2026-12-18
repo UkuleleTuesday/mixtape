@@ -231,6 +231,7 @@ dialog.sheet::backdrop { background: rgba(5,8,25,.75); backdrop-filter: blur(3px
   margin: 0; padding: 10px 14px; border-left: 4px solid var(--mx-accent);
   background: color-mix(in srgb, var(--mx-primary) 8%, transparent);
   border-radius: 0 var(--mx-radius) var(--mx-radius) 0; font-size: 19px; line-height: 1.2;
+  white-space: pre-wrap; overflow-wrap: anywhere; /* keep the performer's line breaks, like the intro */
 }
 .sheet-body blockquote::before {
   content: "From the performer"; display: block; margin-bottom: 4px;
@@ -289,9 +290,12 @@ dialog.sheet::backdrop { background: rgba(5,8,25,.75); backdrop-filter: blur(3px
 .mx-screen {
   position: relative; border: 2px solid var(--mx-ink); border-radius: var(--mx-radius);
   background: var(--mx-ink); overflow: hidden;
-  width: min(100%, calc(52svh * var(--ar, 1.7778)) + 4px); margin-inline: auto; /* + the 2px borders */
+  --mx-video-h: 52svh;
+  width: min(100%, calc(var(--mx-video-h) * var(--ar, 1.7778)) + 4px); margin-inline: auto; /* + the 2px borders */
 }
-.mx-screen video { display: block; width: 100%; max-height: 52svh; object-fit: contain; background: var(--mx-ink); cursor: pointer; }
+/* portrait (phone) videos may be taller, so they're bigger rather than a narrow strip */
+.mx-screen.portrait { --mx-video-h: 70svh; }
+.mx-screen video { display: block; width: 100%; max-height: var(--mx-video-h); object-fit: contain; background: var(--mx-ink); cursor: pointer; }
 .mx-bigplay {
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
   width: 64px; height: 64px; display: grid; place-items: center; cursor: pointer;
