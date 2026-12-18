@@ -197,9 +197,11 @@ mixtape's look.
 - **On phones**, give Play a 56 px square, put the time beside the audio label
   and leave the row below for seeking. Close is 46 px square and Prev and
   Next are at least 48 px tall. Closing the entry stops playback.
-- **Ambient.** Five gold stars take turns above the roofs. Three flare and
-  shed four tiny sparks. Two give a shorter wink. A few faint blue stars
-  twinkle around the heading. Use the same pixel grid for both animations.
+- **Ambient.** Only one star blinks at a time, then the sky rests for five to
+  twelve seconds. Half the blinks go to one of the five gold stars above the
+  roofs. Three flare and shed four tiny sparks. Two give a shorter wink. The
+  rest go to a faint blue star around the heading. Use the same pixel grid for
+  both animations.
   Run the stars at eight frames per second and the chimney smoke at ten.
   Pause both while an entry is open.
   Square flakes drift in front of the rooftops and doors, behind the text.

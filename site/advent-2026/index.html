@@ -721,12 +721,14 @@ const flare = goldStar('      3', '      2', '      1', '      1', '     202', '
 const gleam = goldStar('      2', '      1', '      0', '     101', '    21012', '3211000001123');
 const twinkle = [dip, bud, ray, flare, flare, gleam, gleam, ray, steady, bud];
 const wink = [dip, bud, ray, gleam, ray, bud];
-// [x, y, first frame, animation] in the gaps above the roofs. Leave uneven rests.
-const GLINT_CYCLE = 267;
+// [x, y, animation] in the gaps above the roofs.
 const GLINTS = [
-  [193, 36, 108, twinkle], [385, 30, 0, twinkle], [679, 58, 216, twinkle],
-  [892, 25, 48, wink], [1044, 20, 153, wink],
+  [193, 36, twinkle], [385, 30, twinkle], [679, 58, twinkle],
+  [892, 25, wink], [1044, 20, wink],
 ];
+const pinpointArms = [1, 1, 2, 2, 3, 2, 2, 1, 1];
+// One star blinks at a time, then the sky rests for this many frames.
+const REST = [40, 96];
 
 function drawGlint(ctx, x, y, frames, age) {
   const star = frames[age] || steady;
@@ -788,22 +790,34 @@ function paintSky() {
   }
 
   // Keep the field fixed. Only the five gold stars and a few distant pinpoints change.
+  // Half the blinks go to a gold star, so the many pinpoints don't crowd them out.
+  let blinking, lastBlink, blinkStart, nextBlink;
+  const pick = pool => {
+    const others = pool.filter(star => star !== lastBlink);
+    return others[Math.floor(Math.random() * others.length)];
+  };
+  const framesOf = star => glints.includes(star) ? star[2] : pinpointArms;
+  const rest = () => REST[0] + Math.floor(Math.random() * (REST[1] - REST[0]));
+  function schedule(frame) {
+    if (blinking && frame - blinkStart >= framesOf(blinking).length) blinking = null;
+    nextBlink ??= frame + rest();
+    if (blinking || frame < nextBlink) return;
+    blinking = lastBlink = pick(Math.random() < .5 || !pinpoints.length ? glints : pinpoints);
+    blinkStart = frame;
+    nextBlink = frame + rest();
+  }
   drawStars = frame => {
     sky.clearRect(0, 0, c.width, c.height);
     sky.drawImage(background, 0, 0);
-    for (const [x, y, start, frames] of glints) {
-      const age = frame == null ? -1 : (frame + GLINT_CYCLE - start) % GLINT_CYCLE;
-      drawGlint(sky, x, y, frames, age);
-    }
-    if (frame == null) return;
+    if (frame != null) schedule(frame);
+    const age = star => frame != null && star === blinking ? frame - blinkStart : -1;
+    for (const glint of glints) drawGlint(sky, glint[0], glint[1], glint[2], age(glint));
+    const arm = pinpoints.includes(blinking) && pinpointArms[age(blinking)];
+    if (!arm) return;
+    const { x, y, depth } = blinking;
     sky.fillStyle = '#c4e6ff';
-    for (const { x, y, depth } of pinpoints) {
-      const age = (frame + x * 7 + y * 13) % (270 + x % 111);
-      if (age > 8) continue;
-      const arm = [1, 1, 2, 2, 3, 2, 2, 1, 1][age];
-      sky.globalAlpha = (1 - depth) * (.15 + arm * .23);
-      cross(sky, x, y, arm);
-    }
+    sky.globalAlpha = (1 - depth) * (.15 + arm * .23);
+    cross(sky, x, y, arm);
     sky.globalAlpha = 1;
   };
   drawStars();
