@@ -110,15 +110,20 @@ export async function makeFriends(canvas, pixelSprite) {
     return f >= p.at ? p.poses[f - p.at] : [0, 0, 1, 1, 0, 0, 2, 0][Math.floor((f + p.shift) / 3) % 8];
   }
 
-  // Each comes in from beyond its edge: the fox trots, and the hare follows in five bounds.
+  // The canvas spans the footer, so each comes in from the window's edge, `reach` pixels beyond the street's.
+  // The fox trots in. The hare follows in bounds of 13 pixels.
+  let margin = 0, reach = 0;
   function arrival(hare, f) {
-    if (!hare) return f < 35 ? { pose: 4 + f % 6, x: Math.round(f * 66 / 35) - 33 } : undefined;
-    const step = Math.max(0, f - 6), s = step % 6;
-    if (step >= 30) return;
-    return { pose: hop[s], x: 13 * Math.floor(step / 6) + [0, 0, 3, 7, 11, 13][s] - 37, lift: [0, 0, 4, 7, 5, 0][s] };
+    const far = reach + 66;
+    if (!hare) return f * 21 / 11 < far ? { pose: 4 + f % 6, x: 33 - far + Math.round(f * 21 / 11) } : undefined;
+    const bounds = Math.ceil(far / 13), step = Math.max(0, f - 6), s = step % 6;
+    if (step >= bounds * 6) return;
+    return { pose: hop[s], x: 28 - 13 * bounds + 13 * Math.floor(step / 6) + [0, 0, 3, 7, 11, 13][s], lift: [0, 0, 4, 7, 5, 0][s] };
   }
+  const arrivalFrames = () => 6 + 6 * Math.ceil((reach + 66) / 13);
 
-  // They stay away until the reader leaves the page alone. A pass waits for a rest of this many seconds, and for the reader to leave the page alone.
+  // They stay away until the reader leaves the page alone. Once both are home, a pass waits for a rest
+  // of this many seconds and for the same quiet.
   const FIRST_REST = [6, 10], REST = [10, 25], QUIET = 8;
   let quietSince = performance.now();
   for (const type of ['scroll', 'wheel', 'pointermove', 'pointerdown', 'touchstart', 'keydown']) {
@@ -129,20 +134,34 @@ export async function makeFriends(canvas, pixelSprite) {
     arriving = entering;
     playing = false;
     rested = 0;
-    restFor = (shortest + Math.random() * (longest - shortest)) * 10;
+    restFor = (shortest + Math.random() * (longest - shortest)) * 10 + (entering ? arrivalFrames() : 0);
     fidgets = [fidget(0), fidget(12)];
   }
 
   // Advance only on screen. Each pass ends with both at home and the ball by the next thrower.
   // Interpolate the snowball between the animals' poses.
-  let visible = false, time = 0, last = null;
+  let visible = false, time = 0, last = null, stillLast = false;
   new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }).observe(canvas);
-  return function draw(dt) {
+  // Keep one canvas pixel per sprite pixel, the street's 362 centred, with an even margin either side.
+  function fit() {
+    const { width, height } = canvas.getBoundingClientRect();
+    margin = height ? Math.max(0, Math.round((width * canvas.height / height - 362) / 2)) : 0;
+    if (canvas.width === 362 + 2 * margin) return;
+    canvas.width = 362 + 2 * margin;
+    last = null;
+    draw(stillLast ? undefined : 0);
+  }
+  new ResizeObserver(fit).observe(canvas);
+  function draw(dt) {
     const still = dt === undefined;
+    stillLast = still;
     if (!still && !visible) return;
     if (!still && away) {
       away = performance.now() - quietSince < QUIET * 1000;
-      if (!away) rest(FIRST_REST, true);
+      if (!away) {
+        reach = margin;
+        rest(FIRST_REST, true);
+      }
     } else if (!still && !playing) {
       rested += dt * 10;
       playing = rested >= restFor && performance.now() - quietSince >= QUIET * 1000;
@@ -162,13 +181,17 @@ export async function makeFriends(canvas, pixelSprite) {
       : (arriving && arrival(hare, beat)) || { pose: restPose(beat, fidgets[+hare]) };
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.save();
+    ctx.translate(margin, 0);
     if (still || !away) player(false, still ? 12 : frame, hold(false));
     ctx.save();
-    ctx.translate(canvas.width, 0);
+    ctx.translate(362, 0);
     ctx.scale(-1, 1);
     if (still || !away) player(true, still ? 105 : (frame + 64) % 128, hold(true));
     if (!still && frame >= 64) snowball(pass);
     ctx.restore();
     if (still || frame < 64) snowball(still ? 0 : pass);
-  };
+    ctx.restore();
+  }
+  return draw;
 }
