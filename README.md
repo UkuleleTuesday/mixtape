@@ -102,7 +102,8 @@ scripts/mixtape publish advent-2026 19
 - No title: use the performer's name as `--title`, no `--by`. `--note`,
   `--link URL` and `--cover` are optional; a failed cover doesn't block.
 - `put` again replaces that day's preview. `put --live` skips the preview.
-- Published early, a door still opens only on its day.
+- Published early, a door still opens only on its day: at midnight Dublin time
+  (Europe/Dublin, for every visitor wherever they are). `?today=N` previews a day.
 - Both commands fetch the bucket's data first and upload only what changed.
 - Replacing an entry prints its unused files and the command to delete them.
 - `scripts/mixtape --help` for the rest. No commit needed.
