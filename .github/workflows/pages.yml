@@ -8,9 +8,15 @@ on:
     branches: [main]
     paths: ["site/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
+    inputs:
+      preview_pr:
+        description: "Optional trusted PR number to publish under pr-preview/pr-N/ until the next deployment"
+        type: string
+        required: false
 
 permissions:
   contents: read
+  pull-requests: read
   pages: write
   id-token: write
 
@@ -34,6 +40,30 @@ jobs:
         run: |
           find site -name '*.html' -exec sed -i "s/\.css?v=dev\"/.css?v=${GITHUB_SHA::7}\"/g" {} +
           grep -rho '\.css?v=[a-z0-9]*' site | sort | uniq -c
+      # Pages replaces the entire site. Keep the root from main and optionally add
+      # one reviewed snapshot. Run Pages without an input to remove the preview.
+      - name: Include a static PR preview
+        if: github.event_name == 'workflow_dispatch' && inputs.preview_pr != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ inputs.preview_pr }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$PR" =~ ^[1-9][0-9]*$ ]] || { echo "Expected a PR number"; exit 1; }
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" |
+            jq -er --arg repo "$GITHUB_REPOSITORY" '
+              select(.state == "open" and .base.ref == "main" and .head.repo.full_name == $repo)
+              | .head.sha') || { echo "Expected an open PR within this repository targeting main"; exit 1; }
+
+          # Never run code from the PR. Only export ordinary files from its site/ tree.
+          git fetch --no-tags --depth=1 origin "$sha"
+          git ls-tree -r "$sha:site" | awk '$1 !~ /^100(644|755)$/ {exit 1}'
+          dest="site/pr-preview/pr-$PR"
+          mkdir -p "$dest"
+          git archive "$sha:site" | tar -x -C "$dest"
+          find "$dest" -name '*.html' -exec sed -i "s/\.css?v=dev\"/.css?v=${sha:0:7}\"/g" {} +
+          echo "Included $sha at pr-preview/pr-$PR/" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
