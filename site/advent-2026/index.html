@@ -131,6 +131,19 @@
   }
   @keyframes glow { 50% { opacity: .35; } }
 
+  /* ?preview: entries not live yet get a tag under the door, and in the entry's header (#58) */
+  .door .pv {
+    position: absolute; z-index: 2; left: 50%; bottom: -14%; transform: translate(-50%, 50%);
+    font: 700 clamp(8px, 2.4vw, 11px) var(--mx-font-display); color: var(--mx-on-secondary);
+    background: var(--mx-secondary); padding: 2px 5px; border-radius: 2px;
+    box-shadow: 0 0 0 2px var(--mx-ink); pointer-events: none;
+  }
+  .pv-tag {
+    display: inline-block; margin-left: 4px; padding: 1px 5px; border-radius: 2px;
+    font: 700 11px var(--mx-font-display); color: var(--mx-ink); background: var(--mx-accent);
+  }
+  .pv-note { color: var(--mx-accent); }
+
   /* not yet: frosted over */
   /* locked doors: just a subtle dim, like a real calendar; tapping says "No peeking!" (#42) */
   .door.locked .panel { filter: brightness(.82) saturate(.85); }
@@ -317,7 +330,7 @@
 </main>
 
 <footer class="mx-footer">
-  <p>Tap a door to open.</p>
+  <p id="footer-note">Tap a door to open.</p>
   <a class="mx-link" href="../#privacy" target="_blank" rel="noopener">Your recording <i class="mx-icon mx-icon--out" aria-hidden="true"></i></a>
 </footer>
 
@@ -388,12 +401,19 @@ const params = new URLSearchParams(location.search);
 // Run locally (localhost), it reads your local data/ and media/ instead: the
 // bucket only lets the GitHub Pages site read its data (CORS).
 const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
-const PREVIEW = location.pathname.includes('/pr-preview/') || (LOCAL && params.has('mobile-demo'));
+const DEMO = location.pathname.includes('/pr-preview/') || (LOCAL && params.has('mobile-demo'));
 const BASE = LOCAL ? new URL('./', location.href).href : 'https://storage.googleapis.com/ut-mixtape/advent-2026/';
 const asset = (src) => new URL(src, BASE).href;
 const STORE = 'ut-advent-opened';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// ?preview: also show data/preview.json, entries uploaded but not live yet (#58), so a maintainer
+// can check one before everyone sees it. A preview entry opens whatever the date and wins over a
+// live entry for the same day (to check a fix). Nothing opened in preview mode is remembered.
+const PREVIEWING = !DEMO && params.has('preview');
+const previewDays = new Set();
+const isPreview = (d) => previewDays.has(d);
 
 let data, year, todayDay, opened;
 
@@ -413,7 +433,7 @@ function loadOpened() {
 }
 const saveOpened = () => localStorage.setItem(STORE + year, JSON.stringify([...opened]));
 
-function markOpen(d) { opened.add(d); if (!PREVIEW) saveOpened(); }
+function markOpen(d) { opened.add(d); if (!DEMO && !PREVIEWING) saveOpened(); }
 
 // An earlier version kept pushed-shut doors in a separate list and still counted them as
 // opened. Shutting a door now means "not listened yet", so those days become new again.
@@ -424,10 +444,10 @@ function migrateShut() {
 }
 
 const hasSubmission = (d) => !!data.days[d];
-const isAvailable = (d) => d <= todayDay && hasSubmission(d);
+const isAvailable = (d) => (d <= todayDay || isPreview(d)) && hasSubmission(d);
 
 function doorState(d) {
-  if (d > todayDay) return 'locked';
+  if (d > todayDay && !isPreview(d)) return 'locked';
   if (!hasSubmission(d)) return 'empty';
   return opened.has(d) ? 'opened' : 'ready';
 }
@@ -450,16 +470,16 @@ function render() {
     const [x, y, w, h] = DOORS[d];
     const state = doorState(d);
     const btn = document.createElement('button');
-    btn.className = `door ${state}${d === todayDay && hasSubmission(d) ? ' today' : ''}`;
+    btn.className = `door ${state}${d === todayDay && hasSubmission(d) ? ' today' : ''}${isPreview(d) ? ' preview' : ''}`;
     btn.style.cssText = `--x:${x};--y:${y};--w:${w};--h:${h};${hitPads(d)}`;
     btn.dataset.day = d;
     // what a screen reader says: the title once you've opened it, "today" for today's door, no "tap"
     const title = data.days[d]?.title;
     const label = { locked: `opens on ${d} December`, empty: 'not posted yet', opened: title ? `${title}, opened` : 'opened',
       ready: d === todayDay ? 'today, new' : 'new, not opened yet' }[state];
-    btn.setAttribute('aria-label', `Day ${d}: ${label}`);
+    btn.setAttribute('aria-label', `Day ${d}: ${isPreview(d) ? 'preview, not live yet, ' : ''}${label}`);
     if (state === 'locked' || state === 'empty') btn.setAttribute('aria-disabled', 'true'); // still pressable: it says why in the toast
-    btn.innerHTML = `<span class="hit"></span><span class="inside">${state === 'opened' || state === 'ready' ? insideFor(d) : ''}</span><span class="panel"></span>`;
+    btn.innerHTML = `<span class="hit"></span><span class="inside">${state === 'opened' || state === 'ready' ? insideFor(d) : ''}</span><span class="panel"></span>${isPreview(d) ? '<span class="pv" aria-hidden="true">PREVIEW</span>' : ''}`;
     btn.addEventListener('click', () => onDoor(d, btn));
     cal.appendChild(btn);
   }
@@ -587,6 +607,7 @@ function openSheet(d, fromHistory = false) {
   $('sheet-title').textContent = s.title || `Day ${d}`;
   $('sheet-by').textContent = s.by ? `by ${s.by}` : '';
   $('sheet-date').textContent = new Date(Date.UTC(year, 11, d)).toLocaleDateString('en-IE', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+  if (isPreview(d)) $('sheet-date').insertAdjacentHTML('beforeend', ' <span class="pv-tag">Preview: not live yet</span>');
   $('sheet-body').innerHTML =
     (s.message ? `<p class="message">${linkify(s.message)}</p>` : '') +
     (s.note ? `<blockquote>${linkify(s.note)}</blockquote>` : '') +
@@ -899,10 +920,27 @@ function addAmbient() {
   }
 }
 
+/** ?preview: lay the entries waiting in data/preview.json over the live ones, and say so in the footer. */
+async function loadPreview() {
+  let preview = {};
+  try {
+    const res = await fetch(asset('data/preview.json'), { cache: 'no-cache' });
+    if (res.ok) preview = (await res.json()).days || {};
+  } catch (e) { console.warn('preview.json', e); } // none uploaded: nothing waiting
+  for (const [d, entry] of Object.entries(preview)) { data.days[d] = entry; previewDays.add(+d); }
+  const days = [...previewDays].sort((a, b) => a - b);
+  const note = $('footer-note');
+  note.classList.add('pv-note');
+  note.textContent = days.length
+    ? `Preview mode: day${days.length > 1 ? 's' : ''} ${days.join(', ')} ${days.length > 1 ? 'are' : 'is'} not live yet. Only people with this link see ${days.length > 1 ? 'them' : 'it'}.`
+    : 'Preview mode: nothing is waiting to go live.';
+}
+
 async function init() {
   // The PR preview uses the same calendar and entry sheet with in-memory demo data.
-  const demo = PREVIEW ? await import('./preview.js?v=2') : null;
+  const demo = DEMO ? await import('./preview.js?v=2') : null;
   data = demo ? demo.entries : await (await fetch(asset('data/submissions.json'), { cache: 'no-cache' })).json();
+  if (PREVIEWING) await loadPreview();
   year = data.year;
   $('year').textContent = year;
   todayDay = demo ? demo.today : unlockedUpTo(year);

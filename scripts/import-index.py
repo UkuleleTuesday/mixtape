@@ -12,6 +12,10 @@ extra_links) next to the media files it names.
 Writes site/<challenge>/data/submissions.json and encodes any media missing
 from site/<challenge>/media/ (pass --reencode to redo all). Then upload with
 scripts/upload.sh <challenge>.
+
+With --preview, days that aren't live yet go to data/preview.json instead:
+they only show on the page with ?preview, to check them before
+scripts/publish.py makes them live (issue #58).
 """
 import argparse
 import json
@@ -58,6 +62,8 @@ def main():
     ap.add_argument("folder", type=Path)
     ap.add_argument("challenge")
     ap.add_argument("--reencode", action="store_true", help="re-encode media that already exists")
+    ap.add_argument("--preview", action="store_true",
+                    help="put days that aren't live yet in data/preview.json, to check before publish.py")
     args = ap.parse_args()
 
     index = json.loads((args.folder / "index.json").read_text())
@@ -81,14 +87,24 @@ def main():
             continue
         subprocess.run([str(ROOT / "scripts" / "encode.sh"), str(src), args.challenge, name], check=True)
 
+    data_dir = site / "data"
+    data_dir.mkdir(parents=True, exist_ok=True)
+    live_file = data_dir / "submissions.json"
+    if args.preview:
+        live = set(json.loads(live_file.read_text())["days"]) if live_file.exists() else set()
+        new = {k: v for k, v in days.items() if k not in live}
+        days = {k: v for k, v in days.items() if k in live}
+        (data_dir / "preview.json").write_text(
+            json.dumps({"year": index["year"], "days": new}, ensure_ascii=False, indent=2) + "\n")
+        print(f"wrote site/{args.challenge}/data/preview.json ({len(new)} days: {', '.join(new) or 'none'})")
+
     data = {
         "year": index["year"],
         "title": index.get("calendar", "Ukulele Tuesday Advent Calendar"),
         "source": index.get("source_chat"),
         "days": days,
     }
-    (site / "data").mkdir(parents=True, exist_ok=True)
-    (site / "data" / "submissions.json").write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+    live_file.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
     print(f"wrote site/{args.challenge}/data/submissions.json ({len(days)} days)")
 
 
