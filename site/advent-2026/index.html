@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="assets/thumb.webp" type="image/webp">
 <!-- the painting is a CSS background, found late: fetch it first, it's the biggest thing on screen -->
-<link rel="preload" href="assets/calendar.webp?v=2" as="image" fetchpriority="high">
+<link rel="preload" href="assets/calendar.webp?v=4" as="image" fetchpriority="high">
 <link rel="preload" href="../fonts/silkscreen-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../fonts/jersey15-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../mixtape.css?v=dev">
@@ -16,9 +16,17 @@
 <style>
   /* Advent-only layout and the door mechanics. Colours come from theme.css, everything else from ../mixtape.css. */
   :root { --W: 1086; --H: 1448; /* artwork size in px, door coordinates use this space */ }
-  /* header on top, footer at the bottom, the calendar centred in the height between them */
-  body { overflow-x: hidden; display: flex; flex-direction: column; min-height: 100svh; }
+  /* The street sets the pixel scale for both the sky and the snow underfoot. */
+  body {
+    --street: clamp(340px, calc((100svh - 195px) * var(--W) / var(--H)), 760px);
+    --pixel: calc(var(--street) / 362);
+    --snow: #faf8ff;
+    overflow-x: hidden; display: flex; flex-direction: column; min-height: 100svh;
+    position: relative; isolation: isolate;
+  }
+  #sky { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; image-rendering: pixelated; pointer-events: none; }
   header {
+    flex: 2 0 auto; display: grid; align-content: center; justify-items: center;
     padding: max(26px, env(safe-area-inset-top)) 4px 10px;
     max-width: 760px; margin: 0 auto; text-align: center;
     --mx-title-size: clamp(20px, 6.35vw, 28px);
@@ -42,22 +50,41 @@
     header .mx-title { font-size: 20px; }
   }
 
-  main { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 0 8px; }
   .calendar {
     position: relative; margin: 0 auto;
-    /* On desktop, leave room for the heading and footer. */
-    width: min(100%, 760px, calc((100svh - 195px) * var(--W) / var(--H)));
-    min-width: min(100%, 340px);
+    width: min(100%, var(--street));
     aspect-ratio: var(--W) / var(--H);
-    background: url(assets/calendar.webp?v=2) center / 100% 100% no-repeat;
+    background: url(assets/calendar.webp?v=4) center / 100% 100% no-repeat;
     image-rendering: pixelated;
     /* no frame or shadow: the painting sits straight on the night sky (a fade was tried, #30, and felt smudgy) */
   }
   /* Phones: the painting gets every pixel of width. Let the footer scroll. */
   @media (max-width: 600px), (max-width: 960px) and (max-height: 600px) {
-    main { padding: 0; }
-    .calendar { width: 100%; min-width: 0; flex: none; }
+    body { --street: 100vw; }
   }
+
+  /* The paths meet the painting five rows above its bottom, on a three-pixel grid. */
+  footer.mx-footer {
+    flex: 1 0 auto; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; color: var(--mx-bg);
+    background: var(--snow); font-size: 19px;
+    padding: calc(25 * var(--pixel)) 0 max(9px, env(safe-area-inset-bottom));
+  }
+  footer.mx-footer::before {
+    position: absolute; top: calc(-5 * var(--pixel)); bottom: 0; pointer-events: none;
+    width: min(100%, var(--street)); height: auto; margin: 0; z-index: 2;
+    background: url(assets/snowbank.svg) center top / 100% auto no-repeat;
+  }
+  /* The horizon sits behind the buildings, at the same scale as the foreground. */
+  @media (min-width: 601px) and (min-height: 601px), (min-width: 961px) {
+    footer::after {
+      content: ""; position: absolute; pointer-events: none; inset: calc(-106 * var(--pixel)) 0 0;
+      background: url(assets/foothills.svg) center top / calc(560 * var(--pixel)) auto repeat-x;
+    }
+  }
+  .mx-footer p, .mx-footer a { position: relative; z-index: 3; }
+  .mx-footer .mx-link { color: var(--mx-accent-shadow); }
+  .mx-footer .mx-link:hover { color: var(--mx-secondary); }
 
   /* --- doors --- */
   .door {
@@ -97,7 +124,7 @@
   /* the door panel: a slice of the artwork that swings on its left hinge */
   .door .panel {
     position: absolute; inset: 0;
-    background-image: url(assets/calendar.webp?v=2);
+    background-image: url(assets/calendar.webp?v=4);
     background-size: calc(var(--W) / var(--w) * 100%) calc(var(--H) / var(--h) * 100%);
     background-position:
       calc(var(--x) / (var(--W) - var(--w)) * 100%)
@@ -142,7 +169,7 @@
     display: inline-block; margin-left: 4px; padding: 1px 5px; border-radius: 2px;
     font: 700 11px var(--mx-font-display); color: var(--mx-ink); background: var(--mx-accent);
   }
-  .pv-note { color: var(--mx-accent); }
+  .pv-note { color: var(--mx-secondary); max-width: 46ch; padding: 0 16px; }
 
   /* not yet: frosted over */
   /* locked doors: just a subtle dim, like a real calendar; tapping says "No peeking!" (#42) */
@@ -246,20 +273,6 @@
     left: calc(var(--x) / var(--W) * 100%); top: calc(var(--y) / var(--H) * 100%);
     width: calc(var(--w) / var(--W) * 100%); height: calc(var(--h) / var(--H) * 100%);
   }
-  /* sparkle stars: a pixel plus that glints now and then */
-  .amb.star {
-    opacity: 0; mix-blend-mode: screen; animation: glint 5.5s steps(1) infinite;
-    background:
-      linear-gradient(#fff3c0, #fff3c0) center / 12% 100% no-repeat,
-      linear-gradient(#fff3c0, #fff3c0) center / 100% 12% no-repeat,
-      radial-gradient(circle, rgba(255, 230, 150, .55), transparent 45%);
-  }
-  @keyframes glint {
-    0%, 70%, 100% { opacity: 0; transform: scale(.6); }
-    76% { opacity: .55; transform: scale(.8); }
-    82% { opacity: 1;   transform: scale(1); }
-    88% { opacity: .55; transform: scale(.8); }
-  }
   .amb.smoke canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
   /* the tower clock tells the real time: a cream disc hides the painted hands */
   .amb.clock { border-radius: 50%; background: #fce3b3; }
@@ -298,7 +311,7 @@
   /* tree lights: tiny bulbs twinkling one after another */
   .amb.bulb { mix-blend-mode: screen; border-radius: 50%; background: radial-gradient(circle, #fff 0 18%, var(--c) 35%, transparent 70%); animation: bulb 2.4s steps(1) infinite; animation-delay: var(--d, 0s); opacity: .25; }
   @keyframes bulb { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
-  @media (prefers-reduced-motion: reduce) { .amb.star, .amb.smoke { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .amb.smoke { display: none; } }
 
   /* the data didn't load: a message and a retry button over the painting, where the doors would be */
   .load-error {
@@ -307,13 +320,16 @@
   }
   .load-error p { margin: 0 0 12px; }
 
-  /* ambient: pixel snow */
-  #snow { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
-  header, main, footer { position: relative; z-index: 2; }
+  /* Flakes cross the street, behind the text and out of the hit-testing order. */
+  #snow { position: fixed; inset: 0; pointer-events: none; z-index: 2; }
+  main { position: relative; z-index: 1; }
+  header { position: relative; z-index: 3; }
+  footer { position: relative; }
   @media (prefers-reduced-motion: reduce) { #snow { display: none; } }
 </style>
 </head>
 <body>
+<canvas id="sky" aria-hidden="true"></canvas>
 <canvas id="snow" aria-hidden="true"></canvas>
 
 <header>
@@ -674,6 +690,120 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowRight') step(1);
 });
 
+// The stars and smoke share a three-artwork-pixel grid. Make each sprite once.
+function pixelSprite(colours, ...rows) {
+  const c = document.createElement('canvas'), ctx = c.getContext('2d');
+  c.width = Math.max(...rows.map(row => row.length)); c.height = rows.length;
+  rows.forEach((row, y) => [...row].forEach((pixel, x) => {
+    if (pixel === ' ') return;
+    ctx.fillStyle = colours[pixel]; ctx.fillRect(x, y, 1, 1);
+  }));
+  return c;
+}
+
+// Draw through the middle row, then mirror it. The white centre opens vertically
+// first, spreads into a gold diamond and leaves four little sparks behind.
+function goldStar(...rows) {
+  return pixelSprite(['#fff', '#fff4bd', '#ffcc5e', '#e89242'], ...rows, ...rows.slice(0, -1).reverse());
+}
+const steady = goldStar('   2', '   1', '   1', '2110112');
+const dip = goldStar('  3', '  2', '32123');
+const bud = goldStar('  2', ' 212', '21012');
+const ray = goldStar('   3', '   2', '   1', '   0', '  101', '3210123');
+const flare = goldStar('      3', '      2', '      1', '      1', '     202', '     101', '   2100012', '3211000001123');
+const gleam = goldStar('      2', '      1', '      0', '     101', '    21012', '3211000001123');
+const twinkle = [dip, bud, ray, flare, flare, gleam, gleam, ray, steady, bud];
+const wink = [dip, bud, ray, gleam, ray, bud];
+// [x, y, first frame, animation] in the gaps above the roofs. Leave uneven rests.
+const GLINTS = [
+  [193, 36, 36, twinkle], [385, 30, 0, twinkle], [679, 58, 72, twinkle],
+  [892, 25, 16, wink], [1044, 20, 51, wink],
+];
+
+function drawGlint(ctx, x, y, frames, age) {
+  const star = frames[age] || steady;
+  ctx.drawImage(star, x - (star.width - 1) / 2, y - (star.height - 1) / 2);
+  if (frames === wink || age < 4 || age > 9) return;
+  const d = age - 1;
+  ctx.fillStyle = age < 6 ? '#fff7c0' : age < 8 ? '#ffc25e' : '#9772a0';
+  for (const dx of [-d, d]) {
+    ctx.fillRect(x + dx, y - d, 1, 1);
+    ctx.fillRect(x + dx, y + d, 1, 1);
+  }
+}
+
+function cross(ctx, x, y, arm) {
+  ctx.fillRect(x - arm, y, arm * 2 + 1, 1);
+  ctx.fillRect(x, y - arm, 1, arm * 2 + 1);
+}
+
+let drawStars = () => {};
+function paintSky() {
+  const c = $('sky'), background = document.createElement('canvas');
+  const ctx = background.getContext('2d'), sky = c.getContext('2d');
+  const street = $('calendar').getBoundingClientRect(), scale = street.width / 362;
+  if (!scale) return;
+  const lines = [...document.querySelectorAll('header > *')].map(el => el.getBoundingClientRect());
+  background.width = c.width = Math.round(c.clientWidth / scale);
+  background.height = c.height = Math.round(c.clientHeight / scale);
+  // One sky pixel spans three artwork pixels.
+  const toSky = ([x, y, ...rest]) => [
+    Math.floor(street.left / scale + x / 3),
+    Math.floor((street.top + scrollY) / scale + y / 3),
+    ...rest,
+  ];
+  const glints = GLINTS.map(toSky);
+  const pinpoints = [];
+  const [moonX, moonY] = toSky([117, 57]);
+  // Keep the pattern stable when fonts load. Leave the lettering and crescent clear.
+  let seed = 2026;
+  const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  for (let row = 0; row < c.height; row += 15) {
+    for (let col = 0; col < c.width; col += 15) {
+      const x = col + 2 + Math.floor(random() * 12), y = row + 2 + Math.floor(random() * 12);
+      const type = random(), light = random(), sx = x * scale, sy = y * scale - scrollY;
+      const depth = Math.max(0, (sy - street.top) / street.height);
+      if (light < depth) continue;
+      if (lines.some(r => sx > r.left - 7 && sx < r.right + 7 && sy > r.top - 6 && sy < r.bottom + 9)) continue;
+      if (Math.hypot(x - moonX, y - moonY) < 19) continue;
+      if (glints.some(([gx, gy]) => Math.hypot(x - gx, y - gy) < 10)) continue;
+      ctx.globalAlpha = (1 - depth) * (.7 + light * .3);
+      ctx.fillStyle = type > .96 ? '#ffeb9c' : type < .35 ? '#d3ddff' : '#fff8ed';
+      if (type > .83) {
+        cross(ctx, x, y, type > .96 ? 3 : 2);
+      } else {
+        const size = type < .14 ? 1 : 2;
+        ctx.fillRect(x, y, size, size);
+        if (type < .09 && depth < .55) pinpoints.push({ x, y, depth });
+      }
+    }
+  }
+
+  // Keep the field fixed. Only the five gold stars and a few distant pinpoints change.
+  drawStars = frame => {
+    sky.clearRect(0, 0, c.width, c.height);
+    sky.drawImage(background, 0, 0);
+    for (const [x, y, start, frames] of glints) {
+      const age = frame == null ? -1 : (frame + 89 - start) % 89;
+      drawGlint(sky, x, y, frames, age);
+    }
+    if (frame == null) return;
+    sky.fillStyle = '#c4e6ff';
+    for (const { x, y, depth } of pinpoints) {
+      const age = (frame + x * 7 + y * 13) % (90 + x % 37);
+      if (age > 8) continue;
+      const arm = [1, 1, 2, 2, 3, 2, 2, 1, 1][age];
+      sky.globalAlpha = (1 - depth) * (.15 + arm * .23);
+      cross(sky, x, y, arm);
+    }
+    sky.globalAlpha = 1;
+  };
+  drawStars();
+}
+const skyLayout = new ResizeObserver(paintSky);
+skyLayout.observe(document.body);
+skyLayout.observe(document.querySelector('header'));
+
 // Gentle pixel snow
 function snow() {
   const c = $('snow'), ctx = c.getContext('2d');
@@ -685,12 +815,16 @@ function snow() {
     }));
   };
   size(); addEventListener('resize', size);
+  let last = 0;
   (function tick(t) {
+    const dt = Math.min(t - last, 50) / 1000;
+    last = t;
     if (!$('sheet').open) { // holds still while an entry is open: nothing moves behind what you're reading
       ctx.clearRect(0, 0, c.width, c.height);
-      ctx.fillStyle = 'rgba(255,255,255,.8)';
+      ctx.fillStyle = '#fff';
       for (const f of flakes) {
-        f.y += f.v; f.x += Math.sin(t / 1500 + f.p) * .3;
+        ctx.globalAlpha = f.s === 3 ? .85 : .65;
+        f.y += f.v * 60 * dt; f.x += Math.sin(t / 1500 + f.p) * 18 * dt;
         if (f.y > c.height) { f.y = -4; f.x = Math.random() * c.width; }
         ctx.fillRect(Math.round(f.x), Math.round(f.y), f.s, f.s);
       }
@@ -801,7 +935,6 @@ function addSnowman() {
 
 // Ambient life on the artwork (issue #10): [x, y, w, h] boxes in artwork pixels.
 const AMBIENT = {
-  stars: [[193, 36], [385, 30], [679, 58], [892, 25], [1044, 20]],
   chimneys: [[250, 176, 13], [393, 136, 22], [697, 165, 28], [771, 184, 43]], // x, y at the rim and starting frame
   clock: [543, 210, 27],                // centre and radius of the cream face, inside the ticks
   // light sources: [x, y, glow diameter, strength 0-1, 'soft' for non-lamps]
@@ -815,18 +948,10 @@ const AMBIENT = {
   bulbs: [[530, 482, '#ff5a5a'], [553, 500, '#ffd84a'], [522, 522, '#6ad1ff'], [561, 530, '#ff5a5a'], [541, 548, '#ffd84a'], [549, 466, '#9dff7a'], [533, 538, '#6ad1ff']],
 };
 
-// One smoke pixel spans three artwork pixels. Draw the sprites once and move them in whole pixels.
+// Move the smoke in whole pixels.
 function addSmoke(add) {
   const colours = ['#fff8e6', '#f9e6de', '#cbbde7', '#9187be'];
-  function cel(...rows) {
-    const c = document.createElement('canvas'), ctx = c.getContext('2d');
-    c.width = Math.max(...rows.map(row => row.length)); c.height = rows.length;
-    rows.forEach((row, y) => [...row].forEach((pixel, x) => {
-      if (pixel === ' ') return;
-      ctx.fillStyle = colours[pixel]; ctx.fillRect(x, y, 1, 1);
-    }));
-    return c;
-  }
+  const cel = (...rows) => pixelSprite(colours, ...rows);
   const wisp = cel(' 00', '0011', '0112', ' 12');
   const puff = cel('  000', ' 00111', '0011122', '0111122', ' 11222', '  223');
   const curl = cel('   0000', '  001111', ' 00122112', '000111112', '01101222', ' 111122', '  2223');
@@ -878,18 +1003,24 @@ function addSmoke(add) {
     }
   }
 
+  return frame => plumes.forEach(({ ctx, phase }) => draw(ctx, (frame + phase) % 48));
+}
+
+// Give the stars a little longer on each frame without changing the chimney breeze.
+function animateNight(drawSmoke) {
   const still = matchMedia('(prefers-reduced-motion: reduce)');
-  let frame = 0, timer;
-  function tick() {
-    if ($('sheet').open) return;
-    plumes.forEach(({ ctx, phase }) => draw(ctx, (frame + phase) % 48));
-    frame++;
-  }
+  let smokeFrame = 0, starFrame = 0, smokeTimer, starTimer;
+  const tickSmoke = () => { if (!$('sheet').open) drawSmoke(smokeFrame++); };
+  const tickStars = () => { if (!$('sheet').open) drawStars(starFrame++); };
   function syncMotion() {
-    clearInterval(timer);
-    if (still.matches || document.hidden) return;
-    tick();
-    timer = setInterval(tick, 100);
+    clearInterval(smokeTimer);
+    clearInterval(starTimer);
+    if (still.matches) { drawStars(); return; }
+    if (document.hidden) return;
+    tickSmoke();
+    tickStars();
+    smokeTimer = setInterval(tickSmoke, 100);
+    starTimer = setInterval(tickStars, 125);
   }
   still.addEventListener('change', syncMotion);
   document.addEventListener('visibilitychange', syncMotion);
@@ -904,8 +1035,7 @@ function addAmbient() {
     el.style.cssText = `--x:${x};--y:${y};--w:${w};--h:${h};${style}`;
     el.innerHTML = html; cal.appendChild(el); return el;
   };
-  AMBIENT.stars.forEach(([x, y], i) => add('star', [x - 16, y - 16, 32, 32], '', `animation-delay:${-i * 1.9}s`));
-  addSmoke(add);
+  animateNight(addSmoke(add));
   AMBIENT.glows.forEach(([x, y, size, o, kind], i) => add('glow' + (kind ? ' ' + kind : ''), [x - size / 2, y - size / 2, size, size], '',
     `--o:${o};--t:${(2.6 + (i * 0.7) % 1.9).toFixed(2)}s;--d:${(-i * 0.83).toFixed(2)}s`));
   AMBIENT.bulbs.forEach(([x, y, c], i) => add('bulb', [x - 7, y - 7, 14, 14], '', `--c:${c};--d:${(-i * 0.37).toFixed(2)}s`));
