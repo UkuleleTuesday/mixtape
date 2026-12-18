@@ -579,7 +579,11 @@ function pixelPlayer(card) {
   btn.addEventListener('click', toggle);
   if (audio.tagName === 'VIDEO') {
     // give the screen the video's own shape (see .mx-screen), so portrait videos get no side bands
-    const shape = () => audio.videoWidth && audio.parentElement.style.setProperty('--ar', audio.videoWidth / audio.videoHeight);
+    const shape = () => {
+      if (!audio.videoWidth) return;
+      audio.parentElement.style.setProperty('--ar', audio.videoWidth / audio.videoHeight);
+      audio.parentElement.classList.toggle('portrait', audio.videoHeight > audio.videoWidth);
+    };
     audio.addEventListener('loadedmetadata', shape); shape();
     audio.addEventListener('click', toggle);
     card.querySelector('.mx-bigplay').addEventListener('click', toggle);
@@ -611,11 +615,13 @@ function openSheet(d, fromHistory = false) {
   $('sheet-by').textContent = s.by ? `by ${s.by}` : '';
   $('sheet-date').textContent = new Date(Date.UTC(year, 11, d)).toLocaleDateString('en-IE', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
   if (isPreview(d)) $('sheet-date').insertAdjacentHTML('beforeend', ' <span class="pv-tag">Preview: not live yet</span>');
+  // the recording first, like a video page: it's what people come for. The posts read
+  // like its description underneath: the organiser's intro, then the performer's own words.
   $('sheet-body').innerHTML =
-    (s.message ? `<p class="message">${linkify(s.message)}</p>` : '') +
-    (s.note ? `<blockquote>${linkify(s.note)}</blockquote>` : '') +
     (s.media || []).map((m) => mediaHtml(m, s.cover, s.title || `Day ${d}`)).join('') +
-    (s.links?.length ? `<p class="links">${s.links.map((l) => `<a href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)}<i class="mx-icon mx-icon--out" aria-hidden="true"></i></a>`).join(' · ')}</p>` : '');
+    (s.links?.length ? `<p class="links">${s.links.map((l) => `<a href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)}<i class="mx-icon mx-icon--out" aria-hidden="true"></i></a>`).join(' · ')}</p>` : '') +
+    (s.message ? `<p class="message">${linkify(s.message)}</p>` : '') +
+    (s.note ? `<blockquote>${linkify(s.note)}</blockquote>` : '');
   $('sheet-body').scrollTop = 0;
   $('sheet-body').querySelectorAll('.media-card').forEach(pixelPlayer);
   $('sheet-body').querySelectorAll('audio, video').forEach((el) => {
