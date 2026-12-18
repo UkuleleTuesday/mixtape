@@ -33,13 +33,15 @@ export async function makeFriends(canvas, pixelSprite) {
   const hop = [10, 10, 12, 12, 12, 13];
   const toss = [10, 10, 11, 12, 12, 11, 13, 13, 15, 15, 1];
   const catchBall = [14, 14, 13, 10, 14, 14, 1, 3, 15];
-  function player(hare, t, resting) {
+  function player(hare, t, held) {
     const home = hare ? 28 : 33;
     const start = walks.find(s => t >= s && t < s + 12);
     let pose, lift = 0, turn = false;
     let x = (t >= 12 && t < 37) || (t >= 95 && t < 111) ? 54 : home;
-    if (resting !== undefined) {
-      pose = resting;
+    if (held) {
+      pose = held.pose;
+      x = held.x ?? x;
+      lift = held.lift ?? 0;
     } else if (start !== undefined) {
       const step = t - start;
       turn = start === 37 || start === 111;
@@ -71,7 +73,7 @@ export async function makeFriends(canvas, pixelSprite) {
     ctx.restore();
     powder(54, t - 20);
     powder(54, t - 97);
-    if (hare && pose === 13 && start !== undefined) powder(x, 1);
+    if (hare && pose === 13 && (start !== undefined || held)) powder(x, 1);
   }
 
   function snowball(t) {
@@ -108,20 +110,28 @@ export async function makeFriends(canvas, pixelSprite) {
     return f >= p.at ? p.poses[f - p.at] : [0, 0, 1, 1, 0, 0, 2, 0][Math.floor((f + p.shift) / 3) % 8];
   }
 
-  // A pass waits for a rest of this many seconds, and for the reader to leave the page alone.
+  // Each comes in from beyond its edge: the fox trots, and the hare follows in five bounds.
+  function arrival(hare, f) {
+    if (!hare) return f < 35 ? { pose: 4 + f % 6, x: Math.round(f * 66 / 35) - 33 } : undefined;
+    const step = Math.max(0, f - 6), s = step % 6;
+    if (step >= 30) return;
+    return { pose: hop[s], x: 13 * Math.floor(step / 6) + [0, 0, 3, 7, 11, 13][s] - 37, lift: [0, 0, 4, 7, 5, 0][s] };
+  }
+
+  // They stay away until the reader leaves the page alone. A pass waits for a rest of this many seconds, and for the reader to leave the page alone.
   const FIRST_REST = [6, 10], REST = [10, 25], QUIET = 8;
   let quietSince = performance.now();
   for (const type of ['scroll', 'wheel', 'pointermove', 'pointerdown', 'touchstart', 'keydown']) {
     addEventListener(type, () => { quietSince = performance.now(); }, { capture: true, passive: true });
   }
-  let playing = false, rested = 0, restFor, fidgets;
-  function rest([shortest, longest]) {
+  let away = true, arriving = false, playing = false, rested = 0, restFor, fidgets;
+  function rest([shortest, longest], entering = false) {
+    arriving = entering;
     playing = false;
     rested = 0;
     restFor = (shortest + Math.random() * (longest - shortest)) * 10;
     fidgets = [fidget(0), fidget(12)];
   }
-  rest(FIRST_REST);
 
   // Advance only on screen. Each pass ends with both at home and the ball by the next thrower.
   // Interpolate the snowball between the animals' poses.
@@ -130,7 +140,10 @@ export async function makeFriends(canvas, pixelSprite) {
   return function draw(dt) {
     const still = dt === undefined;
     if (!still && !visible) return;
-    if (!still && !playing) {
+    if (!still && away) {
+      away = performance.now() - quietSince < QUIET * 1000;
+      if (!away) rest(FIRST_REST, true);
+    } else if (!still && !playing) {
       rested += dt * 10;
       playing = rested >= restFor && performance.now() - quietSince >= QUIET * 1000;
     } else if (!still) {
@@ -145,14 +158,15 @@ export async function makeFriends(canvas, pixelSprite) {
     const key = playing ? frame : -1 - beat;
     if (!still && last === key && (!playing || pass < 15 || pass >= 45)) return;
     last = still ? null : key;
-    const resting = !still && !playing;
+    const hold = hare => still || playing ? undefined
+      : (arriving && arrival(hare, beat)) || { pose: restPose(beat, fidgets[+hare]) };
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    player(false, still ? 12 : frame, resting ? restPose(beat, fidgets[0]) : undefined);
+    if (still || !away) player(false, still ? 12 : frame, hold(false));
     ctx.save();
     ctx.translate(canvas.width, 0);
     ctx.scale(-1, 1);
-    player(true, still ? 105 : (frame + 64) % 128, resting ? restPose(beat, fidgets[1]) : undefined);
+    if (still || !away) player(true, still ? 105 : (frame + 64) % 128, hold(true));
     if (!still && frame >= 64) snowball(pass);
     ctx.restore();
     if (still || frame < 64) snowball(still ? 0 : pass);
