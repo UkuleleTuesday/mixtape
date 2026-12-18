@@ -159,7 +159,7 @@ mixtape's look.
 
   | Token | Value | Name |
   | --- | --- | --- |
-  | `--mx-bg`, `--mx-bg-2` | `#02144b` | midnight sky (the artwork's sky, flat, so the painting has no visible edge) |
+  | `--mx-bg`, `--mx-bg-2` | `#02144b` | midnight sky behind the heading and street |
   | `--mx-text`, `--mx-paper` | `#fbefd2` | snow |
   | `--mx-ink` | `#1b1410` | chimney soot |
   | `--mx-accent` | `#f6c453` | fairy-light gold |
@@ -167,8 +167,11 @@ mixtape's look.
   | `--mx-primary` | `#1f4d2b` | holly green |
   | `--mx-secondary` | `#9e1b22` | berry red |
 
-- **Artwork.** `assets/calendar.webp` (1086×1448), Jérémie's prototype. Door
-  positions are measured onto it in `DOORS`. The card thumbnail
+- **Artwork.** `assets/calendar.webp` (1086×1448), Jérémie's prototype. Keep
+  the sky above the mountains and rooftops transparent, including the space
+  inside the crescent moon. Draw the stars in `paintSky()` so the same pattern
+  continues from the heading to the skyline. Five gold stars glint in the
+  gaps above the roofs. Door positions are measured in `DOORS`. The card thumbnail
   (`assets/thumb.webp`) is door 24, the big double door with wreaths.
 - **Heading and footer.** Gold pixel stars frame the Ukulele Tuesday name
   and year above the larger Advent Calendar title. Continue the night sky
