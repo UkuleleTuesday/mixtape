@@ -28,8 +28,8 @@ site/
     data/preview.json        entries uploaded but not live yet (same)
     media/                   recordings (git-ignored, live in the bucket)
 scripts/
-  mixtape                    put or replace a day's entry, publish it, encode (uv script)
-  upload.sh                  upload a challenge's whole data/ and media/ to the bucket
+  mixtape                    put, publish and encode entries (uv script)
+  upload.sh                  bulk upload of data/ and media/ (overwrites)
 ```
 
 A new challenge is a new folder under `site/` with its own `theme.css`, plus a
@@ -54,11 +54,8 @@ In the bucket it lives under `gs://ut-mixtape/<challenge>/`.
 
 ## Tests
 
-`tests/mixtape/` tests `scripts/mixtape` end to end, as it's really run, in a
-throwaway copy of the repo against a fake bucket (no Google Cloud access
-needed). Run them with `uvx pytest tests/mixtape` (needs uv and ffmpeg).
-`.github/workflows/tests.yml` runs them on every PR and push to main that
-touches `scripts/` or the tests.
+`uvx pytest tests/mixtape` (needs uv, ffmpeg): `scripts/mixtape` end to end
+against a fake bucket. CI runs them on changes to `scripts/` or the tests.
 
 ## Lighthouse
 
@@ -71,11 +68,8 @@ made-up entries from `tests/lighthouse/`, since real submissions aren't in git.
 ## Deploying
 
 - **Pages:** pushing `site/` to `main` runs `.github/workflows/pages.yml`.
-- **Submissions:** `scripts/mixtape` (below), with gcloud signed in to an
-  account that can write to the bucket (e.g. your ukuleletuesday.ie account).
-  `scripts/upload.sh advent-2026` uploads your whole local `data/` and
-  `media/`, overwriting the bucket's: fetch the live data first, or you'll
-  undo other people's changes:
+- **Submissions:** `scripts/mixtape` (below). `scripts/upload.sh advent-2026`
+  overwrites the bucket's `data/` and `media/` with yours, so fetch first:
   `gcloud storage rsync gs://ut-mixtape/advent-2026/data site/advent-2026/data`
 
 ## Run it locally
@@ -94,49 +88,30 @@ Advent URL flags: `?preview` (also show entries not live yet, see below),
 
 ## Putting or replacing a day's entry
 
-This is the flow for adding a day, or replacing one, with `scripts/mixtape`.
-You need [uv](https://docs.astral.sh/uv/) (it fetches the script's Python
-dependencies by itself), ffmpeg, and gcloud signed in with write access to
-the bucket (`gcloud auth login` with your ukuleletuesday.ie account).
-`scripts/mixtape --help` lists the commands, and `--help` after one explains
-it.
+Needs [uv](https://docs.astral.sh/uv/), ffmpeg, and gcloud signed in with
+bucket write access (`gcloud auth login`, ukuleletuesday.ie account).
 
-1. **Put it in preview.** Give the recording (the file from WhatsApp) or a
-   YouTube link, and the words to show, copied word for word:
+```sh
+scripts/mixtape put advent-2026 19 "<file or YouTube link>" \
+  --title "Song title" --by "Performer(s)" \
+  --message "The organiser's post" --note "The performer's message"
+# check: https://ukuleletuesday.github.io/mixtape/advent-2026/?preview#day-19
+scripts/mixtape publish advent-2026 19
+```
 
-   ```sh
-   scripts/mixtape put advent-2026 19 "<file or YouTube link>" \
-     --title "Song title" --by "Performer(s)" \
-     --message "The organiser's post" --note "The performer's message"
-   ```
-
-   No title? Use the performer's name as `--title` and leave out `--by`.
-   `--note` is optional. `--link URL` adds another place to hear it. `--cover`
-   generates a pixel-art cover (see Covers). It's optional: if it fails, the
-   entry goes up without one.
-
-2. **Check it** on your phone, after a minute:
-   <https://ukuleletuesday.github.io/mixtape/advent-2026/?preview#day-19>.
-   Without `?preview` nobody sees it yet. To fix something, run `put` again:
-   it replaces that day's preview.
-
-3. **Make it live:** `scripts/mixtape publish advent-2026 19`. It can go live
-   early: the door still only opens on its own day.
-
-`put` always fetches the bucket's data first and uploads only what it changed,
-so it never overwrites anyone else's changes. Replacing an entry? It prints
-the old entry's files that nothing uses any more, with the command to delete
-them (for opt-outs). `put --live` skips the preview. No commit needed: data
-and media only live in the bucket.
+- No title: use the performer's name as `--title`, no `--by`. `--note`,
+  `--link URL` and `--cover` are optional; a failed cover doesn't block.
+- `put` again replaces that day's preview. `put --live` skips the preview.
+- Published early, a door still opens only on its day.
+- Both commands fetch the bucket's data first and upload only what changed.
+- Replacing an entry prints its unused files and the command to delete them.
+- `scripts/mixtape --help` for the rest. No commit needed.
 
 ### Preview mode
 
-Everyone sees the calendar as before. With `?preview` in the page's address,
-it also shows the entries in `data/preview.json`: each has a PREVIEW tag on
-its door and in its header, and opens whatever the date. A preview entry for
-a day that's already live replaces it there, so a fix can be checked too.
-Nothing you open in preview mode is remembered as opened. `preview.json` is as
-private as `submissions.json`: not listed, but anyone with the flag can see it.
+`?preview` also shows `data/preview.json`: tagged PREVIEW, open whatever the
+date, and replacing the live entry for their day. Nothing opened is
+remembered. Unlisted, but anyone with the flag can see it.
 
 ### Entry format (editing by hand)
 
@@ -160,8 +135,7 @@ private as `submissions.json`: not listed, but anyone with the flag can see it.
 }
 ```
 
-Fetch the live data before editing, and see the warning about `upload.sh`
-under Deploying.
+Fetch the live data first (see Deploying).
 
 ## Importing from a collection index (Advent)
 
@@ -177,8 +151,7 @@ scripts/upload.sh advent-2026
 `index.json` is the source of truth: the page shows its announcements and
 performer messages word for word.
 
-With `--preview`, the days that aren't live yet go to `preview.json`, to
-check before `scripts/mixtape publish` makes them live.
+`--preview` puts days that aren't live yet in `preview.json`.
 
 ## Covers
 

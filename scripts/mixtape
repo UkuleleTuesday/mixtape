@@ -3,16 +3,7 @@
 # requires-python = ">=3.10"
 # dependencies = ["typer>=0.12"]
 # ///
-"""The `mixtape` command: put or replace a day's entry, then make it live (#63).
-
-    scripts/mixtape put advent-2026 19 "<recording or YouTube link>" \\
-        --title "Song title" --by "Performer(s)" \\
-        --message "The organiser's post" --note "The performer's message"
-    # check it: https://ukuleletuesday.github.io/mixtape/advent-2026/?preview#day-19
-    scripts/mixtape publish advent-2026 19
-
-Needs gcloud signed in with write access to gs://ut-mixtape, and ffmpeg.
-"""
+"""Put, publish and encode challenge entries. Usage: README.md, or --help."""
 import hashlib
 import json
 import re
@@ -29,7 +20,7 @@ LIVE, PREVIEW = "submissions.json", "preview.json"
 YOUTUBE = re.compile(r"^https?://(www\.|m\.)?(youtube\.com|youtu\.be)/")
 
 app = typer.Typer(
-    help="Tools for the UT Mixtape challenge pages: put a day's entry in preview, check it, make it live.",
+    help="Put a day's entry in preview, check it with ?preview, publish it.",
     no_args_is_help=True,
     add_completion=False,
     rich_markup_mode=None,
@@ -148,15 +139,10 @@ def put(
     message: Annotated[Optional[str], typer.Option(help="The organiser's post, word for word.")] = None,
     note: Annotated[Optional[str], typer.Option(help="The performer's message, word for word.")] = None,
     link: Annotated[Optional[list[str]], typer.Option(metavar="URL", help="Another place to hear it. Repeat for more.")] = None,
-    cover: Annotated[bool, typer.Option(help="Generate a pixel-art cover with Gemini (audio only). "
-                                             "Optional: if it fails, the entry goes up without one.")] = False,
+    cover: Annotated[bool, typer.Option(help="Generate a cover with Gemini (audio). Failure doesn't block.")] = False,
     live: Annotated[bool, typer.Option(help="Make it live straight away, without a preview.")] = False,
 ):
-    """Put or replace a day's entry: in preview, to check with ?preview, unless --live.
-
-    Fetches the bucket's data first and uploads only what changed, so nothing
-    else is overwritten. A live door still only opens on its own day.
-    """
+    """Put or replace a day's entry, in preview unless --live. Uploads only what changed."""
     if not YOUTUBE.match(source) and not Path(source).is_file():
         fail(f"not a file or a YouTube link: {source}")
     data_dir = fetch_data(challenge)
@@ -212,11 +198,7 @@ def encode(
     challenge: Annotated[str, typer.Argument(help="The challenge, e.g. advent-2026.")],
     name: Annotated[str, typer.Argument(help="The file name to give it, without extension, e.g. day15.")],
 ):
-    """Re-encode a recording for the web, without touching any entry (`put` does this for you).
-
-    Video becomes site/<challenge>/media/<name>.mp4 (H.264, at most 720p) plus
-    a <name>.jpg poster; audio becomes <name>.m4a (AAC 128k).
-    """
+    """Encode a recording for the web, without touching any entry (put does this)."""
     encode_media(source, challenge, name)
 
 
