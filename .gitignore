@@ -2,3 +2,7 @@
 # this repo is public. Upload them with scripts/upload.sh.
 site/*/data/
 site/*/media/
+
+# test runs
+__pycache__/
+.pytest_cache/

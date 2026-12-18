@@ -52,6 +52,14 @@ In the bucket it lives under `gs://ut-mixtape/<challenge>/`.
   entry's title and messages only (never the recording). Under Vertex AI's
   terms Google doesn't train on what we send; the home page tells performers.
 
+## Tests
+
+`tests/mixtape/` tests `scripts/mixtape` end to end, as it's really run, in a
+throwaway copy of the repo against a fake bucket (no Google Cloud access
+needed). Run them with `uvx pytest tests/mixtape` (needs uv and ffmpeg).
+`.github/workflows/tests.yml` runs them on every PR and push to main that
+touches `scripts/` or the tests.
+
 ## Lighthouse
 
 `.github/workflows/lighthouse.yml` audits the home, Advent and design pages
