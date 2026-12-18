@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="assets/thumb.webp" type="image/webp">
 <!-- the painting is a CSS background, found late: fetch it first, it's the biggest thing on screen -->
-<link rel="preload" href="assets/calendar.webp?v=2" as="image" fetchpriority="high">
+<link rel="preload" href="assets/calendar.webp?v=3" as="image" fetchpriority="high">
 <link rel="preload" href="../fonts/silkscreen-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../fonts/jersey15-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../mixtape.css?v=dev">
@@ -54,7 +54,7 @@
     position: relative; margin: 0 auto;
     width: min(100%, var(--street));
     aspect-ratio: var(--W) / var(--H);
-    background: url(assets/calendar.webp?v=2) center / 100% 100% no-repeat;
+    background: url(assets/calendar.webp?v=3) center / 100% 100% no-repeat;
     image-rendering: pixelated;
     /* no frame or shadow: the painting sits straight on the night sky (a fade was tried, #30, and felt smudgy) */
   }
@@ -124,7 +124,7 @@
   /* the door panel: a slice of the artwork that swings on its left hinge */
   .door .panel {
     position: absolute; inset: 0;
-    background-image: url(assets/calendar.webp?v=2);
+    background-image: url(assets/calendar.webp?v=3);
     background-size: calc(var(--W) / var(--w) * 100%) calc(var(--H) / var(--h) * 100%);
     background-position:
       calc(var(--x) / (var(--W) - var(--w)) * 100%)
