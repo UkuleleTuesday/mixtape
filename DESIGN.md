@@ -209,7 +209,10 @@ mixtape's look.
 - **Snowbank.** A fox cub and a hare play catch on either side of the footer.
   Keep the snowball above the lettering as it crosses the path. Their sprite
   sheet uses the same pixel grid as the stars and smoke. Leave the layout and
-  tap targets alone. Pause play while an entry is open or the footer is out
+  tap targets alone. Between throws they rest at home and fidget. Wait 6–10
+  seconds after the footer comes into view before the first throw, then
+  10–25 seconds after each catch. Throw only once nobody has scrolled,
+  touched or typed for 8 seconds. Pause play while an entry is open or the footer is out
   of view. With reduced motion, show the pair resting by the ball. Leave
   the snowbank clear for the organiser's longer preview notice.
 - **Voice.** "No peeking!", "Day 20 hasn't been posted yet. Check back soon!" The page shows
