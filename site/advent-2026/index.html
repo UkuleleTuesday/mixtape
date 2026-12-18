@@ -226,22 +226,7 @@
     82% { opacity: 1;   transform: scale(1); }
     88% { opacity: .55; transform: scale(.8); }
   }
-  /* Each puff grows from the chimney until the next one starts, then drifts away. */
-  .amb.smoke i {
-    position: absolute; left: 0; bottom: 0; width: 100%; aspect-ratio: 1;
-    transform-origin: center bottom; animation: puff 6s infinite;
-    background: var(--mx-paper);
-    clip-path: polygon(20% 0, 70% 0, 70% 10%, 90% 10%, 90% 40%, 100% 40%, 100% 70%,
-      80% 70%, 80% 90%, 70% 90%, 70% 100%, 30% 100%, 30% 90%, 10% 90%, 10% 60%,
-      0 60%, 0 30%, 10% 30%, 10% 10%, 20% 10%);
-  }
-  @keyframes puff {
-    0%   { opacity: .6;  transform: translate(0, 0) scale(.4); animation-timing-function: steps(4); }
-    18%  { opacity: .85; transform: translate(0, 0) scale(.65); animation-timing-function: steps(8); }
-    50%  { opacity: .75; transform: translate(30%, -85%) scale(.9); animation-timing-function: steps(6); }
-    75%  { opacity: .45; transform: translate(115%, -155%) scale(1); animation-timing-function: steps(7); }
-    100% { opacity: 0;   transform: translate(160%, -245%) scale(1.15); }
-  }
+  .amb.smoke canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
   /* the tower clock tells the real time: a cream disc hides the painted hands */
   .amb.clock { border-radius: 50%; background: #fce3b3; }
   .amb.clock i {
@@ -758,7 +743,7 @@ function addSnowman() {
 // Ambient life on the artwork (issue #10): [x, y, w, h] boxes in artwork pixels.
 const AMBIENT = {
   stars: [[193, 36], [385, 30], [679, 58], [892, 25], [1044, 20]],
-  chimneys: [[250, 176], [393, 136], [697, 165], [771, 184]], // centre of each snowy rim
+  chimneys: [[250, 176, 13], [393, 136, 22], [697, 165, 28], [771, 184, 43]], // x, y at the rim and starting frame
   clock: [543, 210, 27],                // centre and radius of the cream face, inside the ticks
   // light sources: [x, y, glow diameter, strength 0-1, 'soft' for non-lamps]
   glows: [
@@ -770,6 +755,88 @@ const AMBIENT = {
   ],
   bulbs: [[530, 482, '#ff5a5a'], [553, 500, '#ffd84a'], [522, 522, '#6ad1ff'], [561, 530, '#ff5a5a'], [541, 548, '#ffd84a'], [549, 466, '#9dff7a'], [533, 538, '#6ad1ff']],
 };
+
+// One smoke pixel spans three artwork pixels. Draw the sprites once and move them in whole pixels.
+function addSmoke(add) {
+  const colours = ['#fff8e6', '#f9e6de', '#cbbde7', '#9187be'];
+  function cel(...rows) {
+    const c = document.createElement('canvas'), ctx = c.getContext('2d');
+    c.width = Math.max(...rows.map(row => row.length)); c.height = rows.length;
+    rows.forEach((row, y) => [...row].forEach((pixel, x) => {
+      if (pixel === ' ') return;
+      ctx.fillStyle = colours[pixel]; ctx.fillRect(x, y, 1, 1);
+    }));
+    return c;
+  }
+  const wisp = cel(' 00', '0011', '0112', ' 12');
+  const puff = cel('  000', ' 00111', '0011122', '0111122', ' 11222', '  223');
+  const curl = cel('   0000', '  001111', ' 00122112', '000111112', '01101222', ' 111122', '  2223');
+  const cloud = cel(
+    '    0000',
+    '  0001111',
+    ' 0011221100',
+    '001121111012',
+    '011122221112',
+    ' 1111111122',
+    '  22112223',
+    '    2223');
+
+  const plumes = AMBIENT.chimneys.map(([x, y, phase]) => {
+    const el = add('smoke', [x - 24, y - 120, 96, 120], '<canvas width="32" height="40"></canvas>');
+    return { ctx: el.firstChild.getContext('2d'), phase };
+  });
+
+  function draw(ctx, t) {
+    ctx.clearRect(0, 0, 32, 40);
+    // Both the rising column and loose puffs follow the same breeze, anchored at x = 8 on the rim.
+    const breeze = t * Math.PI / 24;
+    function drift(h) {
+      const sway = Math.min(h / 3.5, 2.25) * Math.sin(breeze - h / 3);
+      return Math.round(8 + h * .32 + h * h / 290 + sway);
+    }
+    function stamp(sprite, x, h, opacity) {
+      ctx.globalAlpha = opacity;
+      ctx.drawImage(sprite, Math.round(x - sprite.width / 2), 40 - Math.round(h + sprite.height / 2));
+    }
+    for (let h = 0; h < 23; h++) {
+      const x = drift(h);
+      const width = h < 3 ? 4 : 5 + Math.round(Math.sin(h * .65 - 4 * breeze));
+      ctx.globalAlpha = Math.min(.95, (23 - h) / 16);
+      ctx.fillStyle = colours[2]; ctx.fillRect(x - 2, 39 - h, width, 1);
+      ctx.fillStyle = colours[0]; ctx.fillRect(x - 2, 39 - h, width - 2, 1);
+    }
+    // Release a curl every 1.2 seconds. Each billow breaks into smaller wisps as it fades.
+    for (let age = t % 12; age < 38; age += 12) {
+      const h = 2 + age * .55 + age * age / 125;
+      const x = drift(h);
+      if (age < 17) stamp(age < 4 ? wisp : age < 10 ? puff : curl, x, h, .95);
+      else if (age < 32) stamp(cloud, x, h, (32 - age) / 17);
+      if (age >= 25) {
+        const fade = Math.sin((age - 25) * Math.PI / 13);
+        stamp(puff, x + 2, h + 1, fade * .25);
+        stamp(wisp, x - 5, h - 2, fade * .32);
+      }
+    }
+  }
+
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  let frame = 0, timer;
+  function tick() {
+    if ($('sheet').open) return;
+    plumes.forEach(({ ctx, phase }) => draw(ctx, (frame + phase) % 48));
+    frame++;
+  }
+  function syncMotion() {
+    clearInterval(timer);
+    if (still.matches || document.hidden) return;
+    tick();
+    timer = setInterval(tick, 100);
+  }
+  still.addEventListener('change', syncMotion);
+  document.addEventListener('visibilitychange', syncMotion);
+  syncMotion();
+}
+
 function addAmbient() {
   const cal = $('calendar');
   const add = (cls, [x, y, w, h], html = '', style = '') => {
@@ -779,11 +846,7 @@ function addAmbient() {
     el.innerHTML = html; cal.appendChild(el); return el;
   };
   AMBIENT.stars.forEach(([x, y], i) => add('star', [x - 16, y - 16, 32, 32], '', `animation-delay:${-i * 1.9}s`));
-  AMBIENT.chimneys.forEach(([x, y], i) => {
-    // One puff per second, already in flight and out of step with the other chimneys.
-    const puffs = Array.from({ length: 6 }, (_, j) => `<i style="animation-delay:-${j + i * .25}s"></i>`);
-    add('smoke', [x - 12, y - 80, 24, 80], puffs.join(''));
-  });
+  addSmoke(add);
   AMBIENT.glows.forEach(([x, y, size, o, kind], i) => add('glow' + (kind ? ' ' + kind : ''), [x - size / 2, y - size / 2, size, size], '',
     `--o:${o};--t:${(2.6 + (i * 0.7) % 1.9).toFixed(2)}s;--d:${(-i * 0.83).toFixed(2)}s`));
   AMBIENT.bulbs.forEach(([x, y, c], i) => add('bulb', [x - 7, y - 7, 14, 14], '', `--c:${c};--d:${(-i * 0.37).toFixed(2)}s`));
