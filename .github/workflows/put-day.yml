@@ -14,7 +14,7 @@ on:
         type: number
         required: true
       source:
-        description: Recording link (Drive, Dropbox, download or YouTube)
+        description: 'Recording link, shared as "Anyone with the link" (Drive, Dropbox, download or YouTube)'
         required: true
       title:
         description: Title (the performer's name if there's no title)
