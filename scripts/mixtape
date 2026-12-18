@@ -139,7 +139,7 @@ def download(url, folder):
     try:
         with urllib.request.urlopen(req, timeout=120) as res:
             if res.headers.get_content_type() == "text/html":
-                fail(f"{url} gives a web page, not a file. Is it shared with anyone who has the link?")
+                fail(f"{url} gives a web page, not a file: share it as 'Anyone with the link', not with specific people.")
             path = Path(folder) / "recording"
             path.write_bytes(res.read())
     except OSError as err:

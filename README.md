@@ -110,8 +110,9 @@ scripts/mixtape publish advent-2026 19
 ### From any device
 
 In GitHub: Actions > **Put a day** > Run workflow, then **Publish days**. Same
-commands, run by GitHub. The recording must be a link (Drive or Dropbox shared
-with anyone who has the link, a direct download, or YouTube).
+commands, run by GitHub. The recording must be a link that opens without
+signing in: share it as **"Anyone with the link"**, not with specific people
+(Drive, Dropbox, any direct download), or use a YouTube link.
 
 ### Preview mode
 
