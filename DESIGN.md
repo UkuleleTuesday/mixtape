@@ -170,8 +170,8 @@ mixtape's look.
 - **Artwork.** `assets/calendar.webp` (1086×1448), Jérémie's prototype. Keep
   the sky above the mountains and rooftops transparent, including the space
   inside the crescent moon. Draw the stars in `paintSky()` so the same pattern
-  continues from the heading to the skyline. Five gold stars glint in the
-  gaps above the roofs. Door positions are measured in `DOORS`. The card thumbnail
+  continues from the heading to the skyline. Door positions are measured
+  in `DOORS`. The card thumbnail
   (`assets/thumb.webp`) is door 24, the big double door with wreaths.
 - **Heading and footer.** Gold pixel stars frame the Ukulele Tuesday name
   and year above the larger Advent Calendar title. Continue the night sky
@@ -197,8 +197,12 @@ mixtape's look.
 - **On phones**, give Play a 56 px square, put the time beside the audio label
   and leave the row below for seeking. Close is 46 px square and Prev and
   Next are at least 48 px tall. Closing the entry stops playback.
-- **Ambient.** Square flakes drift in front of the rooftops and doors,
-  behind the text. Keep the sky and ground visible with reduced motion.
+- **Ambient.** Five gold stars take turns above the roofs. Three flare and
+  shed four tiny sparks. Two give a shorter wink. A few faint blue stars
+  twinkle around the heading. Draw the stars and chimney smoke on the same
+  pixel grid at ten frames per second. Pause both while an entry is open.
+  Square flakes drift in front of the rooftops and doors, behind the text.
+  With reduced motion, keep the stars steady and the snowy ground visible.
 - **Voice.** "No peeking!", "Day 20 hasn't been posted yet. Check back soon!" The page shows
   the organiser's announcements and the performers' notes word for word.
 
