@@ -476,8 +476,7 @@ function insideFor(d) {
     (first.type === 'youtube' ? `https://i.ytimg.com/vi/${youtubeId(first.src)}/mqdefault.jpg` : null);
   const video = first.type === 'video' || first.type === 'youtube';
   const icon = { audio: 'note', video: 'play', youtube: 'play', image: 'star' }[first.type] || 'star';
-  // a cover is the entry's own picture: show it whole, without the media icon on top.
-  // A video's still frame says "video" by itself: no play icon on it, as the door isn't a player.
+  // a cover is the entry's own picture: show it whole, without the media icon on top
   const showIcon = !s.cover && !(video && thumb);
   return `${thumb ? `<img${s.cover ? ' class="cover"' : ''} src="${esc(thumb)}" alt="" loading="lazy">` : ''}${showIcon ? `<i class="mx-icon mx-icon--${icon}"></i>` : ''}`;
 }
