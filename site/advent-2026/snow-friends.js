@@ -33,12 +33,14 @@ export async function makeFriends(canvas, pixelSprite) {
   const hop = [10, 10, 12, 12, 12, 13];
   const toss = [10, 10, 11, 12, 12, 11, 13, 13, 15, 15, 1];
   const catchBall = [14, 14, 13, 10, 14, 14, 1, 3, 15];
-  function player(hare, t) {
+  function player(hare, t, resting) {
     const home = hare ? 28 : 33;
     const start = walks.find(s => t >= s && t < s + 12);
     let pose, lift = 0, turn = false;
     let x = (t >= 12 && t < 37) || (t >= 95 && t < 111) ? 54 : home;
-    if (start !== undefined) {
+    if (resting !== undefined) {
+      pose = resting;
+    } else if (start !== undefined) {
       const step = t - start;
       turn = start === 37 || start === 111;
       const progress = hare ? [0, 0, 3, 7, 11, 13, 13, 13, 16, 20, 24, 26][step] : Math.round(step * 21 / 11);
@@ -94,23 +96,63 @@ export async function makeFriends(canvas, pixelSprite) {
     ctx.drawImage(ball, x - 5, Math.round(y) - 5);
   }
 
-  // Advance only on screen. Interpolate the snowball between the animals' poses.
-  let visible = false, time = 0, last = -1;
+  // Between passes both wait at home, breathing, with the odd ear flick or glance out.
+  function fidget(shift) {
+    return { shift, at: 30 + Math.floor(Math.random() * 50), poses: [] };
+  }
+  function restPose(f, p) {
+    if (f >= p.at + p.poses.length) {
+      p.at = f + 30 + Math.floor(Math.random() * 50);
+      p.poses = Math.random() < .5 ? [3] : [16, 17, 17, 17, 17, 17, 17, 16];
+    }
+    return f >= p.at ? p.poses[f - p.at] : [0, 0, 1, 1, 0, 0, 2, 0][Math.floor((f + p.shift) / 3) % 8];
+  }
+
+  // A pass waits for a rest of this many seconds, and for the reader to leave the page alone.
+  const FIRST_REST = [6, 10], REST = [10, 25], QUIET = 8;
+  let quietSince = performance.now();
+  for (const type of ['scroll', 'wheel', 'pointermove', 'pointerdown', 'touchstart', 'keydown']) {
+    addEventListener(type, () => { quietSince = performance.now(); }, { capture: true, passive: true });
+  }
+  let playing = false, rested = 0, restFor, fidgets;
+  function rest([shortest, longest]) {
+    playing = false;
+    rested = 0;
+    restFor = (shortest + Math.random() * (longest - shortest)) * 10;
+    fidgets = [fidget(0), fidget(12)];
+  }
+  rest(FIRST_REST);
+
+  // Advance only on screen. Each pass ends with both at home and the ball by the next thrower.
+  // Interpolate the snowball between the animals' poses.
+  let visible = false, time = 0, last = null;
   new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }).observe(canvas);
   return function draw(dt) {
     const still = dt === undefined;
     if (!still && !visible) return;
-    if (!still) time = (time + dt * 10) % 128;
-    const frame = Math.floor(time), pass = time % 64;
-    if (!still && last === frame && (pass < 15 || pass >= 45)) return;
-    last = still ? -1 : frame;
+    if (!still && !playing) {
+      rested += dt * 10;
+      playing = rested >= restFor && performance.now() - quietSince >= QUIET * 1000;
+    } else if (!still) {
+      const end = time < 64 ? 64 : 128;
+      time += dt * 10;
+      if (time >= end) {
+        time = end % 128;
+        rest(REST);
+      }
+    }
+    const frame = Math.floor(time), pass = time % 64, beat = Math.floor(rested);
+    const key = playing ? frame : -1 - beat;
+    if (!still && last === key && (!playing || pass < 15 || pass >= 45)) return;
+    last = still ? null : key;
+    const resting = !still && !playing;
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    player(false, still ? 12 : frame);
+    player(false, still ? 12 : frame, resting ? restPose(beat, fidgets[0]) : undefined);
     ctx.save();
     ctx.translate(canvas.width, 0);
     ctx.scale(-1, 1);
-    player(true, still ? 105 : (frame + 64) % 128);
+    player(true, still ? 105 : (frame + 64) % 128, resting ? restPose(beat, fidgets[1]) : undefined);
     if (!still && frame >= 64) snowball(pass);
     ctx.restore();
     if (still || frame < 64) snowball(still ? 0 : pass);
