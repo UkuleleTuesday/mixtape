@@ -30,15 +30,15 @@ def test_put_never_uploads_a_stale_local_copy(repo, media):
     data.mkdir()
     (data / "submissions.json").write_text('{"year": 2026, "days": {"1": {"title": "STALE"}}}')
     (data / "preview.json").write_text('{"year": 2026, "days": {"9": {"title": "STALE"}}}')
-    repo.run("put", "advent-2026", 19, media["song"], "--title", "Song")
+    repo.run("put", "advent-2026", 19, media["song"], "--title", "Song", "--by", "Perf")
     assert repo.bucket_json("submissions.json")["days"]["1"]["title"] == "One"
     assert repo.bucket_json("preview.json")["days"].keys() == {"19"}
 
 
 def test_put_again_replaces_the_preview_and_names_the_unused_file(repo, media):
-    repo.run("put", "advent-2026", 19, media["song"], "--title", "First")
+    repo.run("put", "advent-2026", 19, media["song"], "--title", "First", "--by", "Perf")
     first = src(repo.bucket_json("preview.json")["days"]["19"])
-    res = repo.run("put", "advent-2026", 19, media["song2"], "--title", "Second")
+    res = repo.run("put", "advent-2026", 19, media["song2"], "--title", "Second", "--by", "Perf")
     entry = repo.bucket_json("preview.json")["days"]["19"]
     assert entry["title"] == "Second"
     assert src(entry) != first  # a new name, so no browser plays the cached old one
@@ -47,7 +47,7 @@ def test_put_again_replaces_the_preview_and_names_the_unused_file(repo, media):
 
 
 def test_put_video_live_with_links(repo, media):
-    res = repo.run("put", "advent-2026", 20, media["video"], "--title", "Vid", "--live",
+    res = repo.run("put", "advent-2026", 20, media["video"], "--title", "Vid", "--by", "Perf", "--live",
                    "--link", "https://on.soundcloud.com/x", "--link", "https://example.com/y")
     entry = repo.bucket_json("submissions.json")["days"]["20"]
     name = src(entry)[:-len(".mp4")]
@@ -60,7 +60,7 @@ def test_put_video_live_with_links(repo, media):
 
 
 def test_put_youtube_over_a_live_day_keeps_it_live_until_published(repo):
-    res = repo.run("put", "advent-2026", 2, URL, "--title", "Fixed")
+    res = repo.run("put", "advent-2026", 2, URL, "--title", "Fixed", "--by", "Perf")
     assert repo.bucket_json("preview.json")["days"]["2"]["media"] == [{"type": "youtube", "src": URL}]
     assert repo.bucket_json("submissions.json")["days"]["2"]["title"] == "Two"
     assert "it stays live until you publish this one" in res.stdout
@@ -68,14 +68,14 @@ def test_put_youtube_over_a_live_day_keeps_it_live_until_published(repo):
 
 
 def test_put_live_drops_that_days_preview(repo, media):
-    repo.run("put", "advent-2026", 19, media["song"], "--title", "Draft")
-    repo.run("put", "advent-2026", 19, media["song2"], "--title", "Final", "--live")
+    repo.run("put", "advent-2026", 19, media["song"], "--title", "Draft", "--by", "Perf")
+    repo.run("put", "advent-2026", 19, media["song2"], "--title", "Final", "--by", "Perf", "--live")
     assert repo.bucket_json("submissions.json")["days"]["19"]["title"] == "Final"
     assert "19" not in repo.bucket_json("preview.json")["days"]
 
 
 def test_put_live_over_a_live_day_names_its_unused_files(repo, media):
-    res = repo.run("put", "advent-2026", 1, media["song"], "--title", "New one", "--live")
+    res = repo.run("put", "advent-2026", 1, media["song"], "--title", "New one", "--by", "Perf", "--live")
     assert repo.bucket_json("submissions.json")["days"]["1"]["title"] == "New one"
     assert "gcloud storage rm gs://ut-mixtape/advent-2026/media/day01.m4a" in res.stdout
 
@@ -93,7 +93,7 @@ data["days"][sys.argv[3]]["cover"] = "media/day19-cover-abc.webp"
 (base / "data" / "preview.json").write_text(json.dumps(data))
 """)
     covers.chmod(0o755)
-    repo.run("put", "advent-2026", 19, media["song"], "--title", "Song", "--cover")
+    repo.run("put", "advent-2026", 19, media["song"], "--title", "Song", "--by", "Perf", "--cover")
     assert repo.bucket_json("preview.json")["days"]["19"]["cover"] == "media/day19-cover-abc.webp"
     assert "day19-cover-abc.webp" in repo.bucket_media()
 
@@ -102,20 +102,20 @@ def test_put_carries_on_when_the_cover_fails(repo, media):
     covers = repo.scripts / "covers.py"
     covers.write_text("#!/bin/sh\nexit 1\n")
     covers.chmod(0o755)
-    res = repo.run("put", "advent-2026", 19, media["song"], "--title", "Song", "--cover")
+    res = repo.run("put", "advent-2026", 19, media["song"], "--title", "Song", "--by", "Perf", "--cover")
     assert "cover" not in repo.bucket_json("preview.json")["days"]["19"]
     assert "carrying on without one" in res.stderr
 
 
 def test_put_from_a_download_link(repo, media, server):
-    repo.run("put", "advent-2026", 19, f"{server}/song.wav", "--title", "Linked")
+    repo.run("put", "advent-2026", 19, f"{server}/song.wav", "--title", "Linked", "--by", "Perf")
     entry = repo.bucket_json("preview.json")["days"]["19"]
     assert re.fullmatch(r"media/day19-[0-9a-f]{8}\.m4a", src(entry))
     assert src(entry)[len("media/"):] in repo.bucket_media()
 
 
 def test_put_refuses_a_link_to_a_web_page(repo, server):
-    res = repo.run("put", "advent-2026", 19, f"{server}/page.html", "--title", "x", ok=False)
+    res = repo.run("put", "advent-2026", 19, f"{server}/page.html", "--title", "x", "--by", "Perf", ok=False)
     assert "gives a web page, not a file" in res.stderr
     assert repo.uploads() == []
 
@@ -136,17 +136,17 @@ def test_share_links_become_download_links(repo):
 
 
 def test_put_refuses_bad_input(repo, media):
-    assert "not a file or a link" in repo.run("put", "advent-2026", 5, "/nope.wav", "--title", "x", ok=False).stderr
-    assert "no challenge" in repo.run("put", "nope-2026", 5, media["song"], "--title", "x", ok=False).stderr
-    assert "--title" in repo.run("put", "advent-2026", 5, media["song"], ok=False).stderr
+    assert "not a file or a link" in repo.run("put", "advent-2026", 5, "/nope.wav", "--title", "x", "--by", "Perf", ok=False).stderr
+    assert "no challenge" in repo.run("put", "nope-2026", 5, media["song"], "--title", "x", "--by", "Perf", ok=False).stderr
+    assert "--by" in repo.run("put", "advent-2026", 5, media["song"], ok=False).stderr
     assert repo.uploads() == []
 
 
 # --- publish -----------------------------------------------------------------
 
 def test_publish_makes_preview_entries_live(repo, media):
-    repo.run("put", "advent-2026", 19, media["song"], "--title", "Nineteen")
-    repo.run("put", "advent-2026", 2, URL, "--title", "Fixed")
+    repo.run("put", "advent-2026", 19, media["song"], "--title", "Nineteen", "--by", "Perf")
+    repo.run("put", "advent-2026", 2, URL, "--title", "Fixed", "--by", "Perf")
     repo.reset_log()
     res = repo.run("publish", "advent-2026", 2, 19)
     live = repo.bucket_json("submissions.json")["days"]
@@ -160,8 +160,8 @@ def test_publish_makes_preview_entries_live(repo, media):
 
 
 def test_publish_all(repo, media):
-    repo.run("put", "advent-2026", 19, media["song"], "--title", "A")
-    repo.run("put", "advent-2026", 20, URL, "--title", "B")
+    repo.run("put", "advent-2026", 19, media["song"], "--title", "A", "--by", "Perf")
+    repo.run("put", "advent-2026", 20, URL, "--title", "B", "--by", "Perf")
     repo.run("publish", "advent-2026", "--all")
     assert {"19", "20"} <= repo.bucket_json("submissions.json")["days"].keys()
 
