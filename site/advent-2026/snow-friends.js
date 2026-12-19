@@ -110,30 +110,20 @@ export async function makeFriends(canvas, pixelSprite, snowStage) {
     return f >= p.at ? p.poses[f - p.at] : [0, 0, 1, 1, 0, 0, 2, 0][Math.floor((f + p.shift) / 3) % 8];
   }
 
-  // The canvas spans the footer, so each comes in from the window's edge, `reach` pixels beyond the street's.
-  // The fox trots in. The hare follows in bounds of 13 pixels.
-  let margin = 0, reach = 0;
-  function arrival(hare, f) {
-    const far = reach + 66;
+  // Measure from the viewport edge when each friend sets out, so resizing won't restart the walk.
+  let margin = 0;
+  const entrances = [];
+  function arrival(hare, far, f) {
     if (!hare) return f * 21 / 11 < far ? { pose: 4 + f % 6, x: 33 - far + Math.round(f * 21 / 11) } : undefined;
     const bounds = Math.ceil(far / 13), s = f % 6;
     if (f >= bounds * 6) return;
     return { pose: hop[s], x: 28 - 13 * bounds + 13 * Math.floor(f / 6) + [0, 0, 3, 7, 11, 13][s], lift: [0, 0, 4, 7, 5, 0][s] };
   }
-  const arrivalFrames = hare => hare ? 6 * Math.ceil((reach + 66) / 13) : Math.ceil((reach + 66) * 11 / 21);
-
-  // Returning visitors can have both animals unlocked. Give the fox time to settle before the hare arrives.
-  const ARRIVE_GAP = [4, 8], FIRST_REST = [6, 10], REST = [10, 25], QUIET = 8;
-  let quietSince = performance.now();
-  for (const type of ['scroll', 'wheel', 'pointermove', 'pointerdown', 'touchstart', 'keydown']) {
-    addEventListener(type, () => { quietSince = performance.now(); }, { capture: true, passive: true });
-  }
-  let present = 0, arriving, playing = false, rested = 0, restFor = 0, fidgets = [fidget(0), fidget(12)];
-  function rest([shortest, longest], entering) {
-    arriving = entering;
+  let playing = false, rested = 0, restFor = 0, fidgets = [fidget(0), fidget(12)];
+  function rest(seconds) {
     playing = false;
     rested = 0;
-    restFor = (shortest + Math.random() * (longest - shortest)) * 10 + (entering === undefined ? 0 : arrivalFrames(entering));
+    restFor = seconds * 10;
     fidgets = [fidget(0), fidget(12)];
   }
 
@@ -158,43 +148,48 @@ export async function makeFriends(canvas, pixelSprite, snowStage) {
     if (!stage || (!still && !visible)) return;
     const guests = Math.min(stage, 2), canPlay = stage === 3;
     if (still) {
-      present = guests;
+      entrances.length = guests;
+      entrances.fill(null);
       time = 0;
-      rest(FIRST_REST);
+      rest(0);
     } else if (!playing) {
       rested += dt * 10;
-      if (rested >= restFor && performance.now() - quietSince >= QUIET * 1000) {
-        if (present < guests) {
-          reach = margin;
-          const hare = present === 1;
-          rest(hare ? FIRST_REST : ARRIVE_GAP, hare);
-          present++;
-          last = null;
-        } else if (canPlay) playing = true;
+      while (entrances.length < guests) {
+        entrances.push({ start: Math.floor(rested), far: margin + 52 });
+        last = null;
       }
+      if (canPlay && !entrances.some(Boolean) && rested >= restFor) playing = true;
     } else {
       const end = time < 64 ? 64 : 128;
       time += dt * 10;
       if (time >= end) {
         time = end % 128;
-        rest(REST);
+        rest(10 + Math.random() * 15);
       }
     }
     const frame = Math.floor(time), pass = time % 64, beat = Math.floor(rested);
     const key = playing ? frame : -1 - beat;
     if (!still && last === key && (!playing || pass < 15 || pass >= 45)) return;
     last = still ? null : key;
-    const hold = hare => still || playing ? undefined
-      : (arriving === hare && arrival(hare, beat)) || { pose: restPose(beat, fidgets[+hare]) };
+    const hold = hare => {
+      if (still || playing) return;
+      const entry = entrances[+hare];
+      if (entry) {
+        const pose = arrival(hare, entry.far, beat - entry.start);
+        if (pose) return pose;
+        entrances[+hare] = null;
+      }
+      return { pose: restPose(beat, fidgets[+hare]) };
+    };
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.save();
     ctx.translate(margin, 0);
-    if (present >= 1) player(false, still ? 12 : frame, hold(false));
+    player(false, still ? 12 : frame, hold(false));
     ctx.save();
     ctx.translate(362, 0);
     ctx.scale(-1, 1);
-    if (present >= 2) player(true, still ? 105 : (frame + 64) % 128, hold(true));
+    if (guests >= 2) player(true, still ? 105 : (frame + 64) % 128, hold(true));
     if (canPlay && frame >= 64) snowball(pass);
     ctx.restore();
     if (canPlay && frame < 64) snowball(pass);

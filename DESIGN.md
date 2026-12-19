@@ -243,14 +243,12 @@ mixtape's look.
 - **Snowbank.** A fox cub and a hare play catch on either side of the footer.
   Keep the snowball above the lettering as it crosses the path. Their sprite
   sheet uses the same pixel grid as the stars and smoke. Leave the layout and
-  tap targets alone. The snowbank starts empty. After 8 quiet seconds with
-  the footer in view, the fox trots in from the left edge of the window.
-  The hare bounds in from the right. When both can arrive on the same visit,
-  the hare waits 4–8 seconds after the fox is home. Then they stay. The
-  snowball appears when they can play. Between throws they
-  rest at home and fidget. Wait 6–10 seconds after both are home before the
-  first throw, then 10–25 seconds after each catch, and throw only after the
-  same 8 quiet seconds. Pause play while
+  tap targets alone. The snowbank starts empty. As soon as each friend is
+  earned and the footer is in view, the fox trots in from the left edge of
+  the window or the hare bounds in from the right. On return visits they
+  can arrive together. Once catch is unlocked, the first throw starts as
+  soon as both have arrived. They rest and fidget for 10–25 seconds between
+  throws. Pause play while
   an entry is open or the footer is out of view. With reduced motion, show
   only the animals and ball earned so far, at rest. Leave
   the snowbank clear for the organiser's longer preview notice.
