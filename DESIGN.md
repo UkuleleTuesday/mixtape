@@ -56,7 +56,7 @@ What stays the same across every mixtape:
   drawings that change from phone to phone and break the illusion.
 - **Pixel icons, not symbol characters.** `▶ ◀ × ↗ ♪ ★` turn into emoji on
   some phones. Use `<i class="mx-icon mx-icon--play">` (also `--prev`,
-  `--pause`, `--close`, `--note`, `--star`, `--out`, `--full`): drawn on a 7×7 grid, in
+  `--pause`, `--close`, `--note`, `--star`, `--out`, `--full`, `--share`): drawn on a 7×7 grid, in
   the text colour, sized in multiples of 7px.
 - **No native controls on show.** Browser controls (round sliders, OS fonts)
   look different on every phone. Audio and video use the pixel player instead.
@@ -78,7 +78,9 @@ entry sheet, pixel player, and footer.
   with a scalloped edge (one scallop per stripe) as the header, and a day badge
   that is one of the doors: green planks in a gold frame. Title in Silkscreen;
   performer and date in Jersey 15. Then the recording, links, message,
-  performer note and Prev/Next.
+  performer note and Prev/Next. Share and close buttons sit side by side in the
+  header's corner. Share opens the phone's share sheet, or copies the day's
+  link on a computer; it's hidden on preview entries.
 - **Pixel player** (`.mx-player` in a `.media-card`): a square play/pause
   button, a segmented progress bar like a game's health bar with a square
   handle you can drag, and the time in the pixel font. It drives an `<audio>`
