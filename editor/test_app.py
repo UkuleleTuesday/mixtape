@@ -55,7 +55,7 @@ def test_draft_swap_and_publish(tmp_path, monkeypatch):
 
 def test_google_session_and_upload(monkeypatch, grants):
     monkeypatch.setenv("INBOX", "isolated-inbox")
-    monkeypatch.setenv("PUBLIC_BUCKET", "pilot")
+    monkeypatch.setenv("PUBLIC_BUCKET", "isolated-staging")
     client = editor.app.test_client()
     verify = Mock()
     monkeypatch.setattr(editor, "verify_oauth2_token", verify)
@@ -85,7 +85,7 @@ def test_google_session_and_upload(monkeypatch, grants):
     cloud.bucket.return_value.blob.assert_called_once_with("incoming/" + res.json["id"])
     blob.create_resumable_upload_session.assert_called_once_with(
         content_type="application/octet-stream", size=500, origin=headers["Origin"], if_generation_match=0)
-    monkeypatch.setenv("INBOX", "pilot")
+    monkeypatch.setenv("INBOX", "isolated-staging")
     assert client.post("/api/upload", json={"size": 1}, headers=headers).status_code == 503
     client.post("/login", json={}, headers=HEADERS)
     assert client.get("/api/calendar").status_code == 403
@@ -145,7 +145,7 @@ def test_expiry_with_an_open_phone_and_signed_preview(monkeypatch, grants):
     sign = bucket.blob.return_value.generate_signed_url
     sign.return_value = "https://example.org/preview"
     monkeypatch.setattr(editor, "bucket", lambda private: bucket)
-    monkeypatch.setattr("google.auth.default", Mock(return_value=(Mock(), "pilot")))
+    monkeypatch.setattr("google.auth.default", Mock(return_value=(Mock(), "test-project")))
     midnight = datetime(2026, 12, 28, tzinfo=timezone.utc)
     monkeypatch.setattr(editor, "now", lambda: midnight - editor.timedelta(minutes=3))
     path = "/api/media/" + "a"*32 + ".mp4"
@@ -183,29 +183,36 @@ def test_dublin_summer_time(monkeypatch, grants):
     assert signed_in_client().get("/api/calendar").status_code == 403
 
 
-def test_pilot_bootstrap_without_signin(monkeypatch, grants):
+def test_bootstrap_without_signin(monkeypatch, grants):
     grants.write_text("{}")
     monkeypatch.setitem(editor.app.config, "SECRET_KEY", None)
-    monkeypatch.setenv("PILOT", "1")
+    monkeypatch.setenv("PUBLIC_BUCKET", "isolated-staging")
     client = editor.app.test_client()
-    assert client.get("/config").json == {"demo": False, "pilot": True, "client": ""}
+    assert client.get("/config").json == {"demo": False, "staging": True, "client": ""}
     assert client.get("/api/calendar").status_code == 403
     assert client.post("/login", headers=HEADERS, json={"token": "test"}).status_code == 403
 
 
-def test_pilot_buckets(monkeypatch, grants):
-    monkeypatch.setenv("PILOT", "1")
+def test_staging_and_listener_buckets(monkeypatch, grants):
     monkeypatch.setenv("INBOX", "isolated-inbox")
-    monkeypatch.setenv("PUBLIC_BUCKET", "ut-mixtape")
-    client = signed_in_client()
-    assert client.get("/api/calendar").status_code == 503
-    monkeypatch.setenv("PUBLIC_BUCKET", "isolated-output")
     cloud = Mock()
     cloud.bucket.return_value.get_blob.return_value = None
     monkeypatch.setattr(editor.storage, "Client", lambda: cloud)
+    client = signed_in_client()
+    # Staging starts with an empty calendar.
+    monkeypatch.setenv("PUBLIC_BUCKET", "isolated-staging")
+    assert client.get("/config").json["staging"] is True
     state = client.get("/api/calendar").json
     assert state["live"] == state["drafts"] == {}
     assert state["version"] == ["0", "0"]
+    # The listener calendar must already exist before publishing to it.
+    monkeypatch.setenv("PUBLIC_BUCKET", "ut-mixtape")
+    assert client.get("/config").json["staging"] is False
+    assert client.get("/api/calendar").status_code == 503
+    # The inbox can never be the listener bucket.
+    monkeypatch.setenv("INBOX", "ut-mixtape")
+    monkeypatch.setenv("PUBLIC_BUCKET", "isolated-staging")
+    assert client.get("/api/calendar").status_code == 503
 
 
 def test_release_settings(grants):
@@ -215,7 +222,7 @@ def test_release_settings(grants):
     assert prepared["editors"] == config["editors"]
     assert prepared["session_key"] != prepare(json.dumps(config))["session_key"]
     grants.write_text(json.dumps(prepared))
-    assert editor.app.test_client().get("/config").json.keys() == {"demo", "pilot", "client"}
+    assert editor.app.test_client().get("/config").json.keys() == {"demo", "staging", "client"}
     config["editors"]["advent-2026"]["organiser@example.org"]["through"] = "2024-01-01"
     with pytest.raises(ValueError):
         prepare(json.dumps(config))

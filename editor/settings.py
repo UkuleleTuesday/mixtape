@@ -1,4 +1,4 @@
-"""Write the pilot secret directly to the Secret Manager pipeline."""
+"""Validate the organiser settings and add a session key for Secret Manager."""
 import json
 import os
 import re
@@ -25,7 +25,7 @@ def prepare(raw):
 
 if __name__ == "__main__":
     try:
-        settings = prepare(os.environ["PILOT_SETTINGS"])
+        settings = prepare(os.environ["ORGANISER_SETTINGS"])
     except (ValueError, KeyError, TypeError, AttributeError):
-        raise SystemExit("Check MIXTAPE_PILOT_SETTINGS against editor/README.md.") from None
+        raise SystemExit("Check MIXTAPE_ORGANISER_SETTINGS against editor/README.md.") from None
     print(json.dumps(settings))
