@@ -4,9 +4,6 @@ Every UT Mixtape page shares one **brand layer** and each mixtape wears its own
 **theme**. The idea: someone opening the Paddy's Day mixtape after the Advent
 calendar should feel it's the same thing in a new outfit.
 
-This file says how the mixtapes look and feel and why. Tuning, such as
-how many doors unlock each surprise, lives in the code: don't copy it here.
-
 See it live, with the real CSS, at
 <https://ukuleletuesday.github.io/mixtape/design/>.
 
