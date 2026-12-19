@@ -201,7 +201,8 @@ mixtape's look.
   - An open door stays ajar, showing a thumbnail of what's inside.
   - Unopened rooms have dark blue panes with the toys still visible in silhouette.
     As a door swings open, its windows light up and stay warm on later visits.
-    Door 6 lights the Christmas tree and door 24 lights the two street lanterns.
+    Door 6 lights the Christmas tree. Doors 14 and 18 light the upper and lower
+    lanterns on the tower. Door 24 lights the two street lanterns beside it.
   - Earlier unopened doors have a faint, steady gold outline. Future doors are dimmed.
     Today's door has gold sparkles, a raised TODAY badge and a glow around the
     windows even while the glass is dark. All three stay after opening.
