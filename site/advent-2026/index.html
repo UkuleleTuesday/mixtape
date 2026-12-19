@@ -20,7 +20,7 @@
 <meta property="og:image:alt" content="A pixel-art townhouse on a snowy night with 24 numbered doors, beside the words Advent Calendar 2026">
 <meta name="twitter:card" content="summary_large_image">
 <!-- the painting is a CSS background, found late: fetch it first, it's the biggest thing on screen -->
-<link rel="preload" href="assets/calendar.webp?v=6" as="image" fetchpriority="high">
+<link rel="preload" href="assets/calendar.webp?v=7" as="image" fetchpriority="high">
 <link rel="preload" href="../fonts/silkscreen-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../fonts/jersey15-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../mixtape.css?v=dev">
@@ -70,7 +70,7 @@
   }
   .calendar::before {
     content: ""; position: absolute; inset: 0; pointer-events: none;
-    background: url(assets/calendar.webp?v=6) center / 100% 100% no-repeat;
+    background: url(assets/calendar.webp?v=7) center / 100% 100% no-repeat;
   }
   /* Phones: the painting gets every pixel of width. Let the footer scroll. */
   @media (max-width: 600px), (max-width: 960px) and (max-height: 600px) {
@@ -103,10 +103,17 @@
       -webkit-mask: url(assets/street-mask.svg) center / 100% 100% no-repeat;
       mask: url(assets/street-mask.svg) center / 100% 100% no-repeat;
     }
-    .calendar::after {
-      content: ""; position: absolute; left: calc(-34 * 100% / 362); bottom: 0;
+    .fir {
+      position: absolute; left: calc(-34 * 100% / 362); bottom: 0;
       width: calc(82 * 100% / 362); aspect-ratio: 82 / 115;
-      pointer-events: none; background: url(assets/fir.png) center / 100% 100% no-repeat;
+      image-rendering: pixelated; pointer-events: none; background: url(assets/fir.png?v=2) center / 100% 100% no-repeat;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .fir.lit i {
+        position: absolute; width: 15%; aspect-ratio: 1; transform: translate(-50%, -50%);
+        background: radial-gradient(circle, #fff 5%, #ffeda480 32%, transparent 70%);
+        animation: fir-light 5s ease-in-out infinite;
+      }
     }
     footer.mx-footer::before {
       width: 100%;
@@ -170,7 +177,7 @@
   /* the door panel: a slice of the artwork that swings on its left hinge */
   .door .panel {
     position: absolute; inset: 0;
-    background-image: url(assets/calendar.webp?v=6);
+    background-image: url(assets/calendar.webp?v=7);
     background-size: calc(var(--W) / var(--w) * 100%) calc(var(--H) / var(--h) * 100%);
     background-position:
       calc(var(--x) / (var(--W) - var(--w)) * 100%)
@@ -328,7 +335,7 @@
   /* The cat lives in door 9's window: it shows, and plays, once that room is lit. */
   .amb.cat { background: url(assets/window-cat.png?v=3) 85% 0 / 4100% 100% no-repeat; animation: window-cat 16s steps(1) infinite; }
   @media (prefers-reduced-motion: reduce) { .amb.cat { animation: none; } }
-  body:has(#sheet[open]) :is(.amb.cat, .amb.window, .clock i) { animation-play-state: paused; }
+  body:has(#sheet[open]) :is(.amb.cat, .amb.window, .clock i, .fir.lit i) { animation-play-state: paused; }
   @keyframes window-cat {
     0%, 8%, 28%, 42%, 93%, 100% { background-position-x: 0%; }
     6.5% { background-position-x: 2.5%; }
@@ -399,6 +406,7 @@
   }
   /* tree lights: tiny bulbs twinkling one after another */
   .amb.bulb { mix-blend-mode: screen; border-radius: 50%; background: radial-gradient(circle, #fff 0 18%, var(--c) 35%, transparent 70%); animation: bulb 2.4s steps(1) infinite; animation-delay: var(--d, 0s); opacity: .25; }
+  @keyframes fir-light { 0%, 32%, 100% { opacity: 0; } 14% { opacity: 1; } }
   @keyframes bulb { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { .amb.smoke { display: none; } }
 
@@ -432,6 +440,7 @@
 
 <main>
   <div class="calendar" id="calendar" role="group" aria-label="Advent calendar doors">
+    <div class="fir" aria-hidden="true"></div>
     <svg class="rooms" viewBox="0 0 1086 1448" preserveAspectRatio="none" aria-hidden="true">
       <!-- The lanterns also cast light on the painted brickwork. -->
       <defs>
@@ -461,7 +470,15 @@
       </g>
       <path data-room="15" d="M612 963V907A23 25 0 0 1 658 907V963Z M766 954V906A21 25 0 0 1 808 906V954Z"/>
       <path data-room="16" d="M835 968V898A28 25 0 0 1 891 898V968Z M1009 945V897A21 24 0 0 1 1051 897V945Z"/>
-      <path data-room="17" d="M44 1154V1090A32 30 0 0 1 108 1090V1154Z M220 1143V1086A24 26 0 0 1 268 1086V1143Z"/>
+      <g data-room="17">
+        <path d="M44 1154V1090A32 30 0 0 1 108 1090V1154Z M220 1143V1086A24 26 0 0 1 268 1086V1143Z"/>
+        <!-- Hard light leaves the blue highlights bright through the unlit glass. -->
+        <g fill="#180f1c">
+          <ellipse cx="65.5" cy="1125" rx="12" ry="11"/>
+          <ellipse cx="89.5" cy="1114" rx="10.5" ry="10"/>
+          <path d="M62 1110H69V1116H62Z M86 1102H93V1106H86Z"/>
+        </g>
+      </g>
       <g data-room="18">
         <path fill="url(#unlit-brick)" d="M503 1100H583V1182H503Z M521 1123L543 1100L565 1123Z" fill-rule="evenodd"/>
         <path d="M298 1146V1089A30 28 0 0 1 358 1089V1146Z"/>
@@ -633,7 +650,7 @@ function insideFor(d) {
 }
 
 const MILESTONES = {
-  stars: 1, clock: 1, candles: 6, fox: 10, hare: 14, flares: 16, catch: 20,
+  stars: 1, clock: 1, candles: 6, fox: 10, hare: 14, flares: 16, catch: 20, fir: 22,
   snowfall: [1, 9, 17],
   jokes: [3, 7, 13, 18, 24],
 };
@@ -670,6 +687,17 @@ function render() {
   }
   // Count only doors that are open on this calendar. Saved days can be missing or still locked in a preview.
   openedCount = count;
+  const fir = cal.querySelector('.fir');
+  if (fir.classList.toggle('lit', earned(MILESTONES.fir)) && !fir.childElementCount) {
+    // Bauble centres in the 82 × 115 sprite, in twinkle order.
+    const lights = [[41,21], [31,61], [55,104], [46,33], [27,89], [51,61], [41,47],
+      [32,74], [56,89], [36,33], [41,61], [27,104], [50,74], [41,89]];
+    lights.forEach(([x, y], i) => {
+      const light = document.createElement('i');
+      light.style.cssText = `left:${x / 82 * 100}%;top:${y / 115 * 100}%;animation-delay:${-i * .36}s`;
+      fir.appendChild(light);
+    });
+  }
   if (jokeCount() && !cal.querySelector('.snowman')) addSnowman();
 }
 
