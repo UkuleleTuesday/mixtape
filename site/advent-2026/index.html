@@ -618,7 +618,8 @@ function insideFor(d) {
 }
 
 const MILESTONES = {
-  stars: 1, smoke: 2, fox: 4, cat: 5, candles: 6, hare: 8, wakeCat: 9, catch: 12, flares: 16,
+  stars: 1, fox: 4, cat: 5, candles: 6, hare: 8, wakeCat: 9, catch: 12, flares: 16,
+  snowfall: [1, 9, 17],
   jokes: [3, 7, 13, 18, 24],
 };
 let openedCount = 0;
@@ -1010,24 +1011,37 @@ function snow() {
       })
       .catch(e => console.warn('Snow friends unavailable', e));
   }
-  let flakes = [];
+  const flakes = [];
+  function syncSnowfall() {
+    const level = MILESTONES.snowfall.filter(earned).length;
+    const standard = Math.round(c.width * c.height / 9000);
+    const count = [0, Math.round(standard / 2), standard, standard * 2][level];
+    // Keep falling flakes on their paths when the next layer starts.
+    while (flakes.length < count) {
+      flakes.push({
+        x: Math.random() * c.width, y: Math.random() * c.height, s: Math.random() < .2 ? 3 : 2,
+        v: .3 + Math.random() * .7, p: Math.random() * 6, fade: 0,
+      });
+    }
+  }
   const size = () => {
     c.width = innerWidth; c.height = innerHeight;
-    flakes = Array.from({ length: Math.round(innerWidth * innerHeight / 9000) }, () => ({
-      x: Math.random() * c.width, y: Math.random() * c.height, s: Math.random() < .2 ? 3 : 2, v: .3 + Math.random() * .7, p: Math.random() * 6,
-    }));
+    flakes.length = 0;
+    syncSnowfall();
   };
   size(); addEventListener('resize', size);
+  $('sheet').addEventListener('close', syncSnowfall);
   let last = 0, request;
   function tick(t) {
     const dt = Math.max(0, Math.min(t - last, 50)) / 1000;
     last = t;
     if (!$('sheet').open) { // holds still while an entry is open: nothing moves behind what you're reading
       drawFriends?.(dt);
-      ctx.clearRect(0, 0, c.width, c.height);
+      if (flakes.length) ctx.clearRect(0, 0, c.width, c.height);
       ctx.fillStyle = '#fff';
       for (const f of flakes) {
-        ctx.globalAlpha = f.s === 3 ? .85 : .65;
+        f.fade = Math.min(1, f.fade + dt);
+        ctx.globalAlpha = f.fade * (f.s === 3 ? .85 : .65);
         f.y += f.v * 60 * dt; f.x += Math.sin(t / 1500 + f.p) * 18 * dt;
         if (f.y > c.height) { f.y = -4; f.x = Math.random() * c.width; }
         ctx.fillRect(Math.round(f.x), Math.round(f.y), f.s, f.s);
@@ -1279,7 +1293,7 @@ function addTodayLights(add) {
 function animateNight(drawSmoke, drawSparkles) {
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   let smokeFrame = 0, starFrame = 0, smokeTimer, starTimer;
-  const tickSmoke = () => { if (earned(MILESTONES.smoke) && !$('sheet').open) drawSmoke(smokeFrame++); };
+  const tickSmoke = () => { if (!$('sheet').open) drawSmoke(smokeFrame++); };
   const tickStars = () => {
     if ($('sheet').open) return;
     drawSparkles?.(starFrame);

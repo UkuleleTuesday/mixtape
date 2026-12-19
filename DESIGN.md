@@ -218,9 +218,11 @@ mixtape's look.
 - **Discoveries.** Count distinct open doors in any order. Replaying a song
   keeps the same count. Use the saved open doors on return visits. Let the
   street change quietly, without badges or announcements. Today's sparkles,
-  the falling snow and the clock are there from the start. Each room still
+  the chimney smoke and the clock are there from the start. Each room still
   lights up with its own door.
-  - After one door the sky starts winking. After two, smoke rises from the chimneys.
+  - Start with a clear sky. The first door brings a few flakes and winking stars.
+    Snowfall doubles at 9 open doors and again at 17. Fade in the extra flakes
+    over one second, keeping their size and speed steady.
   - At 3, 7, 13, 18 and 24, the snowman learns a joke. A little speech bubble
     hints at it when the entry closes. Tapping him tells the newest joke first,
     then cycles through the ones he knows.
