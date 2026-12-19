@@ -1,4 +1,5 @@
 """One organiser service. Run python -m editor.app for an isolated local rehearsal."""
+import argparse
 import json
 import os
 import re
@@ -6,9 +7,9 @@ import runpy
 import secrets
 import subprocess
 import tempfile
+from datetime import timedelta
 from pathlib import Path
 
-from datetime import timedelta
 from flask import Flask, abort, jsonify, request, send_from_directory, session
 from google.auth.transport.requests import Request
 from google.oauth2.id_token import verify_oauth2_token
@@ -32,7 +33,10 @@ if demo:
 
 
 def bucket(private):
-    return storage.Client().bucket(os.environ["INBOX"] if private else os.getenv("PUBLIC_BUCKET", "ut-mixtape"))
+    inbox, public = os.environ["INBOX"], os.environ["PUBLIC_BUCKET"]
+    if inbox == public or inbox == "ut-mixtape":
+        abort(503, "Configure an isolated private inbox.")
+    return storage.Client().bucket(inbox if private else public)
 
 
 def local(key):
@@ -103,11 +107,13 @@ def config():
 def login():
     session.clear()
     if not demo and request.json.get("token"):
+        if not isinstance(request.json["token"], str):
+            abort(403)
         try:
             token = verify_oauth2_token(request.json["token"], Request(), os.environ["CLIENT_ID"])
         except (ValueError, TypeError):
             abort(403)
-        if token.get("email_verified") is not True:
+        if token.get("email_verified") is not True or not token.get("email"):
             abort(403)
         session["email"] = token["email"].lower()
         session.permanent = True
@@ -127,23 +133,26 @@ def assets(name):
 def calendar():
     live, lv = read(LIVE)
     draft, dv = read(DRAFT)
-    return jsonify(public=os.getenv("PUBLIC_BUCKET", "ut-mixtape"), live=live["days"], drafts=draft["days"], version=[lv, dv])
+    return jsonify(public=os.getenv("PUBLIC_BUCKET"), live=live["days"],
+                   drafts=draft["days"], version=[lv, dv])
 
 
 def upload_key(uid):
-    if not re.fullmatch("[a-f0-9]{32}", uid):
+    if not isinstance(uid, str) or not re.fullmatch("[a-f0-9]{32}", uid):
         abort(400)
     return "incoming/" + uid
 
 
 @app.post("/api/upload")
 def upload():
-    size = request.json["size"]
+    size = request.json.get("size")
     if type(size) is not int or not 0 < size <= LIMIT:
         abort(413)
     uid = secrets.token_hex(16)
     key = upload_key(uid)
     session["upload"] = uid
+    if not demo and not request.headers.get("Origin"):
+        abort(400)
     url = "/api/local" if demo else bucket(True).blob(key).create_resumable_upload_session(
         content_type="application/octet-stream", size=size, origin=request.headers["Origin"],
         if_generation_match=0)
@@ -223,6 +232,13 @@ def slot(value):
 @app.post("/api/change")
 def change():
     p = request.json
+    if not isinstance(p, dict) or not all(isinstance(p.get(k, ""), str)
+                                         for k in ("day", "target", "upload", "youtube")):
+        abort(400)
+    if "day" not in p or p.get("action") not in ("save", "move", "publish"):
+        abort(400)
+    if p["action"] == "move" and "target" not in p:
+        abort(400)
     live, lv = read(LIVE)
     drafts, dv = read(DRAFT)
     if p.get("version") != [lv, dv]:
@@ -238,6 +254,8 @@ def change():
                 abort(400)
             entry[field] = value.strip()
         if not entry["title"]:
+            abort(400)
+        if p.get("upload") and p.get("youtube"):
             abort(400)
         if p.get("upload") or p.get("youtube"):
             entry.pop("cover", None)
@@ -280,4 +298,8 @@ def change():
 
 
 if demo:
-    app.run(host="127.0.0.1", port=3030, threaded=False)
+    parser = argparse.ArgumentParser(description="Temporary practice calendar only")
+    parser.add_argument("--host", default="127.0.0.1")
+    parser.add_argument("--port", type=int, default=3030)
+    args = parser.parse_args()
+    app.run(host=args.host, port=args.port, threaded=False)

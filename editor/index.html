@@ -73,7 +73,7 @@ async function api(path, body) {
 async function run(fn) {
   $('fields').disabled=true;
   $('status').textContent='Working…';
-  try { await fn(); $('status').textContent=demo?'Practice only · Nothing goes online':''; }
+  try { await fn(); $('status').textContent=demo?'Practice only · Use test files · Resets on restart':''; }
   catch(e) { $('status').textContent=e.message; }
   finally { $('fields').disabled=false; }
 }
@@ -141,7 +141,9 @@ $('move').onclick=()=>run(async()=>{
   if(!state.drafts[target]||confirm('Swap these two drafts?')) await change('move',{target});
 });
 $('publish').onclick=()=>{
-  if(confirm('Publish day '+day+' with the performers’ permission? The recording will be public immediately, even before the door opens.')) run(()=>change('publish'));
+  const prompt = demo ? 'Practice publishing day '+day+'? Only this test calendar will change.' :
+    'Publish day '+day+' with the performers’ permission? The recording will be public immediately, even before the door opens.';
+  if(confirm(prompt)) run(()=>change('publish'));
 };
 form.onsubmit=e=>{
   e.preventDefault();
@@ -154,9 +156,18 @@ form.onsubmit=e=>{
     if(file){
       if(file.size>500*1024**2) throw Error('Choose a recording under 500 MB.');
       const {id,url}=await api('/api/upload',{size:file.size});
-      $('status').textContent='Uploading…';
-      const r=await fetch(url,{method:'PUT',headers:{'Content-Type':'application/octet-stream'},body:file});
-      if(!r.ok) throw Error('Upload interrupted. Try again.');
+      await new Promise((resolve,reject)=>{
+        const upload=new XMLHttpRequest();
+        upload.open('PUT',url);
+        upload.setRequestHeader('Content-Type','application/octet-stream');
+        upload.upload.onprogress=e=>{
+          if(e.lengthComputable) $('status').textContent='Uploading… '+Math.round(100*e.loaded/e.total)+'%';
+        };
+        const failed=()=>reject(Error('Upload interrupted. Try again.'));
+        upload.onerror=upload.onabort=failed;
+        upload.onload=()=>upload.status>=200 && upload.status<300 ? resolve() : failed();
+        upload.send(file);
+      });
       data.upload=id;
       $('status').textContent='Preparing the recording… Keep this page open.';
     }
