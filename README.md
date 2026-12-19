@@ -17,18 +17,19 @@ Static pages, no build step, no backend.
 
 ```
 site/
-  index.html                 list of challenges
+  index.html                 list of challenges (share.jpg: its link preview)
   mixtape.css                brand layer shared by every page (see DESIGN.md)
   design/index.html          living design system page
   advent-2026/
     index.html               the Advent calendar page
     theme.css                its theme: palette tokens and thumbnail
-    assets/calendar.webp     its artwork (thumb.webp: card thumbnail)
+    assets/calendar.webp     its artwork (thumb.webp: card thumbnail, share.jpg: link preview)
     data/submissions.json    one entry per day (git-ignored, lives in the bucket)
     data/preview.json        entries uploaded but not live yet (same)
     media/                   recordings (git-ignored, live in the bucket)
 scripts/
   mixtape                    put, publish and encode entries (uv script)
+  share-images.mjs           renders the link-preview images (share.jpg) from share-images.html
   upload.sh                  bulk upload of data/ and media/ (overwrites)
 ```
 
