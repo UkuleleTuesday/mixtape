@@ -767,7 +767,8 @@ function mediaHtml(m, cover, name) {
               <button class="mx-bigplay" aria-label="Play" tabindex="-1"><i class="mx-icon mx-icon--play"></i></button></div>
               ${playerBar(true)}</div>`;
     case 'youtube':
-      return `<div class="media"><iframe src="https://www.youtube-nocookie.com/embed/${esc(youtubeId(m.src))}" title="${esc(name)}, YouTube"
+      // the standard player: youtube-nocookie's goes black about 30 s into playback on desktop browsers
+      return `<div class="media"><iframe src="https://www.youtube.com/embed/${esc(youtubeId(m.src))}" title="${esc(name)}, YouTube"
               allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>`;
     case 'image':
       return `<div class="media"><img src="${esc(asset(m.src))}" alt="${esc(m.alt || '')}"></div>`;
