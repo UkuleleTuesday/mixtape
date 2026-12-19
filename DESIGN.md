@@ -226,7 +226,7 @@ mixtape's look.
   - At 3, 7, 13, 18 and 24, the snowman learns a joke. A little speech bubble
     hints at it when the entry closes. Tapping him tells the newest joke first,
     then cycles through the ones he knows.
-  - At 4 the fox arrives, at 8 the hare joins in, and at 12 they play catch.
+  - At 6 the fox arrives, at 10 the hare joins in, and at 15 they play catch.
   - At 5 the cat curls up in the window. At 9 it wakes to chase snowflakes.
   - At 6 candles in lit rooms sometimes flicker on their own. At 16 the three
     brightest stars start shedding sparks.
