@@ -171,25 +171,20 @@
   .door.opened .panel { transform: perspective(500px) rotateY(-72deg); filter: brightness(.75); }
   .door.opening .panel { transform: perspective(500px) rotateY(-100deg); }
 
-  /* Earlier unopened doors are steady. Only today pulses, even when ajar. */
-  .door.ready::after, .door.today::after {
+  .door:where(.ready:not(.today))::after {
     content: ""; position: absolute; inset: -1px; border-radius: 3px; pointer-events: none;
     box-shadow: 0 0 0 2px var(--mx-accent), 0 0 8px #ffc25088; opacity: .73;
   }
-  .door.today::after {
-    inset: -3px; opacity: 1;
-    box-shadow: 0 0 0 2px #fff8cc, 0 0 0 4px #ffbc49, 0 0 20px 6px #ffbe45;
-    animation: glow 2.2s ease-in-out infinite;
-  }
   .door.today::before {
-    content: "TODAY"; position: absolute; z-index: 2; left: 50%; top: -24%;
+    content: "TODAY"; position: absolute; z-index: 2; left: 50%; top: -32%;
     transform: translate(-50%, -50%);
-    font: 700 clamp(9px, 2.9vw, 13px) var(--mx-font-display); color: var(--mx-ink);
-    background: var(--mx-accent); padding: 3px 6px; border-radius: 2px;
+    font: 700 clamp(9px, 10.5 * var(--pixel), 13px)/1 var(--mx-font-display); color: var(--mx-ink);
+    background: var(--mx-accent); padding: 2px 4px; border-radius: 2px;
     box-shadow: 0 0 0 2px var(--mx-ink), 2px 4px 0 var(--mx-ink);
     pointer-events: none;
   }
-  @keyframes glow { 50% { opacity: .35; } }
+  .door.today[data-day="2"]::before { top: -27%; }
+  .door.today[data-day="24"]::before { top: -13%; }
 
   /* ?preview: entries not live yet get a tag under the door, and in the entry's header (#58) */
   .door .pv {
@@ -306,13 +301,14 @@
     left: calc(var(--x) / var(--W) * 100%); top: calc(var(--y) / var(--H) * 100%);
     width: calc(var(--w) / var(--W) * 100%); height: calc(var(--h) / var(--H) * 100%);
   }
-  .amb.smoke canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+  .amb canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+  .amb.sparkles { z-index: 3; }
   /* 17×19 cells: 0–5 idle, 6–25 snowflake, 26–33 curl up, 34–36 nap, 37–40 wake. */
   .amb.cat {
     background: url(assets/window-cat.png?v=3) 0 0 / 4100% 100% no-repeat;
     animation: window-cat 16s steps(1) infinite;
   }
-  body:has(#sheet[open]) .amb.cat { animation-play-state: paused; }
+  body:has(#sheet[open]) :is(.amb.cat, .amb.window) { animation-play-state: paused; }
   @keyframes window-cat {
     0%, 8%, 28%, 42%, 93%, 100% { background-position-x: 0%; }
     6.5% { background-position-x: 2.5%; }
@@ -348,6 +344,10 @@
     animation: lamp var(--t, 3.2s) steps(1) infinite; animation-delay: var(--d, 0s);
   }
   .amb.glow.soft { background: radial-gradient(circle, rgba(255, 220, 140, .5), transparent 65%); animation: breathe 4s ease-in-out infinite; animation-delay: var(--d, 0s); }
+  .amb.glow.window {
+    background: radial-gradient(ellipse, #fff6bf99 8%, #ffcb5588 30%, #ff9a304d 49%, transparent 70%);
+    --o: .95; animation: breathe 3s ease-in-out var(--d) infinite;
+  }
   @keyframes breathe { 0%, 100% { opacity: calc(var(--o, .6) * .7); } 50% { opacity: var(--o, .6); } }
   /* an irregular gas-lamp flicker: quick dips and flares, not a steady breath */
   @keyframes lamp {
@@ -1052,6 +1052,33 @@ function addSnowman() {
 
 // Ambient life on the artwork (issue #10): [x, y, w, h] boxes in artwork pixels.
 const AMBIENT = {
+  // Windows and nearby lights for each day: [centre x, centre y, glow width, glow height].
+  windows: {
+     1: [[79, 359, 102, 144], [252, 359, 102, 144]],
+     2: [[385, 259, 108, 104]],
+     3: [[632, 357, 94, 146], [775, 357, 94, 146]],
+     4: [[845, 361, 90, 138], [1005, 361, 90, 138]],
+     5: [[81, 547, 134, 168], [249, 547, 110, 168]],
+     6: [[328, 544, 136, 176], [543, 505, 140, 230]],
+     7: [[633, 551, 124, 166], [786, 551, 110, 166]],
+     8: [[857, 547, 110, 168], [1019, 547, 128, 168]],
+     9: [[74, 740, 136, 176], [247, 732, 106, 164]],
+    10: [[328, 743, 134, 176], [543, 735, 146, 224]],
+    11: [[629, 739, 104, 176], [785, 739, 114, 176]],
+    12: [[859, 736, 110, 158], [1029, 737, 102, 166]],
+    13: [[71, 928, 132, 160], [240, 924, 110, 156]],
+    14: [[326, 924, 132, 170], [541, 936, 106, 120]],
+    15: [[635, 924, 116, 170], [787, 921, 106, 158]],
+    16: [[863, 922, 128, 176], [1030, 914, 102, 156]],
+    17: [[75, 1109, 138, 182], [243, 1100, 112, 160]],
+    18: [[326, 1107, 132, 166], [543, 1133, 106, 120]],
+    19: [[639, 1107, 124, 166], [791, 1103, 96, 156]],
+    20: [[868, 1102, 134, 168], [1031, 1104, 88, 150]],
+    21: [[105, 1290, 136, 182], [316, 1288, 144, 182]],
+    22: [[316, 1288, 144, 182], [541, 1243, 106, 120]],
+    23: [[642, 1291, 130, 176], [814, 1257, 106, 120]],
+    24: [[814, 1257, 106, 120], [1033, 1257, 106, 120]],
+  },
   cat: [49, 726, 51, 57],
   chimneys: [[250, 176, 13], [393, 136, 22], [697, 165, 28], [771, 184, 43]], // x, y at the rim and starting frame
   clock: [543, 210, 27],                // centre and radius of the cream face, inside the ticks
@@ -1124,16 +1151,45 @@ function addSmoke(add) {
   return frame => plumes.forEach(({ ctx, phase }) => draw(ctx, (frame + phase) % 48));
 }
 
+function addTodayLights(add) {
+  if (!DOORS[todayDay] || !hasSubmission(todayDay)) return;
+  AMBIENT.windows[todayDay].forEach(([cx, cy, w, h], i) => {
+    add('glow window', [cx - w / 2, cy - h / 2, w, h], '', `--d:${-i * .6}s`);
+  });
+
+  // Leave ten cells around the door for the sparks shed by a full flare.
+  const [x, y, w, h] = DOORS[todayDay];
+  const cols = Math.round(w / 3), rows = Math.round(h / 3);
+  const el = add('sparkles', [x - 30, y - 30, w + 60, h + 60],
+    `<canvas width="${cols + 20}" height="${rows + 20}"></canvas>`);
+  const ctx = el.firstChild.getContext('2d');
+  return frame => {
+    ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    const sparkle = (x, y, frames, phase) => {
+      const age = frame == null ? -1 : (frame + phase) % 32;
+      if (frames === twinkle || frames[age]) drawGlint(ctx, x, y, frames, age);
+    };
+    sparkle(10, 16, twinkle, 0);
+    sparkle(cols + 9, rows + 6, twinkle, 16);
+    sparkle(cols + 9, 14, wink, 8);
+    sparkle(10, rows + 9, wink, 24);
+  };
+}
+
 // Give the stars a little longer on each frame without changing the chimney breeze.
-function animateNight(drawSmoke) {
+function animateNight(drawSmoke, drawSparkles) {
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   let smokeFrame = 0, starFrame = 0, smokeTimer, starTimer;
   const tickSmoke = () => { if (!$('sheet').open) drawSmoke(smokeFrame++); };
-  const tickStars = () => { if (!$('sheet').open) drawStars(starFrame++); };
+  const tickStars = () => {
+    if ($('sheet').open) return;
+    drawSparkles?.(starFrame);
+    drawStars(starFrame++);
+  };
   function syncMotion() {
     clearInterval(smokeTimer);
     clearInterval(starTimer);
-    if (still.matches) { drawStars(); return; }
+    if (still.matches) { drawStars(); drawSparkles?.(); return; }
     if (document.hidden) return;
     tickSmoke();
     tickStars();
@@ -1153,7 +1209,7 @@ function addAmbient() {
     el.style.cssText = `--x:${x};--y:${y};--w:${w};--h:${h};${style}`;
     el.innerHTML = html; cal.appendChild(el); return el;
   };
-  animateNight(addSmoke(add));
+  animateNight(addSmoke(add), addTodayLights(add));
   add('cat', AMBIENT.cat);
   AMBIENT.glows.forEach(([x, y, size, o, kind], i) => add('glow' + (kind ? ' ' + kind : ''), [x - size / 2, y - size / 2, size, size], '',
     `--o:${o};--t:${(2.6 + (i * 0.7) % 1.9).toFixed(2)}s;--d:${(-i * 0.83).toFixed(2)}s`));
