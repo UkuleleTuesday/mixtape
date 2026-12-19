@@ -886,7 +886,7 @@ function snow() {
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   let drawFriends;
   if (!PREVIEWING) { // the organiser's longer notice needs the full snowbank
-    import('./snow-friends.js?v=4')
+    import('./snow-friends.js?v=5')
       .then(({ makeFriends }) => makeFriends($('snow-friends'), pixelSprite))
       .then(draw => {
         drawFriends = draw;

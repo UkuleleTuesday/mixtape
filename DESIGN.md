@@ -225,12 +225,14 @@ mixtape's look.
   Keep the snowball above the lettering as it crosses the path. Their sprite
   sheet uses the same pixel grid as the stars and smoke. Leave the layout and
   tap targets alone. Only the snowball is there at first. Once nobody has
-  scrolled, touched or typed for 8 seconds with the footer in view, the fox
-  trots in from the left edge of the window and the hare bounds in from the
-  right, on any screen width: never pop them into view. Then they stay.
-  Between throws they rest at home and fidget. Wait 6–10 seconds after both
-  are home before the first throw, then 10–25 seconds after
-  each catch, and throw only after the same 8 quiet seconds. Pause play while
+  scrolled, touched or typed for 8 seconds with the footer in view, one of
+  them comes in, either one: the fox trots in from the left edge of the
+  window, the hare bounds in from the right, on any screen width: never pop
+  them into view. The other comes 15–40 seconds after the first is home, and
+  only after another 8 quiet seconds. Then they stay. Between throws they
+  rest at home and fidget. Wait 6–10 seconds after both are home before the
+  first throw, then 10–25 seconds after each catch, and throw only after the
+  same 8 quiet seconds. Pause play while
   an entry is open or the footer is out of view. With reduced motion, show the pair resting by the ball. Leave
   the snowbank clear for the organiser's longer preview notice.
 - **Voice.** "No peeking!", "Day 20 hasn't been posted yet. Check back soon!" The page shows
