@@ -10,6 +10,9 @@ body {
 }
 :focus-visible { outline: 3px dashed var(--mx-text); outline-offset: 3px; }
 
+/* pixel-art images stay crisp at any size */
+.mx-pixel { image-rendering: pixelated; }
+
 /* ---------- pixel icons ----------
  * Drawn on a 7×7 grid and painted in currentColor, so they take the colour of the
  * button they sit in. Use these, not ▶ × ↗ ♪ characters: phones draw those as
