@@ -67,6 +67,19 @@ No file names to get right, no links to share, no JSON, no GitHub account.
   (Cloud Run caps request bodies at 32 MiB; phone videos are often bigger), and
   resumably, so a flaky mobile connection picks up where it stopped.
 
+## Other challenges
+
+Built for Advent now, and only Advent. We can't guess the quirks of Paddy's Day
+or Valentine's yet, so the form doesn't try to cover them. It just doesn't shut
+them out:
+
+- The challenge is a parameter everywhere: in the API calls, the bucket paths
+  and the editors list. Nothing outside the page's day picker assumes Advent.
+- The day picker is the only Advent-shaped part of the page. A later challenge
+  that isn't a calendar replaces that part, and takes whatever else it needs
+  (a list instead of days, per-challenge editors, closing dates) when we get
+  there.
+
 ## Security
 
 The question is who can change the page, and what they could do with it.
