@@ -29,6 +29,6 @@ docker push "$image"
 "${cloud[@]}" run deploy "$service" --image="$image" --region="$REGION" \
   --service-account="$account" --concurrency=1 --max-instances=1 --memory=4Gi --cpu=2 \
   --timeout=600 --set-env-vars="INBOX=$INBOX,PUBLIC_BUCKET=$PUBLIC_BUCKET,CLIENT_ID=$CLIENT_ID" \
-  --set-secrets=EDITORS=mixtape-pilot-editors:latest,SESSION_KEY=mixtape-pilot-session:latest \
+  --set-secrets=/etc/mixtape/editors.json=mixtape-pilot-editors:latest,SESSION_KEY=mixtape-pilot-session:latest \
   --quiet
 "${cloud[@]}" run services describe "$service" --region="$REGION" --format='value(status.url)'

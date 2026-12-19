@@ -7,8 +7,9 @@ import runpy
 import secrets
 import subprocess
 import tempfile
-from datetime import timedelta
+from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from flask import Flask, abort, jsonify, request, send_from_directory, session
 from google.auth.transport.requests import Request
@@ -19,6 +20,8 @@ from google.api_core.exceptions import PreconditionFailed
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
 CHALLENGE = "advent-2026"
+GRANTS = Path("/etc/mixtape/editors.json")
+DUBLIN = ZoneInfo("Europe/Dublin")
 LIVE = f"{CHALLENGE}/data/submissions.json"
 DRAFT = f"{CHALLENGE}/drafts.json"
 LIMIT = 500 * 1024**2
@@ -74,15 +77,34 @@ def stale(error):
     return {"error": "The calendar changed. Reload before continuing."}, 409
 
 
+def now():
+    return datetime.now(timezone.utc)
+
+
+def require_editor():
+    email = session.get("email")
+    if not email:
+        abort(403)
+    try:
+        # Cloud Run refreshes mounted secrets without restarting the service.
+        grant = json.loads(GRANTS.read_text())[CHALLENGE][email]
+        first = date.fromisoformat(grant["from"])
+        last = date.fromisoformat(grant["through"])
+        if first <= now().astimezone(DUBLIN).date() <= last:
+            return datetime.combine(last + timedelta(days=1), time.min, DUBLIN).astimezone(timezone.utc)
+    except (OSError, KeyError, TypeError, ValueError, OverflowError):
+        pass
+    session.clear()
+    abort(403)
+
+
 @app.before_request
 def guard():
     if request.method == "POST":
         if request.headers.get("X-Mixtape") != "editor":
             abort(403)
     if request.path.startswith("/api/") and not demo:
-        editors = {s.strip().lower() for s in os.environ["EDITORS"].split(",")}
-        if not session.get("email") or session["email"] not in editors:
-            abort(403)
+        require_editor()
 
 
 @app.after_request
@@ -116,6 +138,7 @@ def login():
         if token.get("email_verified") is not True or not token.get("email"):
             abort(403)
         session["email"] = token["email"].lower()
+        require_editor()
         session.permanent = True
     return {}
 
@@ -219,7 +242,8 @@ def media(name):
     import google.auth
     credentials, _ = google.auth.default()
     credentials.refresh(Request())
-    return redirect(bucket(True).blob(key).generate_signed_url(version="v4", expiration=timedelta(minutes=15),
+    expires = min(require_editor(), now() + timedelta(minutes=15))
+    return redirect(bucket(True).blob(key).generate_signed_url(version="v4", expiration=expires,
                     service_account_email=credentials.service_account_email, access_token=credentials.token))
 
 
@@ -271,6 +295,8 @@ def change():
                 entry["media"] = [{"type": "youtube", "src": "https://youtu.be/" + match[1]}]
         if not entry.get("media"):
             abort(400)
+        if not demo and p.get("upload"):
+            require_editor()
         days[day] = entry
     elif action == "move" and day in days:
         target = slot(p["target"]) if p["target"] else "u" + secrets.token_hex(6)
@@ -288,7 +314,9 @@ def change():
             for file in runpy.run_path(str(ROOT / "scripts/mixtape"))["files_of"](entry):
                 key = f"{CHALLENGE}/{file}"
                 if not public.blob(key).exists():
+                    require_editor()
                     inbox.copy_blob(inbox.blob(key), public, key, if_generation_match=0)
+            require_editor()
         live["days"][day] = entry
         write(LIVE, live, lv)
     else:

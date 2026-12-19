@@ -1,11 +1,28 @@
+import json
+from datetime import datetime, timezone
 from types import SimpleNamespace
+from unittest.mock import Mock
+
+import pytest
+
 from editor import app as editor
 
 HEADERS = {"X-Mixtape": "editor"}
 
 
-def test_requires_login(monkeypatch):
-    monkeypatch.setenv("EDITORS", "organiser@example.org")
+@pytest.fixture
+def grants(tmp_path, monkeypatch):
+    file = tmp_path / "editors.json"
+    file.write_text(json.dumps({"advent-2026": {
+        "organiser@example.org": {"from": "2026-11-15", "through": "2026-12-27"}
+    }}))
+    monkeypatch.setattr(editor, "GRANTS", file)
+    monkeypatch.setattr(editor, "now", lambda: datetime(2026, 12, 19, tzinfo=timezone.utc))
+    monkeypatch.setitem(editor.app.config, "SECRET_KEY", "local-test")
+    return file
+
+
+def test_requires_login():
     assert editor.app.test_client().get("/api/calendar").status_code == 403
 
 
@@ -35,11 +52,7 @@ def test_draft_swap_and_publish(tmp_path, monkeypatch):
     assert change("move", "1", target="2").status_code == 400
 
 
-def test_google_session_and_upload(monkeypatch):
-    from unittest.mock import Mock
-
-    monkeypatch.setitem(editor.app.config, "SECRET_KEY", "local-test")
-    monkeypatch.setenv("EDITORS", "organiser@example.org")
+def test_google_session_and_upload(monkeypatch, grants):
     monkeypatch.setenv("CLIENT_ID", "client.example")
     monkeypatch.setenv("INBOX", "isolated-inbox")
     monkeypatch.setenv("PUBLIC_BUCKET", "pilot")
@@ -54,7 +67,7 @@ def test_google_session_and_upload(monkeypatch):
     verify.return_value = {"email": "organiser@example.org", "email_verified": False}
     assert client.post("/login", json=auth, headers=HEADERS).status_code == 403
     verify.return_value = {"email": "outsider@example.org", "email_verified": True}
-    client.post("/login", json=auth, headers=HEADERS)
+    assert client.post("/login", json=auth, headers=HEADERS).status_code == 403
     assert client.get("/api/calendar").status_code == 403
     verify.return_value = {"email": "Organiser@example.org", "email_verified": True}
     assert client.post("/login", json=auth, headers=HEADERS).status_code == 200
@@ -78,12 +91,7 @@ def test_google_session_and_upload(monkeypatch):
     assert client.get("/api/calendar").status_code == 403
 
 
-def test_private_draft_until_publication(monkeypatch):
-    from unittest.mock import Mock
-    import json
-
-    monkeypatch.setitem(editor.app.config, "SECRET_KEY", "local-test")
-    monkeypatch.setenv("EDITORS", "organiser@example.org")
+def test_private_draft_until_publication(monkeypatch, grants):
     client = editor.app.test_client()
     with client.session_transaction() as session:
         session["email"] = "organiser@example.org"
@@ -108,3 +116,69 @@ def test_private_draft_until_publication(monkeypatch):
     assert json.loads(published.args[0])["days"] == draft["days"]
     assert published.kwargs["if_generation_match"] == 1
     assert inbox.blob.return_value.upload_from_string.call_args.kwargs["if_generation_match"] == 5
+
+
+def signed_in_client():
+    client = editor.app.test_client()
+    with client.session_transaction() as session:
+        session["email"] = "organiser@example.org"
+    return client
+
+
+@pytest.mark.parametrize("instant, expected", [
+    ("2026-11-14T23:59:59", 403),
+    ("2026-11-15T00:00:00", 200),
+    ("2026-12-27T23:59:59", 200),
+    ("2026-12-28T00:00:00", 403),
+])
+def test_access_dates_at_login(monkeypatch, grants, instant, expected):
+    monkeypatch.setattr(editor, "now", lambda: datetime.fromisoformat(instant).replace(tzinfo=timezone.utc))
+    monkeypatch.setenv("CLIENT_ID", "client.example")
+    verify = Mock(return_value={"email": "organiser@example.org", "email_verified": True})
+    monkeypatch.setattr(editor, "verify_oauth2_token", verify)
+    response = editor.app.test_client().post("/login", headers=HEADERS, json={"token": "token"})
+    assert response.status_code == expected
+
+
+def test_expiry_with_an_open_phone_and_signed_preview(monkeypatch, grants):
+    client = signed_in_client()
+    bucket = Mock()
+    sign = bucket.blob.return_value.generate_signed_url
+    sign.return_value = "https://example.org/preview"
+    monkeypatch.setattr(editor, "bucket", lambda private: bucket)
+    monkeypatch.setattr("google.auth.default", Mock(return_value=(Mock(), "pilot")))
+    midnight = datetime(2026, 12, 28, tzinfo=timezone.utc)
+    monkeypatch.setattr(editor, "now", lambda: midnight - editor.timedelta(minutes=3))
+    path = "/api/media/" + "a"*32 + ".mp4"
+    assert client.get(path).status_code == 302
+    assert sign.call_args.kwargs["expiration"] == midnight
+    monkeypatch.setattr(editor, "now", lambda: midnight)
+    assert client.post("/api/change", headers=HEADERS, json={"action": "publish", "day": "3"}).status_code == 403
+    assert client.get(path).status_code == 403
+    assert client.post("/api/upload", headers=HEADERS, json={"size": 20}).status_code == 403
+    bucket.get_blob.assert_not_called()
+
+
+@pytest.mark.parametrize("replacement", [
+    None, "organiser@example.org", "{}", '{"advent-2026": null}',
+    '{"advent-2027":{"organiser@example.org":{"from":"2026-01-01","through":"2027-12-31"}}}',
+    '{"advent-2026":{"organiser@example.org":{"from":"2026-01-01"}}}',
+    '{"advent-2026":{"organiser@example.org":{"from":"2026-01-01","through":"invalid"}}}',
+])
+def test_revocation_or_invalid_secret_fails_closed(monkeypatch, grants, replacement):
+    client = signed_in_client()
+    monkeypatch.setattr(editor, "read", lambda key: ({"days": {}}, "0"))
+    assert client.get("/api/calendar").status_code == 200
+    if replacement is None:
+        grants.unlink()
+    else:
+        grants.write_text(replacement)
+    assert client.get("/api/calendar").status_code == 403
+
+
+def test_dublin_summer_time(monkeypatch, grants):
+    grants.write_text(json.dumps({editor.CHALLENGE: {
+        "organiser@example.org": {"from": "2026-09-01", "through": "2026-09-30"}
+    }}))
+    monkeypatch.setattr(editor, "now", lambda: datetime(2026, 9, 30, 23, tzinfo=timezone.utc))
+    assert signed_in_client().get("/api/calendar").status_code == 403

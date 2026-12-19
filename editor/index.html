@@ -67,7 +67,7 @@ let state, day, demo, dirty;
 async function api(path, body) {
   const r = await fetch(path, body ? {method:'POST', headers:{'Content-Type':'application/json','X-Mixtape':'editor'}, body:JSON.stringify(body)} : {});
   if (!r.ok) throw Error((await r.json().catch(()=>({}))).error ||
-    (r.status===403 ? 'Sign in with an organiser account. Reload if your sign-in expired.' : 'Couldn’t save. Check the recording and try again.'));
+    (r.status===403 ? 'Check that your organiser access covers today. Reload to sign in again.' : 'Couldn’t save. Check the recording and try again.'));
   return r.json();
 }
 async function run(fn) {
