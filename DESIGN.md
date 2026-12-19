@@ -17,7 +17,7 @@ See them live, with the real CSS: what's shared at
 A mixtape is everyone's songs side by side. It's not a competition, and
 anyone can send a song, whatever their level. In the UT community these have
 long been called challenges and people still say that, but the pages say
-"mixtape". Nothing on the pages ranks the songs.
+"mixtape".
 
 ### Voice
 
