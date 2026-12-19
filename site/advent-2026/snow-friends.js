@@ -1,6 +1,6 @@
 // Two rows of 56×40 cells, fox then hare. Both face right. Feet are at (31, 38).
 // 0–3 rest, 4–9 trot, 10–15 crouch/leap/catch, 16–17 face forward to turn.
-export async function makeFriends(canvas, pixelSprite) {
+export async function makeFriends(canvas, pixelSprite, snowStage) {
   const ctx = canvas.getContext('2d');
   const sheet = new Image();
   sheet.src = new URL('./assets/snow-friends.png', import.meta.url);
@@ -122,16 +122,12 @@ export async function makeFriends(canvas, pixelSprite) {
   }
   const arrivalFrames = hare => hare ? 6 * Math.ceil((reach + 66) / 13) : Math.ceil((reach + 66) * 11 / 21);
 
-  // They stay away until the reader leaves the page alone, then come one at a time, in either order.
-  // The second waits a rest of ARRIVE_GAP seconds after the first is home, and the first pass waits
-  // FIRST_REST after both are; later passes wait REST. Every step also waits for QUIET seconds untouched.
-  const ARRIVE_GAP = [15, 40], FIRST_REST = [6, 10], REST = [10, 25], QUIET = 8;
+  // Returning visitors can have both animals unlocked. Give the fox time to settle before the hare arrives.
+  const ARRIVE_GAP = [4, 8], FIRST_REST = [6, 10], REST = [10, 25], QUIET = 8;
   let quietSince = performance.now();
   for (const type of ['scroll', 'wheel', 'pointermove', 'pointerdown', 'touchstart', 'keydown']) {
     addEventListener(type, () => { quietSince = performance.now(); }, { capture: true, passive: true });
   }
-  const order = Math.random() < .5 ? [false, true] : [true, false];
-  const here = hare => order.indexOf(hare) < present;
   let present = 0, arriving, playing = false, rested = 0, restFor = 0, fidgets = [fidget(0), fidget(12)];
   function rest([shortest, longest], entering) {
     arriving = entering;
@@ -158,17 +154,25 @@ export async function makeFriends(canvas, pixelSprite) {
   function draw(dt) {
     const still = dt === undefined;
     stillLast = still;
-    if (!still && !visible) return;
-    if (!still && !playing) {
+    const stage = snowStage();
+    if (!stage || (!still && !visible)) return;
+    const guests = Math.min(stage, 2), canPlay = stage === 3;
+    if (still) {
+      present = guests;
+      time = 0;
+      rest(FIRST_REST);
+    } else if (!playing) {
       rested += dt * 10;
       if (rested >= restFor && performance.now() - quietSince >= QUIET * 1000) {
-        if (present < 2) {
+        if (present < guests) {
           reach = margin;
-          rest(present ? FIRST_REST : ARRIVE_GAP, order[present++]);
+          const hare = present === 1;
+          rest(hare ? FIRST_REST : ARRIVE_GAP, hare);
+          present++;
           last = null;
-        } else playing = true;
+        } else if (canPlay) playing = true;
       }
-    } else if (!still) {
+    } else {
       const end = time < 64 ? 64 : 128;
       time += dt * 10;
       if (time >= end) {
@@ -186,14 +190,14 @@ export async function makeFriends(canvas, pixelSprite) {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.save();
     ctx.translate(margin, 0);
-    if (still || here(false)) player(false, still ? 12 : frame, hold(false));
+    if (present >= 1) player(false, still ? 12 : frame, hold(false));
     ctx.save();
     ctx.translate(362, 0);
     ctx.scale(-1, 1);
-    if (still || here(true)) player(true, still ? 105 : (frame + 64) % 128, hold(true));
-    if (!still && frame >= 64) snowball(pass);
+    if (present >= 2) player(true, still ? 105 : (frame + 64) % 128, hold(true));
+    if (canPlay && frame >= 64) snowball(pass);
     ctx.restore();
-    if (still || frame < 64) snowball(still ? 0 : pass);
+    if (canPlay && frame < 64) snowball(pass);
     ctx.restore();
   }
   return draw;

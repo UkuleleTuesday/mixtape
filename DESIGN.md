@@ -214,6 +214,19 @@ mixtape's look.
 - **On phones**, give Play a 56 px square, put the time beside the audio label
   and leave the row below for seeking. Close is 46 px square and Prev and
   Next are at least 48 px tall. Closing the entry stops playback.
+- **Discoveries.** Count distinct open doors in any order. Replaying a song
+  keeps the same count. Use the saved open doors on return visits. Let the
+  street change quietly, without badges or announcements. Today's sparkles,
+  the falling snow and the clock are there from the start. Each room still
+  lights up with its own door.
+  - After one door the sky starts winking. After two, smoke rises from the chimneys.
+  - At 3, 7, 13, 18 and 24, the snowman learns a joke. A little speech bubble
+    hints at it when the entry closes. Tapping him tells the newest joke first,
+    then cycles through the ones he knows.
+  - At 4 the fox arrives, at 8 the hare joins in, and at 12 they play catch.
+  - At 5 the cat curls up in the window. At 9 it wakes to chase snowflakes.
+  - At 6 candles in lit rooms sometimes flicker on their own. At 16 the three
+    brightest stars start shedding sparks.
 - **Ambient.** Only one star blinks at a time, then the sky rests for five to
   twelve seconds. Half the blinks go to one of the five gold stars above the
   roofs. Three flare and shed four tiny sparks. Two give a shorter wink. The
@@ -230,16 +243,16 @@ mixtape's look.
 - **Snowbank.** A fox cub and a hare play catch on either side of the footer.
   Keep the snowball above the lettering as it crosses the path. Their sprite
   sheet uses the same pixel grid as the stars and smoke. Leave the layout and
-  tap targets alone. Only the snowball is there at first. Once nobody has
-  scrolled, touched or typed for 8 seconds with the footer in view, one of
-  them comes in, either one: the fox trots in from the left edge of the
-  window, the hare bounds in from the right, on any screen width: never pop
-  them into view. The other comes 15–40 seconds after the first is home, and
-  only after another 8 quiet seconds. Then they stay. Between throws they
+  tap targets alone. The snowbank starts empty. After 8 quiet seconds with
+  the footer in view, the fox trots in from the left edge of the window.
+  The hare bounds in from the right. When both can arrive on the same visit,
+  the hare waits 4–8 seconds after the fox is home. Then they stay. The
+  snowball appears when they can play. Between throws they
   rest at home and fidget. Wait 6–10 seconds after both are home before the
   first throw, then 10–25 seconds after each catch, and throw only after the
   same 8 quiet seconds. Pause play while
-  an entry is open or the footer is out of view. With reduced motion, show the pair resting by the ball. Leave
+  an entry is open or the footer is out of view. With reduced motion, show
+  only the animals and ball earned so far, at rest. Leave
   the snowbank clear for the organiser's longer preview notice.
 - **Voice.** "No peeking!", "Day 20 hasn't been posted yet. Check back soon!" The page shows
   the organiser's announcements and the performers' notes word for word.
