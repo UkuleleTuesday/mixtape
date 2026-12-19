@@ -31,9 +31,14 @@
   #advent-2026 .title { color: var(--mx-text); }
   #advent-2026 .sub { text-shadow: 3px 3px 0 var(--mx-ink); }
 
-  #home .text { left: 0; right: 0; align-items: center; text-align: center; gap: 18px; }
-  #home .title { font-size: 96px; }
-  #home .list { zoom: 2; margin-top: 18px; text-align: left; }
+  #home .title { font-size: 76px; }
+  #home .sub { max-width: 600px; }
+  #home .tile {
+    position: absolute; right: 80px; top: 135px; width: 360px; height: 360px; overflow: hidden;
+    border: 8px solid var(--mx-accent); border-radius: var(--mx-radius); box-shadow: 12px 12px 0 var(--mx-ink);
+  }
+  /* door 24, cropped from the full artwork (thumb.webp is too small to scale up) */
+  #home .tile img { width: 1396px; left: -1022px; top: -1466px; }
 </style>
 </head>
 <body>
@@ -43,11 +48,9 @@
   <div class="text">
     <p class="kicker">Ukulele Tuesday</p>
     <h1 class="title">UT Mixtape</h1>
-    <p class="sub">Songs recorded and shared by the community</p>
-    <div class="list">
-      <span class="mx-card" data-theme="advent-2026"><span class="mx-thumb"></span><span><b>Advent Calendar 2026</b><small>A song a day, 1–24 December</small></span></span>
-    </div>
+    <p class="sub">Songs recorded and shared by the Ukulele Tuesday community</p>
   </div>
+  <div class="tile"><img src="../site/advent-2026/assets/calendar.webp" alt=""></div>
 </div>
 
 <!-- Link preview for the Advent page: site/advent-2026/assets/share.jpg -->
