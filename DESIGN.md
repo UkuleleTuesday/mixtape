@@ -199,10 +199,13 @@ mixtape's look.
     #5, dropped in #26: not everyone wants a to-listen list, and replaying a day
     shouldn't take two taps).
   - An open door stays ajar, showing a thumbnail of what's inside.
-  - Earlier unopened doors have a faint, steady gold outline. Gold stars
-    sparkle around today's door while the nearby windows or lanterns glow.
-    The lights and raised TODAY badge stay visible after the door opens.
-    With reduced motion, the stars and lights hold steady. Future doors are dimmed.
+  - Unopened rooms have dark blue panes with the toys still visible in silhouette.
+    As a door swings open, its windows light up and stay warm on later visits.
+    Door 6 lights the Christmas tree and door 24 lights the two street lanterns.
+  - Earlier unopened doors have a faint, steady gold outline. Future doors are dimmed.
+    Today's door has gold sparkles, a raised TODAY badge and a glow around the
+    windows even while the glass is dark. All three stay after opening.
+    With reduced motion, the windows light instantly and the stars and lights hold steady.
   - Tapping a locked door gives a playful toast instead of an error.
   - On phones a door's tap area is bigger than the painted door: it reaches up
     to 40 artwork px into the wall around it, stopping halfway to the next door
