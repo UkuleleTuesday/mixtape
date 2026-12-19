@@ -176,7 +176,9 @@ mixtape's look.
   | `--mx-primary` | `#1f4d2b` | holly green |
   | `--mx-secondary` | `#9e1b22` | berry red |
 
-- **Artwork.** `assets/calendar.webp` (1086×1448), Jérémie's prototype. Keep
+- **Artwork.** `assets/calendar.webp` (1086×1448), Jérémie's prototype.
+  Paint on the lossless master, `art/advent-2026/calendar.png`, and run
+  `scripts/export-art`: every re-save of the served WebP loses detail. Keep
   the sky above the mountains and rooftops transparent, including the space
   inside the crescent moon. Draw the stars in `paintSky()` so the same pattern
   continues from the heading to the skyline. On wide screens, `street-mask.svg`
