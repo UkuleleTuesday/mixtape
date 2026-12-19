@@ -12,18 +12,24 @@ a published entry, save a new draft and publish again. Confirm permission
 before publishing. Publishing puts the files and listing online immediately.
 The public calendar opens the door on its Dublin date.
 
-## Private pilot
+## Staging and live
 
-Use synthetic recordings. The pilot has an empty calendar and two private
-buckets. Publishing there updates only the pilot calendar. The public
-listener site stays on Pages.
+The service publishes to the bucket in its `PUBLIC_BUCKET` setting, which
+Terraform sets from the module's `calendar_bucket` variable. By default that
+is a private staging bucket with an empty calendar: publishing there reaches
+no listener, so use synthetic recordings. The public listener site stays on
+Pages.
+
+To go live, set `calendar_bucket` to `ut-mixtape` in the infrastructure
+repository. Terraform grants the runtime access and the service then
+publishes to the listener calendar, which must already exist.
 
 [Infrastructure PR 59](https://github.com/UkuleleTuesday/infrastructure/pull/59)
 provisions the Cloud Run service, storage, permissions, Secret Manager and
 Artifact Registry. Merge infrastructure first and wait for Terraform Apply.
 The service starts with a Google sample image and empty settings.
 
-[Deploy organiser pilot](../.github/workflows/editor.yml) releases the
+[Deploy organiser](../.github/workflows/editor.yml) releases the
 editor on pushes to main that affect it. It uses the existing
 `GCP_WIF_PROVIDER` and deploy account, pushes the container and updates the
 image by digest. The action checks practice mode is off and unauthenticated
@@ -34,7 +40,7 @@ The editor stays closed until sign-in is configured.
 
 Register that origin on a Google **Web application** OAuth client. The
 editor needs the client ID only. Under [Mixtape Actions secrets](https://github.com/UkuleleTuesday/mixtape/settings/secrets/actions)
-set `MIXTAPE_PILOT_SETTINGS` to the complete list with this structure.
+set `MIXTAPE_ORGANISER_SETTINGS` to the complete list with this structure.
 
 ```json
 {
@@ -51,7 +57,7 @@ Use lowercase Google emails. Everyone listed can upload, edit, rearrange
 and publish for that challenge. Both dates are inclusive in Dublin.
 Remove an email to revoke access early. Keep the actual list out of Git.
 
-After changing the secret, run **Actions → Deploy organiser pilot → Run workflow**
+After changing the secret, run **Actions → Deploy organiser → Run workflow**
 on main with **Refresh settings** checked. It validates the list, generates
 a session key and adds a new secret version. This signs out existing sessions.
 Ordinary image releases leave the settings alone.
