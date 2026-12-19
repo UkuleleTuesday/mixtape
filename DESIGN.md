@@ -242,6 +242,8 @@ mixtape's look.
   transparent sprite sheet (`assets/window-cat.png`) over the empty window.
   Pause all three while an entry is open.
   Square flakes drift in front of the rooftops and doors, behind the text.
+  A shared breeze carries them left and right. Each flake sways a little
+  on its own and keeps its falling speed as the wind changes direction.
   With reduced motion, keep the stars steady, the cat resting and the snowy ground visible.
 - **Snowbank.** A fox cub and a hare play catch on either side of the footer.
   Keep the snowball above the lettering as it crosses the path. Their sprite
