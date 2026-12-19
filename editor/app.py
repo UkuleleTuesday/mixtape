@@ -293,7 +293,7 @@ def change():
             if not isinstance(value, str) or len(value) > (200 if field in ("title", "by") else 5000):
                 abort(400)
             entry[field] = value.strip()
-        if not entry["title"]:
+        if not entry["by"]:
             abort(400)
         if p.get("upload") and p.get("youtube"):
             abort(400)

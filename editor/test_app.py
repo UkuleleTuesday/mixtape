@@ -41,13 +41,15 @@ def test_draft_swap_and_publish(tmp_path, monkeypatch):
 
     version = state()["version"]
     for day in ("1", "2"):
-        assert change("save", day, title=day, youtube="https://youtu.be/0123456789A").status_code == 200
+        assert change("save", day, title=day, by="Perf", youtube="https://youtu.be/0123456789A").status_code == 200
     assert change("publish", "1", version=version).status_code == 409
     assert change("move", "1", target="2").status_code == 200
     assert state()["drafts"]["1"]["title"] == "2"
     assert not state()["live"]
     assert change("publish", "2").status_code == 200
-    assert change("save", "2", title="Correction").status_code == 200
+    assert change("save", "2", title="Correction", by="Perf").status_code == 200
+    assert change("save", "3", title="", by="Perf", youtube="https://youtu.be/0123456789A").status_code == 200
+    assert change("save", "4", title="Song", by="", youtube="https://youtu.be/0123456789A").status_code == 400
     assert state()["drafts"]["2"]["media"] == state()["live"]["2"]["media"]
     assert state()["live"]["2"]["title"] == "1"
     assert change("move", "1", target="2").status_code == 400
