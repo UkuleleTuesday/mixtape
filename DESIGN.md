@@ -199,9 +199,10 @@ mixtape's look.
     #5, dropped in #26: not everyone wants a to-listen list, and replaying a day
     shouldn't take two taps).
   - An open door stays ajar, showing a thumbnail of what's inside.
-  - Earlier unopened doors have a faint, steady gold outline. Only today's
-    door pulses. Its cream and gold glow and raised TODAY badge stay visible
-    after it opens. Future doors are dimmed.
+  - Earlier unopened doors have a faint, steady gold outline. Gold stars
+    sparkle around today's door while the nearby windows or lanterns glow.
+    The lights and raised TODAY badge stay visible after the door opens.
+    With reduced motion, the stars and lights hold steady. Future doors are dimmed.
   - Tapping a locked door gives a playful toast instead of an error.
   - On phones a door's tap area is bigger than the painted door: it reaches up
     to 40 artwork px into the wall around it, stopping halfway to the next door
