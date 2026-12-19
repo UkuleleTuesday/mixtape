@@ -336,7 +336,9 @@
   /* The cat lives in door 9's window: it shows, and plays, once that room is lit. */
   .amb.cat { background: url(assets/window-cat.png?v=3) 85% 0 / 4100% 100% no-repeat; animation: window-cat 16s steps(1) infinite; }
   @media (prefers-reduced-motion: reduce) { .amb.cat { animation: none; } }
-  body:has(#sheet[open]) :is(.amb.cat, .amb.window, .clock i, .fir.lit i) { animation-play-state: paused; }
+  /* An open entry freezes the whole street, lamps and bulbs included: anything still moving under the
+     blurred backdrop makes Chrome redraw the blur every frame, on top of decoding the video. */
+  body:has(#sheet[open]) :not(#sheet, #sheet *) { animation-play-state: paused !important; }
   @keyframes window-cat {
     0%, 8%, 28%, 42%, 93%, 100% { background-position-x: 0%; }
     6.5% { background-position-x: 2.5%; }
@@ -677,7 +679,7 @@ function render() {
     btn.style.cssText = `--x:${x};--y:${y};--w:${w};--h:${h};${hitPads(d)}`;
     btn.dataset.day = d;
     // what a screen reader says: the title once you've opened it, "today" for today's door, no "tap"
-    const title = data.days[d]?.title;
+    const title = data.days[d] && heading(data.days[d], d);
     const label = { locked: `opens on ${d} December`, empty: 'not posted yet', opened: title ? `${title}, opened` : 'opened',
       ready: d === todayDay ? 'today, new' : 'new, not opened yet' }[state];
     btn.setAttribute('aria-label', `Day ${d}: ${isPreview(d) ? 'preview, not live yet, ' : ''}${label}`);
@@ -766,7 +768,8 @@ function mediaHtml(m, cover, name) {
               <button class="mx-bigplay" aria-label="Play" tabindex="-1"><i class="mx-icon mx-icon--play"></i></button></div>
               ${playerBar(true)}</div>`;
     case 'youtube':
-      return `<div class="media"><iframe src="https://www.youtube-nocookie.com/embed/${esc(youtubeId(m.src))}" title="${esc(name)}, YouTube"
+      // the standard player: youtube-nocookie's goes black about 30 s into playback on desktop browsers
+      return `<div class="media"><iframe src="https://www.youtube.com/embed/${esc(youtubeId(m.src))}" title="${esc(name)}, YouTube"
               allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>`;
     case 'image':
       return `<div class="media"><img src="${esc(asset(m.src))}" alt="${esc(m.alt || '')}"></div>`;
@@ -826,20 +829,22 @@ function pixelPlayer(card) {
 }
 
 let current = null;
+// An entry's heading: the song, or the performers when the song isn't known.
+const heading = (s, d) => s?.title || s?.by || `Day ${d}`;
 let ownStep = false; // the history entry we're on is the one opening the entry added
 function openSheet(d, fromHistory = false) {
   const s = data.days[d];
   current = d;
   $('sheet-day').textContent = d;
-  $('sheet-title').textContent = s.title || `Day ${d}`;
-  $('sheet-by').textContent = s.by ? `by ${s.by}` : '';
+  $('sheet-title').textContent = heading(s, d);
+  $('sheet-by').textContent = s.title && s.by ? `by ${s.by}` : '';
   $('sheet-date').textContent = new Date(Date.UTC(year, 11, d)).toLocaleDateString('en-IE', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
   if (isPreview(d)) $('sheet-date').insertAdjacentHTML('beforeend', ' <span class="pv-tag">Preview: not live yet</span>');
   $('sheet-share').hidden = isPreview(d); // a preview link mustn't get shared by mistake
   // the recording first, like a video page: it's what people come for. The posts read
   // like its description underneath: the organiser's intro, then the performer's own words.
   $('sheet-body').innerHTML =
-    (s.media || []).map((m) => mediaHtml(m, s.cover, s.title || `Day ${d}`)).join('') +
+    (s.media || []).map((m) => mediaHtml(m, s.cover, heading(s, d))).join('') +
     (s.links?.length ? `<p class="links">${s.links.map((l) => `<a href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)}<i class="mx-icon mx-icon--out" aria-hidden="true"></i></a>`).join(' · ')}</p>` : '') +
     (s.message ? `<p class="message">${linkify(s.message)}</p>` : '') +
     (s.note ? `<blockquote>${linkify(s.note)}</blockquote>` : '');
@@ -875,7 +880,7 @@ function closeSheet() { $('sheet').close(); }
 async function shareDay() {
   const d = current;
   const url = `${location.origin}${location.pathname}#day-${d}`; // no ?today, ?preview or other flags
-  const text = `Day ${d} of the Ukulele Tuesday Advent Calendar: ${data.days[d].title || `Day ${d}`} 🎄`;
+  const text = `Day ${d} of the Ukulele Tuesday Advent Calendar: ${heading(data.days[d], d)} 🎄`;
   if (navigator.share && matchMedia('(pointer: coarse)').matches) {
     try { return await navigator.share({ title: document.title, text, url }); }
     catch (e) { if (e.name === 'AbortError') return; } // closed the share sheet: nothing to do
@@ -1097,7 +1102,8 @@ function snow() {
         ctx.fillRect(Math.round(f.x), Math.round(f.y), f.s, f.s);
       }
     }
-    request = requestAnimationFrame(tick);
+    // stop asking for frames while an entry is open: the close event starts the loop again
+    request = $('sheet').open ? 0 : requestAnimationFrame(tick);
   }
   function syncMotion() {
     cancelAnimationFrame(request);
@@ -1106,6 +1112,7 @@ function snow() {
     request = requestAnimationFrame(tick);
   }
   still.addEventListener('change', syncMotion);
+  $('sheet').addEventListener('close', syncMotion);
   syncMotion();
 }
 

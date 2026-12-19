@@ -25,6 +25,7 @@ DUBLIN = ZoneInfo("Europe/Dublin")
 LIVE = f"{CHALLENGE}/data/submissions.json"
 DRAFT = f"{CHALLENGE}/drafts.json"
 LIMIT = 500 * 1024**2
+LISTENER_BUCKET = "ut-mixtape"
 
 
 def settings():
@@ -47,7 +48,7 @@ if demo:
 
 def bucket(private):
     inbox, public = os.environ["INBOX"], os.environ["PUBLIC_BUCKET"]
-    if inbox == public or inbox == "ut-mixtape" or (os.getenv("PILOT") == "1" and public == "ut-mixtape"):
+    if inbox == public or inbox == LISTENER_BUCKET:
         abort(503, "Configure an isolated private inbox.")
     return storage.Client().bucket(inbox if private else public)
 
@@ -67,7 +68,8 @@ def read(key):
         blob = bucket(key == DRAFT).get_blob(key)
         if blob:
             return json.loads(blob.download_as_bytes(if_generation_match=blob.generation)), str(blob.generation)
-        if key == LIVE and os.getenv("PILOT") != "1":
+        # A staging calendar starts empty; the listener calendar must exist.
+        if key == LIVE and os.getenv("PUBLIC_BUCKET") == LISTENER_BUCKET:
             abort(503, "Live calendar missing. Check the bucket.")
     return {"year": 2026, "days": {}}, "0"
 
@@ -132,7 +134,7 @@ def index():
 
 @app.get("/config")
 def config():
-    return {"demo": demo, "pilot": os.getenv("PILOT") == "1",
+    return {"demo": demo, "staging": not demo and os.getenv("PUBLIC_BUCKET") != LISTENER_BUCKET,
             "client": settings().get("client_id", "") if not demo and app.secret_key else ""}
 
 
@@ -291,7 +293,7 @@ def change():
             if not isinstance(value, str) or len(value) > (200 if field in ("title", "by") else 5000):
                 abort(400)
             entry[field] = value.strip()
-        if not entry["title"]:
+        if not entry["by"]:
             abort(400)
         if p.get("upload") and p.get("youtube"):
             abort(400)

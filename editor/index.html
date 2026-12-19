@@ -76,11 +76,12 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 <input id="youtube" type="url" aria-label="YouTube link" placeholder="Paste a YouTube link" autocapitalize="off" spellcheck="false" aria-describedby="sourceError" hidden disabled>
 <p id="sourceError" role="alert" hidden></p>
 </fieldset>
-<label>Song title or performer<input name="title" maxlength="200" required></label>
-<label>Performed by<input name="by" maxlength="200"></label>
+<label>Song title<input name="title" maxlength="200"></label>
+<label>Performed by<input name="by" maxlength="200" required></label>
 <label>Organiser’s post<textarea name="message" rows="2" maxlength="5000"></textarea></label>
 <label>Performer’s message<textarea name="note" rows="3" maxlength="5000"></textarea></label>
-<button class="mx-btn">Save draft</button>
+<div class="row"><button class="mx-btn" id="savePublish">Publish</button>
+<button class="mx-btn mx-btn--secondary" id="saveDraft">Save draft</button></div>
 <section id="arrange"><label>Move to<select id="target"></select></label>
 <button type="button" class="mx-btn" id="move">Move</button></section>
 </fieldset></form>
@@ -88,7 +89,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 const $ = id => document.getElementById(id);
 const days = Array.from({length:24}, (_,i) => String(i+1));
 const form = $('edit');
-let state, day, demo, pilot, dirty, saved;
+let state, day, demo, staging, dirty, saved;
 async function api(path, body) {
   const r = await fetch(path, body ? {method:'POST', headers:{'Content-Type':'application/json','X-Mixtape':'editor'}, body:JSON.stringify(body)} : {});
   if (!r.ok) throw Error((await r.json().catch(()=>({}))).error ||
@@ -98,7 +99,7 @@ async function api(path, body) {
 async function run(fn) {
   $('fields').disabled=true;
   $('status').textContent='Working…';
-  try { await fn(); $('status').textContent=demo?'Practice only · Use test files · Resets on restart':pilot?'Private pilot · Use test files only':''; }
+  try { await fn(); $('status').textContent=demo?'Practice only · Use test files · Resets on restart':staging?'Staging calendar · Use test files only':''; }
   catch(e) { $('status').textContent=e.message; }
   finally { $('fields').disabled=false; }
 }
@@ -113,7 +114,7 @@ function board() {
     b.className=draft?'draft':live?'':'empty';
     const label=document.createElement('small'), title=document.createElement('span');
     label.textContent=(k.startsWith('u')?'':k+' · ')+(draft?'Draft':live?'Published':'Empty');
-    title.textContent=entry?.title||'Add recording';
+    title.textContent=entry?.title||entry?.by||'Add recording';
     b.append(label,title); b.onclick=()=>edit(k);
     $(k.startsWith('u')?'queue':'days').append(b);
   }
@@ -124,7 +125,7 @@ function edit(k) {
   form.reset(); $('board').hidden=true; form.hidden=false;
   const draft=state.drafts[k], live=state.live[k], entry=draft||live;
   $('heading').textContent=days.includes(k)?'Day '+k:'Unscheduled';
-  $('info').textContent=live?'Published. Changes stay in draft until you publish again.':draft?'Private draft':'Save a draft to check it before publishing.';
+  $('info').textContent=live?'Published. Changes stay in draft until you publish again.':draft?'Private draft':'Publish it, or save a draft to check it first.';
   saved=entry?.media?.[0];
   if(saved?.type==='youtube'){
     $('fromYoutube').checked=true;
@@ -134,11 +135,12 @@ function edit(k) {
   for(const key of ['title','by','message','note']) form.elements[key].value=entry?.[key]||'';
   $('preview').hidden=!entry;
   $('publish').hidden=!draft||!days.includes(k);
+  $('savePublish').hidden=!days.includes(k);
   $('arrange').hidden=!draft||!!live;
   $('target').replaceChildren();
   for(const d of [...days,'']) {
     if(d===k || state.live[d] || (!d && !days.includes(k))) continue;
-    $('target').add(new Option(d?'Day '+d+(state.drafts[d]?' · Swap with '+state.drafts[d].title:''):'Unscheduled',d));
+    $('target').add(new Option(d?'Day '+d+(state.drafts[d]?' · Swap with '+(state.drafts[d].title||state.drafts[d].by):''):'Unscheduled',d));
   }
   $('move').hidden=!$('target').options.length;
   scrollTo(0,0);
@@ -183,11 +185,9 @@ $('move').onclick=()=>run(async()=>{
   const target=$('target').value;
   if(!state.drafts[target]||confirm('Swap these two drafts?')) await change('move',{target});
 });
-$('publish').onclick=()=>{
-  const prompt = demo||pilot ? 'Publish day '+day+' to this test calendar only?' :
-    'Publish day '+day+' with the performers’ permission? The recording will be public immediately, even before the door opens.';
-  if(confirm(prompt)) run(()=>change('publish'));
-};
+const publishPrompt=()=>demo||staging ? 'Publish day '+day+' to this test calendar only?' :
+  'Publish day '+day+' with the performers’ permission? The recording will be public immediately, even before the door opens.';
+$('publish').onclick=()=>{ if(confirm(publishPrompt())) run(()=>change('publish')); };
 form.onsubmit=e=>{
   e.preventDefault();
   const data=Object.fromEntries(new FormData(form));
@@ -206,6 +206,9 @@ form.onsubmit=e=>{
     return;
   }
   if(link && link!==saved?.src) data.youtube=link;
+  // Publish saves and publishes in one go; ask before the upload, not after the wait.
+  const publish=e.submitter?.id==='savePublish';
+  if(publish && !confirm(publishPrompt())) return;
   run(async()=>{
     if(file){
       const {id,url}=await api('/api/upload',{size:file.size});
@@ -225,11 +228,12 @@ form.onsubmit=e=>{
       $('status').textContent='Preparing the recording… Keep this page open.';
     }
     await change('save',data);
+    if(publish) await change('publish');
   });
 };
 $('logout').onclick=async()=>{await api('/login',{}); location.reload()};
 async function start(){
-  const cfg=await api('/config');demo=cfg.demo;pilot=cfg.pilot;
+  const cfg=await api('/config');demo=cfg.demo;staging=cfg.staging;
   if(!demo && !cfg.client) throw Error('Organiser sign-in is not set up yet.');
   if(!demo){
     const script=document.createElement('script');

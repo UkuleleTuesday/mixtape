@@ -1,4 +1,4 @@
-name: Deploy organiser pilot
+name: Deploy organiser
 
 on:
   push:
@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       refresh_settings:
-        description: Replace pilot sign-in settings from MIXTAPE_PILOT_SETTINGS and sign out existing sessions
+        description: Replace organiser sign-in settings from MIXTAPE_ORGANISER_SETTINGS and sign out existing sessions
         type: boolean
         default: false
 
@@ -23,7 +23,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: mixtape-editor-pilot
+  group: mixtape-organiser
   cancel-in-progress: false
 
 jobs:
@@ -34,7 +34,7 @@ jobs:
     env:
       PROJECT: ukulele-tuesday-website
       REGION: europe-west1
-      SERVICE: mixtape-editor-pilot
+      SERVICE: mixtape-organiser
     steps:
       - uses: actions/checkout@v4
         with:
@@ -58,10 +58,10 @@ jobs:
             --label "ie.ukuleletuesday.release=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" -t "$image" -f editor/Dockerfile .
           docker push "$image"
           echo "IMAGE=$(docker inspect --format='{{index .RepoDigests 0}}' "$image")" >> "$GITHUB_ENV"
-      - name: Refresh the pilot settings
+      - name: Refresh the organiser settings
         if: inputs.refresh_settings
         env:
-          PILOT_SETTINGS: ${{ secrets.MIXTAPE_PILOT_SETTINGS }}
+          ORGANISER_SETTINGS: ${{ secrets.MIXTAPE_ORGANISER_SETTINGS }}
         shell: bash
         run: |
           umask 077
@@ -79,7 +79,7 @@ jobs:
           if config.get("demo") is not False:
               sys.exit("Practice mode cannot be deployed")
           if not config.get("client"):
-              print("::warning::Google sign-in is disabled until the pilot settings are configured.")
+              print("::warning::Google sign-in is disabled until the organiser settings are configured.")
           '
           test "$(curl -sS -o /dev/null -w '%{http_code}' "$ORIGIN/api/calendar")" = 403
-          echo "Pilot editor at $ORIGIN/put/" >> "$GITHUB_STEP_SUMMARY"
+          echo "Organiser at $ORIGIN/put/" >> "$GITHUB_STEP_SUMMARY"

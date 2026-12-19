@@ -110,7 +110,8 @@ scripts/mixtape put advent-2026 19 "<file or link>" \
 scripts/mixtape publish advent-2026 19
 ```
 
-- No title: use the performer's name as `--title`, no `--by`. `--note`,
+- `--by` is always the performer(s). Song unknown: leave out `--title`, and
+  the calendar shows the performers as the heading. `--note`,
   `--link URL` and `--cover` are optional; a failed cover doesn't block.
 - `put` again replaces that day's preview. `put --live` skips the preview.
 - Published early, a door still opens only on its day: at midnight Dublin time
