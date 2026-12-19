@@ -8,9 +8,7 @@ buried in the WhatsApp group.
 **Why "mixtape".** In the UT community these have long been called
 challenges, and people still say that. This project calls them mixtapes on
 purpose: a mixtape is everyone's songs side by side, not a competition, so
-everyone is welcome to send one whatever their level. Say "mixtape" in the
-pages, code and docs. The organiser's posts are shown word for word, so
-"challenge" can still turn up there.
+everyone is welcome to send one whatever their level.
 
 Static pages, no build step, no backend.
 
