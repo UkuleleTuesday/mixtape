@@ -20,13 +20,23 @@ from google.api_core.exceptions import PreconditionFailed
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
 CHALLENGE = "advent-2026"
-GRANTS = Path("/etc/mixtape/editors.json")
+SETTINGS = Path("/etc/mixtape/settings.json")
 DUBLIN = ZoneInfo("Europe/Dublin")
 LIVE = f"{CHALLENGE}/data/submissions.json"
 DRAFT = f"{CHALLENGE}/drafts.json"
 LIMIT = 500 * 1024**2
+
+
+def settings():
+    try:
+        config = json.loads(SETTINGS.read_text())
+        return config if isinstance(config, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
 app = Flask(__name__, static_folder=None)
-app.config.update(SECRET_KEY=os.getenv("SESSION_KEY"), SESSION_COOKIE_SECURE=True,
+app.config.update(SECRET_KEY=settings().get("session_key"), SESSION_COOKIE_SECURE=True,
                   PERMANENT_SESSION_LIFETIME=timedelta(hours=1), SESSION_COOKIE_SAMESITE="Strict", MAX_CONTENT_LENGTH=32000)
 demo = __name__ == "__main__"
 if demo:
@@ -37,7 +47,7 @@ if demo:
 
 def bucket(private):
     inbox, public = os.environ["INBOX"], os.environ["PUBLIC_BUCKET"]
-    if inbox == public or inbox == "ut-mixtape":
+    if inbox == public or inbox == "ut-mixtape" or (os.getenv("PILOT") == "1" and public == "ut-mixtape"):
         abort(503, "Configure an isolated private inbox.")
     return storage.Client().bucket(inbox if private else public)
 
@@ -57,7 +67,7 @@ def read(key):
         blob = bucket(key == DRAFT).get_blob(key)
         if blob:
             return json.loads(blob.download_as_bytes(if_generation_match=blob.generation)), str(blob.generation)
-        if key == LIVE:
+        if key == LIVE and os.getenv("PILOT") != "1":
             abort(503, "Live calendar missing. Check the bucket.")
     return {"year": 2026, "days": {}}, "0"
 
@@ -87,7 +97,7 @@ def require_editor():
         abort(403)
     try:
         # Cloud Run refreshes mounted secrets without restarting the service.
-        grant = json.loads(GRANTS.read_text())[CHALLENGE][email]
+        grant = settings()["editors"][CHALLENGE][email]
         first = date.fromisoformat(grant["from"])
         last = date.fromisoformat(grant["through"])
         if first <= now().astimezone(DUBLIN).date() <= last:
@@ -122,17 +132,21 @@ def index():
 
 @app.get("/config")
 def config():
-    return {"demo": demo, "client": "" if demo else os.environ["CLIENT_ID"]}
+    return {"demo": demo, "pilot": os.getenv("PILOT") == "1",
+            "client": settings().get("client_id", "") if not demo and app.secret_key else ""}
 
 
 @app.post("/login")
 def login():
+    if not app.secret_key:
+        abort(403)
     session.clear()
     if not demo and request.json.get("token"):
-        if not isinstance(request.json["token"], str):
+        client = settings().get("client_id")
+        if not client or not isinstance(request.json["token"], str):
             abort(403)
         try:
-            token = verify_oauth2_token(request.json["token"], Request(), os.environ["CLIENT_ID"])
+            token = verify_oauth2_token(request.json["token"], Request(), client)
         except (ValueError, TypeError):
             abort(403)
         if token.get("email_verified") is not True or not token.get("email"):

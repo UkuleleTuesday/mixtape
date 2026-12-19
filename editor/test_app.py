@@ -6,17 +6,18 @@ from unittest.mock import Mock
 import pytest
 
 from editor import app as editor
+from editor.settings import prepare
 
 HEADERS = {"X-Mixtape": "editor"}
 
 
 @pytest.fixture
 def grants(tmp_path, monkeypatch):
-    file = tmp_path / "editors.json"
-    file.write_text(json.dumps({"advent-2026": {
+    file = tmp_path / "settings.json"
+    file.write_text(json.dumps({"client_id": "client.example", "editors": {"advent-2026": {
         "organiser@example.org": {"from": "2026-11-15", "through": "2026-12-27"}
-    }}))
-    monkeypatch.setattr(editor, "GRANTS", file)
+    }}}))
+    monkeypatch.setattr(editor, "SETTINGS", file)
     monkeypatch.setattr(editor, "now", lambda: datetime(2026, 12, 19, tzinfo=timezone.utc))
     monkeypatch.setitem(editor.app.config, "SECRET_KEY", "local-test")
     return file
@@ -53,7 +54,6 @@ def test_draft_swap_and_publish(tmp_path, monkeypatch):
 
 
 def test_google_session_and_upload(monkeypatch, grants):
-    monkeypatch.setenv("CLIENT_ID", "client.example")
     monkeypatch.setenv("INBOX", "isolated-inbox")
     monkeypatch.setenv("PUBLIC_BUCKET", "pilot")
     client = editor.app.test_client()
@@ -133,7 +133,6 @@ def signed_in_client():
 ])
 def test_access_dates_at_login(monkeypatch, grants, instant, expected):
     monkeypatch.setattr(editor, "now", lambda: datetime.fromisoformat(instant).replace(tzinfo=timezone.utc))
-    monkeypatch.setenv("CLIENT_ID", "client.example")
     verify = Mock(return_value={"email": "organiser@example.org", "email_verified": True})
     monkeypatch.setattr(editor, "verify_oauth2_token", verify)
     response = editor.app.test_client().post("/login", headers=HEADERS, json={"token": "token"})
@@ -172,13 +171,51 @@ def test_revocation_or_invalid_secret_fails_closed(monkeypatch, grants, replacem
     if replacement is None:
         grants.unlink()
     else:
-        grants.write_text(replacement)
+        grants.write_text(json.dumps({"editors": json.loads(replacement)}) if replacement.startswith("{") else replacement)
     assert client.get("/api/calendar").status_code == 403
 
 
 def test_dublin_summer_time(monkeypatch, grants):
-    grants.write_text(json.dumps({editor.CHALLENGE: {
+    grants.write_text(json.dumps({"editors": {editor.CHALLENGE: {
         "organiser@example.org": {"from": "2026-09-01", "through": "2026-09-30"}
-    }}))
+    }}}))
     monkeypatch.setattr(editor, "now", lambda: datetime(2026, 9, 30, 23, tzinfo=timezone.utc))
     assert signed_in_client().get("/api/calendar").status_code == 403
+
+
+def test_pilot_bootstrap_without_signin(monkeypatch, grants):
+    grants.write_text("{}")
+    monkeypatch.setitem(editor.app.config, "SECRET_KEY", None)
+    monkeypatch.setenv("PILOT", "1")
+    client = editor.app.test_client()
+    assert client.get("/config").json == {"demo": False, "pilot": True, "client": ""}
+    assert client.get("/api/calendar").status_code == 403
+    assert client.post("/login", headers=HEADERS, json={"token": "test"}).status_code == 403
+
+
+def test_pilot_buckets(monkeypatch, grants):
+    monkeypatch.setenv("PILOT", "1")
+    monkeypatch.setenv("INBOX", "isolated-inbox")
+    monkeypatch.setenv("PUBLIC_BUCKET", "ut-mixtape")
+    client = signed_in_client()
+    assert client.get("/api/calendar").status_code == 503
+    monkeypatch.setenv("PUBLIC_BUCKET", "isolated-output")
+    cloud = Mock()
+    cloud.bucket.return_value.get_blob.return_value = None
+    monkeypatch.setattr(editor.storage, "Client", lambda: cloud)
+    state = client.get("/api/calendar").json
+    assert state["live"] == state["drafts"] == {}
+    assert state["version"] == ["0", "0"]
+
+
+def test_release_settings(grants):
+    config = json.loads(grants.read_text())
+    config["client_id"] = "123-test.apps.googleusercontent.com"
+    prepared = prepare(json.dumps(config))
+    assert prepared["editors"] == config["editors"]
+    assert prepared["session_key"] != prepare(json.dumps(config))["session_key"]
+    grants.write_text(json.dumps(prepared))
+    assert editor.app.test_client().get("/config").json.keys() == {"demo", "pilot", "client"}
+    config["editors"]["advent-2026"]["organiser@example.org"]["through"] = "2024-01-01"
+    with pytest.raises(ValueError):
+        prepare(json.dumps(config))

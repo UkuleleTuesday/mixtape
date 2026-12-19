@@ -63,7 +63,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 const $ = id => document.getElementById(id);
 const days = Array.from({length:24}, (_,i) => String(i+1));
 const form = $('edit');
-let state, day, demo, dirty;
+let state, day, demo, pilot, dirty;
 async function api(path, body) {
   const r = await fetch(path, body ? {method:'POST', headers:{'Content-Type':'application/json','X-Mixtape':'editor'}, body:JSON.stringify(body)} : {});
   if (!r.ok) throw Error((await r.json().catch(()=>({}))).error ||
@@ -73,7 +73,7 @@ async function api(path, body) {
 async function run(fn) {
   $('fields').disabled=true;
   $('status').textContent='Working…';
-  try { await fn(); $('status').textContent=demo?'Practice only · Use test files · Resets on restart':''; }
+  try { await fn(); $('status').textContent=demo?'Practice only · Use test files · Resets on restart':pilot?'Private pilot · Use test files only':''; }
   catch(e) { $('status').textContent=e.message; }
   finally { $('fields').disabled=false; }
 }
@@ -141,7 +141,7 @@ $('move').onclick=()=>run(async()=>{
   if(!state.drafts[target]||confirm('Swap these two drafts?')) await change('move',{target});
 });
 $('publish').onclick=()=>{
-  const prompt = demo ? 'Practice publishing day '+day+'? Only this test calendar will change.' :
+  const prompt = demo||pilot ? 'Publish day '+day+' to this test calendar only?' :
     'Publish day '+day+' with the performers’ permission? The recording will be public immediately, even before the door opens.';
   if(confirm(prompt)) run(()=>change('publish'));
 };
@@ -176,7 +176,8 @@ form.onsubmit=e=>{
 };
 $('logout').onclick=async()=>{await api('/login',{}); location.reload()};
 async function start(){
-  const cfg=await api('/config');demo=cfg.demo;
+  const cfg=await api('/config');demo=cfg.demo;pilot=cfg.pilot;
+  if(!demo && !cfg.client) throw Error('Organiser sign-in is not set up yet.');
   if(!demo){
     const script=document.createElement('script');
     script.src='https://accounts.google.com/gsi/client';
