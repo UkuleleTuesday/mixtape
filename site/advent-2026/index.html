@@ -179,6 +179,11 @@
   }
   .door.opened .panel { transform: perspective(500px) rotateY(-72deg); filter: brightness(.75); }
   .door.opening .panel { transform: perspective(500px) rotateY(-100deg); }
+  /* The arch belongs to the wall. Keep its lighting visible around the swinging panel. */
+  .door[data-day="24"] :is(.panel, .inside) {
+    clip-path: polygon(0 29%, 10% 16%, 26% 7%, 43% 3%, 54% 3%, 73% 10%, 87% 21%, 96% 35%, 99% 44%, 99% 100%, 0 100%);
+  }
+  .door[data-day="24"]:not(.opened, .opening) .inside { visibility: hidden; }
 
   .door:where(.ready:not(.today))::after {
     content: ""; position: absolute; inset: -1px; border-radius: 3px; pointer-events: none;
@@ -414,7 +419,7 @@
 <main>
   <div class="calendar" id="calendar" role="group" aria-label="Advent calendar doors">
     <svg class="rooms" viewBox="0 0 1086 1448" preserveAspectRatio="none" aria-hidden="true">
-      <!-- The centre lanterns also cast light on the painted brickwork. -->
+      <!-- The lanterns also cast light on the painted brickwork. -->
       <defs>
         <radialGradient id="unlit-brick" cy="58%" r="65%">
           <stop offset="72%" stop-color="#481531"/>
@@ -450,7 +455,14 @@
       <path data-room="21" d="M73 1337V1268A31 26 0 0 1 135 1268V1337Z"/>
       <path data-room="22" d="M284 1331V1273A32 29 0 0 1 348 1273V1331Z"/>
       <path data-room="23" d="M616 1330V1273A26 25 0 0 1 668 1273V1330Z"/>
-      <path data-room="24" d="M797 1244H830L827 1275H800Z M1017 1244H1050L1047 1275H1020Z"/>
+      <g data-room="24">
+        <path fill="#481932" d="M784 1223H804V1230L799 1237H827L822 1230V1223L836 1220V1305L825 1309L818 1292H810L804 1310L796 1322L787 1350H784Z
+          M1009 1221L1025 1224V1231L1020 1238H1045L1041 1230V1222L1060 1228V1347L1045 1312L1037 1292H1029L1021 1311L1009 1303Z
+          M778 1392H788L793 1387L797 1412L778 1404Z M835 1412L839 1388H845V1412Z M1001 1388H1008L1013 1411H1001Z"/>
+        <path fill="#512333" d="M834 1221Q852 1201 895 1197L888 1211Q845 1224 845 1260V1345L836 1324L825 1309L834 1293Z
+          M953 1198Q990 1202 1012 1224V1298L1022 1308L1002 1346V1260Q1002 1227 961 1210Z"/>
+        <path d="M797 1244H830L827 1275H800Z M1017 1244H1050L1047 1275H1020Z"/>
+      </g>
     </svg>
   </div>
 </main>
