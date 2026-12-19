@@ -306,7 +306,10 @@
   @keyframes dot { 0% { opacity: .25; } 33% { opacity: 1; } }
   .bubble .caret { display: inline-block; width: .4em; height: .8em; background: currentColor; margin: 0 calc(-.4em - 2px) 0 2px; /* takes no room */ animation: caret .6s steps(1) infinite; }
   @keyframes caret { 50% { opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) { .bubble.show, .egg.snowman.hop, .hint.show i { animation: none; } .bubble.show { transform: translateX(-38%); } }
+  @media (prefers-reduced-motion: reduce) {
+    .bubble.show { transform: translateX(-38%); }
+    .hint.show { opacity: 1; }
+  }
 
   /* --- Ambient life on the artwork: slow, small and never in the way of the doors ---
      Positioned in artwork pixels like doors and eggs; pointer-events off. */
@@ -318,10 +321,9 @@
   .amb canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
   .amb.sparkles { z-index: 3; }
   /* 17×19 cells: 0–5 idle, 6–25 snowflake, 26–33 curl up, 34–36 nap, 37–40 wake. */
-  .amb.cat {
-    background: url(assets/window-cat.png?v=3) 0 0 / 4100% 100% no-repeat;
-    animation: window-cat 16s steps(1) infinite;
-  }
+  .amb.cat { display: none; background: url(assets/window-cat.png?v=3) 85% 0 / 4100% 100% no-repeat; }
+  .calendar.has-cat .amb.cat { display: block; }
+  .calendar.cat-awake .amb.cat { animation: window-cat 16s steps(1) infinite; }
   body:has(#sheet[open]) :is(.amb.cat, .amb.window) { animation-play-state: paused; }
   @keyframes window-cat {
     0%, 8%, 28%, 42%, 93%, 100% { background-position-x: 0%; }
@@ -615,12 +617,27 @@ function insideFor(d) {
   return `${thumb ? `<img${s.cover ? ' class="cover"' : ''} src="${esc(thumb)}" alt="" loading="lazy">` : ''}${showIcon ? `<i class="mx-icon mx-icon--${icon}"></i>` : ''}`;
 }
 
+const MILESTONES = {
+  stars: 1, smoke: 2, fox: 4, cat: 5, candles: 6, hare: 8, wakeCat: 9, catch: 12, flares: 16,
+  jokes: [3, 7, 13, 18, 24],
+};
+let openedCount = 0;
+const earned = threshold => openedCount >= threshold;
+const jokeCount = () => MILESTONES.jokes.filter(earned).length;
+function snowStage() {
+  if (earned(MILESTONES.catch)) return 3;
+  if (earned(MILESTONES.hare)) return 2;
+  return earned(MILESTONES.fox) ? 1 : 0;
+}
+
 function render() {
   const cal = $('calendar');
   cal.querySelectorAll('.door').forEach((el) => el.remove()); // eggs stay
+  let count = 0;
   for (let d = 1; d <= 24; d++) {
     const [x, y, w, h] = DOORS[d];
     const state = doorState(d);
+    if (state === 'opened') count++;
     const btn = document.createElement('button');
     btn.className = `door ${state}${d === todayDay && hasSubmission(d) ? ' today' : ''}${isPreview(d) ? ' preview' : ''}`;
     btn.style.cssText = `--x:${x};--y:${y};--w:${w};--h:${h};${hitPads(d)}`;
@@ -635,6 +652,11 @@ function render() {
     btn.addEventListener('click', () => onDoor(d, btn));
     cal.appendChild(btn);
   }
+  // Count only doors that are open on this calendar. Saved days can be missing or still locked in a preview.
+  openedCount = count;
+  cal.classList.toggle('has-cat', earned(MILESTONES.cat));
+  cal.classList.toggle('cat-awake', earned(MILESTONES.wakeCat));
+  if (jokeCount() && !cal.querySelector('.snowman')) addSnowman();
 }
 
 function onDoor(d, btn) {
@@ -943,7 +965,7 @@ function paintSky() {
     const others = pool.filter(star => star !== lastBlink);
     return others[Math.floor(Math.random() * others.length)];
   };
-  const framesOf = star => glints.includes(star) ? star[2] : pinpointArms;
+  const framesOf = star => glints.includes(star) ? (earned(MILESTONES.flares) ? star[2] : wink) : pinpointArms;
   const rest = () => REST[0] + Math.floor(Math.random() * (REST[1] - REST[0]));
   function schedule(frame) {
     if (blinking && frame - blinkStart >= framesOf(blinking).length) blinking = null;
@@ -958,7 +980,7 @@ function paintSky() {
     sky.drawImage(background, 0, 0);
     if (frame != null) schedule(frame);
     const age = star => frame != null && star === blinking ? frame - blinkStart : -1;
-    for (const glint of glints) drawGlint(sky, glint[0], glint[1], glint[2], age(glint));
+    for (const glint of glints) drawGlint(sky, glint[0], glint[1], framesOf(glint), age(glint));
     const arm = pinpoints.includes(blinking) && pinpointArms[age(blinking)];
     if (!arm) return;
     const { x, y, depth } = blinking;
@@ -979,11 +1001,12 @@ function snow() {
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   let drawFriends;
   if (!PREVIEWING) { // the organiser's longer notice needs the full snowbank
-    import('./snow-friends.js?v=5')
-      .then(({ makeFriends }) => makeFriends($('snow-friends'), pixelSprite))
+    import('./snow-friends.js?v=7')
+      .then(({ makeFriends }) => makeFriends($('snow-friends'), pixelSprite, snowStage))
       .then(draw => {
         drawFriends = draw;
         if (still.matches) draw();
+        $('sheet').addEventListener('close', () => { if (still.matches) draw(); });
       })
       .catch(e => console.warn('Snow friends unavailable', e));
   }
@@ -1044,7 +1067,7 @@ function addEggs() {
 
 // The snowman by door 22 tells a joke: [x, y, w, h] in artwork px, kept clear of door 22.
 const SNOWMAN = [459, 1306, 58, 114];
-// Each tap tells the next joke, starting from a random one. Picked by an independent judge.
+// Each new joke gets the first turn, then cycle through the ones the snowman knows.
 const JOKES = [
   { q: "Which carol do ukulele players' neighbours request every year?", a: 'Silent Night.' },
   { q: 'Do you know how I got frozen?', a: "I waited for the end of 'Hey Jude'." },
@@ -1065,8 +1088,8 @@ function addSnowman() {
   hint.className = 'hint'; hint.setAttribute('aria-hidden', 'true');
   hint.innerHTML = '<i></i><i></i><i></i>';
   cal.append(btn, hint, bub);
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let next = Math.floor(Math.random() * JOKES.length);
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  let known = 0, next = 0;
   let timers = [];
   const clear = () => { timers.forEach(clearTimeout); timers = []; };
   const hide = () => { clear(); bub.classList.remove('show'); };
@@ -1074,7 +1097,9 @@ function addSnowman() {
     e.stopPropagation();
     if (bub.classList.contains('show')) return hide(); // tap again to close
     clear(); hint.classList.remove('show');
-    const joke = JOKES[next]; next = (next + 1) % JOKES.length;
+    const available = jokeCount();
+    if (known < available) { known = available; next = known - 1; }
+    const joke = JOKES[next]; next = (next + 1) % known;
     btn.classList.remove('hop'); void btn.offsetWidth; btn.classList.add('hop');
     const at = (ms, fn) => timers.push(setTimeout(fn, ms));
     // three bubbles, one after the other: the question, "...", then the punchline
@@ -1092,7 +1117,7 @@ function addSnowman() {
     };
     const ask = () => {
       const next = () => (rest.length ? gap(1600, think) : at(4500, hide));
-      if (still) { say(`<p>${esc(joke.q)}</p>`); return rest.length ? gap(3000, think) : at(4500, hide); }
+      if (still.matches) { say(`<p>${esc(joke.q)}</p>`); return rest.length ? gap(3000, think) : at(4500, hide); }
       // typed out like an old RPG text box; the untyped rest is there but invisible,
       // so the bubble is the line's own size from the start and nothing reflows
       say('<p></p>');
@@ -1109,17 +1134,18 @@ function addSnowman() {
   });
   document.addEventListener('click', (e) => { if (!bub.contains(e.target)) hide(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
-  // The clue has to be earned: once you've opened 3 doors, closing an entry makes him
-  // look like he's about to say something, once per visit. A mouse hovering over him also gets it.
+  let hintTimer;
   const puff = () => {
-    if (bub.classList.contains('show')) return;
+    if ($('sheet').open || bub.classList.contains('show')) return;
+    clearTimeout(hintTimer);
     hint.classList.remove('show'); void hint.offsetWidth; hint.classList.add('show');
+    hintTimer = setTimeout(() => hint.classList.remove('show'), 2600);
   };
   btn.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') puff(); });
-  let hinted = false;
+  let hinted = 0;
   $('sheet').addEventListener('close', () => {
-    if (hinted || opened.size < 3) return;
-    hinted = true; setTimeout(puff, 1500);
+    if (hinted === jokeCount()) return;
+    hinted = jokeCount(); setTimeout(puff, 1500);
   });
 }
 
@@ -1253,11 +1279,12 @@ function addTodayLights(add) {
 function animateNight(drawSmoke, drawSparkles) {
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   let smokeFrame = 0, starFrame = 0, smokeTimer, starTimer;
-  const tickSmoke = () => { if (!$('sheet').open) drawSmoke(smokeFrame++); };
+  const tickSmoke = () => { if (earned(MILESTONES.smoke) && !$('sheet').open) drawSmoke(smokeFrame++); };
   const tickStars = () => {
     if ($('sheet').open) return;
     drawSparkles?.(starFrame);
-    drawStars(starFrame++);
+    if (earned(MILESTONES.stars)) drawStars(starFrame);
+    starFrame++;
   };
   function syncMotion() {
     clearInterval(smokeTimer);
@@ -1306,7 +1333,9 @@ function addAmbient() {
     const flick = () => {
       const candles = cal.querySelectorAll('.egg.candles.lit');
       const el = candles[Math.floor(Math.random() * candles.length)];
-      if (el && !el.classList.contains('play')) { el.classList.add('play'); setTimeout(() => el.classList.remove('play'), 1200); }
+      if (earned(MILESTONES.candles) && !$('sheet').open && el && !el.classList.contains('play')) {
+        el.classList.add('play'); setTimeout(() => el.classList.remove('play'), 1200);
+      }
       setTimeout(flick, 7000 + Math.random() * 6000);
     };
     setTimeout(flick, 4000);
@@ -1341,7 +1370,6 @@ async function init() {
   if (!demo) migrateShut();
   render();
   addEggs();
-  addSnowman();
   addAmbient();
   for (let d = 1; d <= 24; d++) if (doorState(d) === 'opened') lightRoom(d);
   if (params.has('debug')) {
