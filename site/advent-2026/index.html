@@ -119,6 +119,15 @@
   .mx-footer .mx-link { color: var(--mx-accent-shadow); }
   .mx-footer .mx-link:hover { color: var(--mx-secondary); }
 
+  /* Blend over the painted glass so the toys and window frames keep their silhouettes. */
+  .rooms {
+    position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+    mix-blend-mode: hard-light; fill: #18268b; shape-rendering: crispEdges;
+  }
+  .rooms .lit { opacity: 0; }
+  .calendar:has(.opening) .rooms .lit { transition: opacity .38s ease-out; }
+  .egg[data-room]:not(.lit), .amb[data-room]:not(.lit) { display: none; }
+
   /* --- doors --- */
   .door {
     position: absolute; padding: 0; border: 0; background: none; cursor: pointer;
@@ -348,6 +357,9 @@
     background: radial-gradient(ellipse, #fff6bf99 8%, #ffcb5588 30%, #ff9a304d 49%, transparent 70%);
     --o: .95; animation: breathe 3s ease-in-out var(--d) infinite;
   }
+  .calendar:has(.today.ready) .amb.glow.window {
+    background: radial-gradient(ellipse, transparent 10%, #ffca6044 26%, #ffb13c94 37%, transparent 68%);
+  }
   @keyframes breathe { 0%, 100% { opacity: calc(var(--o, .6) * .7); } 50% { opacity: var(--o, .6); } }
   /* an irregular gas-lamp flicker: quick dips and flares, not a steady breath */
   @keyframes lamp {
@@ -400,7 +412,34 @@
 </header>
 
 <main>
-  <div class="calendar" id="calendar" role="group" aria-label="Advent calendar doors"></div>
+  <div class="calendar" id="calendar" role="group" aria-label="Advent calendar doors">
+    <svg class="rooms" viewBox="0 0 1086 1448" preserveAspectRatio="none" aria-hidden="true">
+      <path data-room="1" d="M62 324H96V391H62Z M235 324H269V391H235Z M147 237H184V277H147Z"/>
+      <path data-room="2" d="M362 281V259Q362 242 385 232Q408 242 408 259V281Z"/>
+      <path data-room="3" d="M615 390V341Q615 328 632 318Q649 328 649 341V390Z M758 390V341Q758 328 775 318Q791 328 791 341V390Z M685 290V270Q685 258 705 249Q725 258 725 270V290Z"/>
+      <path data-room="4" d="M829 390V345Q829 332 845 325Q861 332 861 345V390Z M989 390V345Q989 332 1005 325Q1021 332 1021 345V390Z M905 239H939V277H905Z"/>
+      <path data-room="5" d="M54 584V533A27 27 0 0 1 108 533V584Z M229 584V527A20 22 0 0 1 269 527V584Z"/>
+      <path data-room="6" d="M300 585V522A29 28 0 0 1 358 522V585Z M374 500Q412 470 452 500Z M509 576V429L518 411L543 390L568 411L577 429V576Z"/>
+      <path data-room="7" d="M610 586V532A23 26 0 0 1 656 532V586Z M766 586V527A21 22 0 0 1 808 527V586Z"/>
+      <path data-room="8" d="M837 584V528A21 23 0 0 1 879 528V584Z M993 584V528A26 26 0 0 1 1045 528V584Z"/>
+      <path data-room="9" d="M46 783V722A29 30 0 0 1 104 722V783Z M227 767V711A20 23 0 0 1 267 711V767Z"/>
+      <path data-room="10" d="M301 783V724A27 29 0 0 1 355 724V783Z M512 794V703L521 684L543 665L565 684L574 703V794Z"/>
+      <path data-room="11" d="M607 776V716A22 24 0 0 1 651 716V776Z M763 784V719A23 26 0 0 1 809 719V784Z"/>
+      <path data-room="12" d="M836 773V720A23 25 0 0 1 882 720V773Z M1008 778V716A21 22 0 0 1 1050 716V778Z"/>
+      <path data-room="13" d="M42 965V912A29 27 0 0 1 100 912V965Z M219 953V908A21 23 0 0 1 261 908V953Z"/>
+      <path data-room="14" d="M296 968V905A30 29 0 0 1 356 905V968Z"/>
+      <path data-room="15" d="M612 963V907A23 25 0 0 1 658 907V963Z M766 954V906A21 25 0 0 1 808 906V954Z"/>
+      <path data-room="16" d="M835 968V898A28 25 0 0 1 891 898V968Z M1009 945V897A21 24 0 0 1 1051 897V945Z"/>
+      <path data-room="17" d="M44 1154V1090A32 30 0 0 1 108 1090V1154Z M220 1143V1086A24 26 0 0 1 268 1086V1143Z"/>
+      <path data-room="18" d="M298 1146V1089A30 28 0 0 1 358 1089V1146Z"/>
+      <path data-room="19" d="M613 1147V1087A27 26 0 0 1 667 1087V1147Z M771 1137V1084A19 21 0 0 1 809 1084V1137Z"/>
+      <path data-room="20" d="M837 1145V1082A31 29 0 0 1 899 1082V1145Z M1013 1142V1086A17 20 0 0 1 1047 1086V1142Z"/>
+      <path data-room="21" d="M73 1337V1268A31 26 0 0 1 135 1268V1337Z"/>
+      <path data-room="22" d="M284 1331V1273A32 29 0 0 1 348 1273V1331Z"/>
+      <path data-room="23" d="M616 1330V1273A26 25 0 0 1 668 1273V1330Z"/>
+      <path data-room="24" d="M797 1244H830L827 1275H800Z M1017 1244H1050L1047 1275H1020Z"/>
+    </svg>
+  </div>
 </main>
 
 <footer class="mx-footer">
@@ -446,12 +485,12 @@ const DOORS = {
 // Easter eggs hidden in the artwork (issue #10), in the same pixel space as DOORS.
 // candles: box is the window [x, y, w, h]; each flame is [x, y, size] in artwork px.
 const EGGS = [
-  { kind: 'candles', box: [55, 522, 53, 60], flames: [[81, 549, 22]] },                            // by door 5
-  { kind: 'candles', box: [302, 727, 53, 55], flames: [[326, 741, 20], [314, 764, 14], [339, 756, 14]] }, // by door 10
-  { kind: 'candles', box: [610, 720, 38, 52], flames: [[629, 735, 20]] },                          // by door 11
-  { kind: 'candles', box: [764, 720, 47, 62], flames: [[784, 735, 20], [772, 756, 14], [794, 757, 14]] }, // by door 11
-  { kind: 'candles', box: [75, 1262, 60, 68], flames: [[92, 1288, 14], [107, 1278, 16], [122, 1286, 14]] }, // candelabra by door 21
-  { kind: 'candles', box: [616, 1271, 51, 58], flames: [[642, 1307, 18]] },                        // lantern by door 23
+  { kind: 'candles', room: 5, box: [55, 522, 53, 60], flames: [[81, 549, 22]] },
+  { kind: 'candles', room: 10, box: [302, 727, 53, 55], flames: [[326, 741, 20], [314, 764, 14], [339, 756, 14]] },
+  { kind: 'candles', room: 11, box: [610, 720, 38, 52], flames: [[629, 735, 20]] },
+  { kind: 'candles', room: 11, box: [764, 720, 47, 62], flames: [[784, 735, 20], [772, 756, 14], [794, 757, 14]] },
+  { kind: 'candles', room: 21, box: [75, 1262, 60, 68], flames: [[92, 1288, 14], [107, 1278, 16], [122, 1286, 14]] },
+  { kind: 'candles', room: 23, box: [616, 1271, 51, 58], flames: [[642, 1307, 18]] },
 ];
 
 // Phones: each door's tap area grows by up to HIT_PAD artwork px a side, stopping halfway to the next
@@ -511,7 +550,15 @@ function loadOpened() {
 }
 const saveOpened = () => localStorage.setItem(STORE + year, JSON.stringify([...opened]));
 
-function markOpen(d) { opened.add(d); if (!DEMO && !PREVIEWING) saveOpened(); }
+function lightRoom(d) {
+  document.querySelectorAll(`[data-room="${d}"]`).forEach(el => el.classList.add('lit'));
+}
+
+function markOpen(d) {
+  opened.add(d);
+  lightRoom(d);
+  if (!DEMO && !PREVIEWING) saveOpened();
+}
 
 // An earlier version kept pushed-shut doors in a separate list and still counted them as
 // opened. Shutting a door now means "not listened yet", so those days become new again.
@@ -956,6 +1003,7 @@ function addEggs() {
     const [x, y, w, h] = egg.box;
     const el = document.createElement('div');
     el.className = `egg ${egg.kind}`;
+    el.dataset.room = egg.room;
     el.setAttribute('aria-hidden', 'true');
     el.style.cssText = `--x:${x};--y:${y};--w:${w};--h:${h}`;
     el.innerHTML = (egg.flames || []).map(([fx, fy, size]) =>
@@ -1082,12 +1130,12 @@ const AMBIENT = {
   cat: [49, 726, 51, 57],
   chimneys: [[250, 176, 13], [393, 136, 22], [697, 165, 28], [771, 184, 43]], // x, y at the rim and starting frame
   clock: [543, 210, 27],                // centre and radius of the cream face, inside the ticks
-  // light sources: [x, y, glow diameter, strength 0-1, 'soft' for non-lamps]
+  // light sources: [x, y, glow diameter, strength 0-1, 'soft' for non-lamps, optional room]
   glows: [
     // centred on the lit glass, a little wider than it
     [541, 936, 50, 1], [543, 1133, 54, 1],             // the tower lantern and the one over the front door
-    [814, 1257, 54, 1], [1033, 1257, 54, 1],           // street lanterns either side of door 24
-    [543, 505, 120, .35, 'soft'],                      // the Christmas tree window
+    [814, 1257, 54, 1, '', 24], [1033, 1257, 54, 1, '', 24],           // street lanterns either side of door 24
+    [543, 505, 120, .35, 'soft', 6],                      // the Christmas tree window
     [541, 1243, 46, .35, 'soft'], [543, 840, 70, .3, 'soft'],  // the two wreaths
   ],
   bulbs: [[530, 482, '#ff5a5a'], [553, 500, '#ffd84a'], [522, 522, '#6ad1ff'], [561, 530, '#ff5a5a'], [541, 548, '#ffd84a'], [549, 466, '#9dff7a'], [533, 538, '#6ad1ff']],
@@ -1211,9 +1259,15 @@ function addAmbient() {
   };
   animateNight(addSmoke(add), addTodayLights(add));
   add('cat', AMBIENT.cat);
-  AMBIENT.glows.forEach(([x, y, size, o, kind], i) => add('glow' + (kind ? ' ' + kind : ''), [x - size / 2, y - size / 2, size, size], '',
-    `--o:${o};--t:${(2.6 + (i * 0.7) % 1.9).toFixed(2)}s;--d:${(-i * 0.83).toFixed(2)}s`));
-  AMBIENT.bulbs.forEach(([x, y, c], i) => add('bulb', [x - 7, y - 7, 14, 14], '', `--c:${c};--d:${(-i * 0.37).toFixed(2)}s`));
+  AMBIENT.glows.forEach(([x, y, size, o, kind, room], i) => {
+    const glow = add('glow' + (kind ? ' ' + kind : ''), [x - size / 2, y - size / 2, size, size], '',
+      `--o:${o};--t:${(2.6 + (i * 0.7) % 1.9).toFixed(2)}s;--d:${(-i * 0.83).toFixed(2)}s`);
+    if (room) glow.dataset.room = room;
+  });
+  AMBIENT.bulbs.forEach(([x, y, c], i) => {
+    const bulb = add('bulb', [x - 7, y - 7, 14, 14], '', `--c:${c};--d:${(-i * 0.37).toFixed(2)}s`);
+    bulb.dataset.room = 6;
+  });
   const [cx, cy, r] = AMBIENT.clock;
   const clock = add('clock', [cx - r, cy - r, 2 * r, 2 * r], '<i class="h"></i><i class="m"></i>');
   const tickClock = () => {
@@ -1224,8 +1278,8 @@ function addAmbient() {
   tickClock(); setInterval(tickClock, 20000);
   // now and then, one candle window flickers on its own
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const candles = [...cal.querySelectorAll('.egg.candles')];
     const flick = () => {
+      const candles = cal.querySelectorAll('.egg.candles.lit');
       const el = candles[Math.floor(Math.random() * candles.length)];
       if (el && !el.classList.contains('play')) { el.classList.add('play'); setTimeout(() => el.classList.remove('play'), 1200); }
       setTimeout(flick, 7000 + Math.random() * 6000);
@@ -1264,6 +1318,7 @@ async function init() {
   addEggs();
   addSnowman();
   addAmbient();
+  for (let d = 1; d <= 24; d++) if (doorState(d) === 'opened') lightRoom(d);
   if (params.has('debug')) {
     document.querySelectorAll('.door').forEach((b) => (b.style.outline = '2px solid lime'));
     document.querySelectorAll('.door .hit').forEach((b) => (b.style.outline = '1px dashed yellow'));
