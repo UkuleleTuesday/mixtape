@@ -27,7 +27,10 @@ site/
     data/submissions.json    one entry per day (git-ignored, lives in the bucket)
     data/preview.json        entries uploaded but not live yet (same)
     media/                   recordings (git-ignored, live in the bucket)
+art/
+  advent-2026/calendar.png   lossless master of the artwork: edit this, then run scripts/export-art
 scripts/
+  export-art                 encodes art/ masters to the WebP each page serves (uv script)
   mixtape                    put, publish and encode entries (uv script)
   share-images.mjs           renders the link-preview images (share.jpg) from share-images.html
   upload.sh                  bulk upload of data/ and media/ (overwrites)

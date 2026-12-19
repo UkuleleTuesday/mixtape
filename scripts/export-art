@@ -1,0 +1,26 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["pillow>=11"]
+# ///
+"""Encode each lossless master in art/<challenge>/ to the WebP the site serves.
+
+Edit the PNG, never the served WebP: every lossy re-save loses detail.
+Usage: scripts/export-art [art/advent-2026/calendar.png ...]
+"""
+import sys
+from pathlib import Path
+
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parent.parent
+# Lower costs detail, higher costs Lighthouse LCP on a slow phone: 75 keeps the
+# calendar painting near 300 KB.
+QUALITY = 75
+
+masters = [Path(p) for p in sys.argv[1:]] or sorted((ROOT / "art").glob("*/*.png"))
+for master in masters:
+    master = master.resolve()
+    out = ROOT / "site" / master.parent.name / "assets" / f"{master.stem}.webp"
+    Image.open(master).save(out, "WEBP", quality=QUALITY, method=6)
+    print(f"{out.relative_to(ROOT)}: {out.stat().st_size // 1024} KB")
