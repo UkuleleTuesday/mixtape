@@ -230,7 +230,7 @@ mixtape's look.
   - At 5 the cat curls up in the window. At 9 it wakes to chase snowflakes.
   - At 6 candles in lit rooms sometimes flicker on their own. At 16 the three
     brightest stars start shedding sparks.
-  - Keep the tower clock dark and still until 10 doors are open. When the
+  - Keep the tower clock dark and still until the first door opens. When the
     entry closes, light the dial and wind the hands forward to local time.
     The red hand ticks once a second. Skip the wind-up on return visits.
     With reduced motion, show just the local hour and minute without winding.
