@@ -22,7 +22,20 @@ button,select{cursor:pointer;min-height:44px}
 .grid span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .grid small{font:12px var(--mx-font-display)}
 input,textarea,select{display:block;width:100%;margin:5px 0 14px;padding:10px;background:var(--mx-paper);color:var(--mx-ink);font:20px var(--mx-font-body);border:2px solid var(--mx-ink);border-radius:var(--mx-radius)}
-input::file-selector-button{font:12px var(--mx-font-display);background:var(--mx-primary);color:var(--mx-text);padding:8px;border:none}
+#source{margin:18px 0 20px}
+#source legend{padding:0;margin-bottom:6px}
+.choices{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--mx-accent);border-radius:var(--mx-radius) var(--mx-radius) 0 0}
+.choices label{position:relative;cursor:pointer}
+.choices input{position:absolute;inset:0;opacity:0;height:100%;margin:0;cursor:pointer}
+.choices span{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;font:700 13px var(--mx-font-display)}
+.choices input:checked+span{background:var(--mx-accent);color:var(--mx-ink)}
+.choices input:focus-visible+span{outline:3px dashed currentColor;outline-offset:-6px}
+#pick,#youtube{width:100%;min-height:58px;margin:0;padding:10px 12px;border:0;border-radius:0 0 var(--mx-radius) var(--mx-radius);background:var(--mx-paper);color:var(--mx-ink);font:20px/1.1 var(--mx-font-body);box-shadow:var(--mx-shadow)}
+#pick{display:flex;align-items:center;gap:12px;text-align:left;justify-content:space-between}
+#fileName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pickAction{font:700 12px var(--mx-font-display);background:var(--mx-primary);color:var(--mx-on-primary);padding:8px;flex:none;border-radius:var(--mx-radius)}
+#youtube::placeholder{color:color-mix(in srgb,var(--mx-ink) 70%,transparent)}
+#sourceError{margin:10px 0 0;color:var(--mx-accent)}
 #status{position:sticky;top:0;background:var(--mx-bg);color:var(--mx-accent);z-index:2}
 #status:not(:empty){padding:10px 0}
 iframe{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:5}
@@ -48,9 +61,20 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 <button type="button" class="mx-btn" id="preview">Preview</button>
 <button type="button" class="mx-btn mx-btn--secondary" id="publish">Publish</button>
 </div>
-<p><label id="fileLabel" for="file">Recording</label>
-<input id="file" type="file" accept="audio/*,video/*,.opus,.ogg,.m4a,.mov"></p>
-<label>Or paste a YouTube link<input id="youtube" type="url" placeholder="https://youtu.be/…"></label>
+<fieldset id="source">
+<legend>Recording</legend>
+<div class="choices">
+  <label><input id="fromFile" type="radio" name="source" value="file" checked><span><i class="mx-icon mx-icon--note" aria-hidden="true"></i>File</span></label>
+  <label><input id="fromYoutube" type="radio" name="source" value="youtube"><span><i class="mx-icon mx-icon--play" aria-hidden="true"></i>YouTube</span></label>
+</div>
+<input id="file" type="file" hidden accept="audio/*,video/*,.opus,.ogg,.m4a,.mov">
+<button id="pick" type="button" aria-describedby="sourceError">
+  <span id="fileName" aria-live="polite">Audio or video</span>
+  <span id="pickAction">Choose</span>
+</button>
+<input id="youtube" type="url" aria-label="YouTube link" placeholder="Paste a YouTube link" autocapitalize="off" spellcheck="false" aria-describedby="sourceError" hidden disabled>
+<p id="sourceError" role="alert" hidden></p>
+</fieldset>
 <label>Song title or performer<input name="title" maxlength="200" required></label>
 <label>Performed by<input name="by" maxlength="200"></label>
 <label>Organiser’s post<textarea name="message" rows="2" maxlength="5000"></textarea></label>
@@ -63,7 +87,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 const $ = id => document.getElementById(id);
 const days = Array.from({length:24}, (_,i) => String(i+1));
 const form = $('edit');
-let state, day, demo, pilot, dirty;
+let state, day, demo, pilot, dirty, saved;
 async function api(path, body) {
   const r = await fetch(path, body ? {method:'POST', headers:{'Content-Type':'application/json','X-Mixtape':'editor'}, body:JSON.stringify(body)} : {});
   if (!r.ok) throw Error((await r.json().catch(()=>({}))).error ||
@@ -100,7 +124,12 @@ function edit(k) {
   const draft=state.drafts[k], live=state.live[k], entry=draft||live;
   $('heading').textContent=days.includes(k)?'Day '+k:'Unscheduled';
   $('info').textContent=live?'Published. Changes stay in draft until you publish again.':draft?'Private draft':'Save a draft to check it before publishing.';
-  $('fileLabel').textContent=entry?'Replace recording (optional)':'Recording';
+  saved=entry?.media?.[0];
+  if(saved?.type==='youtube'){
+    $('fromYoutube').checked=true;
+    $('youtube').value=saved.src;
+  }
+  showSource();
   for(const key of ['title','by','message','note']) form.elements[key].value=entry?.[key]||'';
   $('preview').hidden=!entry;
   $('publish').hidden=!draft||!days.includes(k);
@@ -113,6 +142,19 @@ function edit(k) {
   $('move').hidden=!$('target').options.length;
   scrollTo(0,0);
 }
+function showSource() {
+  const youtube=$('fromYoutube').checked;
+  $('pick').hidden=$('file').disabled=youtube;
+  $('youtube').hidden=$('youtube').disabled=!youtube;
+  $('sourceError').hidden=true;
+  const file=$('file').files[0];
+  const attached=saved && saved.type!=='youtube';
+  $('fileName').textContent=file?.name || (attached ? 'Current recording' : 'Audio or video');
+  $('pickAction').textContent=file||attached?'Change':'Choose';
+}
+$('pick').onclick=()=>$('file').click();
+$('source').onchange=showSource;
+$('youtube').oninput=()=>$('sourceError').hidden=true;
 form.oninput=e=>{
   if(e.target.id==='target') return;
   dirty=true; $('preview').hidden=$('publish').hidden=$('arrange').hidden=true;
@@ -148,13 +190,23 @@ $('publish').onclick=()=>{
 form.onsubmit=e=>{
   e.preventDefault();
   const data=Object.fromEntries(new FormData(form));
+  const youtube=data.source==='youtube';
+  delete data.source;
+  const file=youtube?null:$('file').files[0];
+  const link=youtube?$('youtube').value.trim():'';
+  let error='';
+  if(youtube&&!link) error='Paste a YouTube link to the song.';
+  if(!youtube&&!file&&(!saved||saved.type==='youtube')) error='Choose an audio or video file.';
+  if(file?.size>500*1024**2) error='Choose a recording under 500 MB.';
+  if(error){
+    $('sourceError').textContent=error;
+    $('sourceError').hidden=false;
+    $(youtube?'youtube':'pick').focus();
+    return;
+  }
+  if(link && link!==saved?.src) data.youtube=link;
   run(async()=>{
-    const file=$('file').files[0];
-    data.youtube=$('youtube').value.trim();
-    if(file && data.youtube) throw Error('Choose a file or a YouTube link.');
-    if(!file&&!data.youtube&&!state.drafts[day]&&!state.live[day]) throw Error('Choose a recording first.');
     if(file){
-      if(file.size>500*1024**2) throw Error('Choose a recording under 500 MB.');
       const {id,url}=await api('/api/upload',{size:file.size});
       await new Promise((resolve,reject)=>{
         const upload=new XMLHttpRequest();
