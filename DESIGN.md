@@ -228,7 +228,6 @@ mixtape's look.
     hints at it when the entry closes. Tapping him tells the newest joke first,
     then cycles through the ones he knows.
   - The fox arrives first, then the hare joins in, and later they play catch.
-  - The cat curls up in the window, and later wakes to chase snowflakes.
   - Candles in lit rooms start to flicker now and then. Later the three
     brightest stars start shedding sparks.
   - Keep the tower clock dark and still until the first door opens. When the
@@ -241,7 +240,8 @@ mixtape's look.
   rest go to a faint blue star around the heading. Use the same pixel grid for
   both animations.
   Run the stars at eight frames per second and the chimney smoke at ten.
-  The cat beside door 9 tracks a falling snowflake and bats it away.
+  The cat in door 9's window appears when that door is open and its room lights up.
+  It tracks a falling snowflake and bats it away.
   Between swipes it blinks, flicks its tail and curls into a ball for a nap.
   Its back rises and falls twice before it sits up again. Keep it on its own
   transparent sprite sheet (`assets/window-cat.png`) over the empty window.
