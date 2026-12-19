@@ -103,10 +103,17 @@
       -webkit-mask: url(assets/street-mask.svg) center / 100% 100% no-repeat;
       mask: url(assets/street-mask.svg) center / 100% 100% no-repeat;
     }
-    .calendar::after {
-      content: ""; position: absolute; left: calc(-34 * 100% / 362); bottom: 0;
+    .fir {
+      position: absolute; left: calc(-34 * 100% / 362); bottom: 0;
       width: calc(82 * 100% / 362); aspect-ratio: 82 / 115;
-      pointer-events: none; background: url(assets/fir.png) center / 100% 100% no-repeat;
+      image-rendering: pixelated; pointer-events: none; background: url(assets/fir.png?v=2) center / 100% 100% no-repeat;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .fir.lit i {
+        position: absolute; width: 15%; aspect-ratio: 1; transform: translate(-50%, -50%);
+        background: radial-gradient(circle, #fff 5%, #ffeda480 32%, transparent 70%);
+        animation: fir-light 5s ease-in-out infinite;
+      }
     }
     footer.mx-footer::before {
       width: 100%;
@@ -328,7 +335,7 @@
   /* The cat lives in door 9's window: it shows, and plays, once that room is lit. */
   .amb.cat { background: url(assets/window-cat.png?v=3) 85% 0 / 4100% 100% no-repeat; animation: window-cat 16s steps(1) infinite; }
   @media (prefers-reduced-motion: reduce) { .amb.cat { animation: none; } }
-  body:has(#sheet[open]) :is(.amb.cat, .amb.window, .clock i) { animation-play-state: paused; }
+  body:has(#sheet[open]) :is(.amb.cat, .amb.window, .clock i, .fir.lit i) { animation-play-state: paused; }
   @keyframes window-cat {
     0%, 8%, 28%, 42%, 93%, 100% { background-position-x: 0%; }
     6.5% { background-position-x: 2.5%; }
@@ -399,6 +406,7 @@
   }
   /* tree lights: tiny bulbs twinkling one after another */
   .amb.bulb { mix-blend-mode: screen; border-radius: 50%; background: radial-gradient(circle, #fff 0 18%, var(--c) 35%, transparent 70%); animation: bulb 2.4s steps(1) infinite; animation-delay: var(--d, 0s); opacity: .25; }
+  @keyframes fir-light { 0%, 32%, 100% { opacity: 0; } 14% { opacity: 1; } }
   @keyframes bulb { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { .amb.smoke { display: none; } }
 
@@ -432,6 +440,7 @@
 
 <main>
   <div class="calendar" id="calendar" role="group" aria-label="Advent calendar doors">
+    <div class="fir" aria-hidden="true"></div>
     <svg class="rooms" viewBox="0 0 1086 1448" preserveAspectRatio="none" aria-hidden="true">
       <!-- The lanterns also cast light on the painted brickwork. -->
       <defs>
@@ -641,7 +650,7 @@ function insideFor(d) {
 }
 
 const MILESTONES = {
-  stars: 1, clock: 1, candles: 6, fox: 10, hare: 14, flares: 16, catch: 20,
+  stars: 1, clock: 1, candles: 6, fox: 10, hare: 14, flares: 16, catch: 20, fir: 22,
   snowfall: [1, 9, 17],
   jokes: [3, 7, 13, 18, 24],
 };
@@ -678,6 +687,17 @@ function render() {
   }
   // Count only doors that are open on this calendar. Saved days can be missing or still locked in a preview.
   openedCount = count;
+  const fir = cal.querySelector('.fir');
+  if (fir.classList.toggle('lit', earned(MILESTONES.fir)) && !fir.childElementCount) {
+    // Bauble centres in the 82 × 115 sprite, in twinkle order.
+    const lights = [[41,21], [31,61], [55,104], [46,33], [27,89], [51,61], [41,47],
+      [32,74], [56,89], [36,33], [41,61], [27,104], [50,74], [41,89]];
+    lights.forEach(([x, y], i) => {
+      const light = document.createElement('i');
+      light.style.cssText = `left:${x / 82 * 100}%;top:${y / 115 * 100}%;animation-delay:${-i * .36}s`;
+      fir.appendChild(light);
+    });
+  }
   if (jokeCount() && !cal.querySelector('.snowman')) addSnowman();
 }
 
