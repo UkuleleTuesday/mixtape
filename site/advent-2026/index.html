@@ -335,7 +335,9 @@
   /* The cat lives in door 9's window: it shows, and plays, once that room is lit. */
   .amb.cat { background: url(assets/window-cat.png?v=3) 85% 0 / 4100% 100% no-repeat; animation: window-cat 16s steps(1) infinite; }
   @media (prefers-reduced-motion: reduce) { .amb.cat { animation: none; } }
-  body:has(#sheet[open]) :is(.amb.cat, .amb.window, .clock i, .fir.lit i) { animation-play-state: paused; }
+  /* An open entry freezes the whole street, lamps and bulbs included: anything still moving under the
+     blurred backdrop makes Chrome redraw the blur every frame, on top of decoding the video. */
+  body:has(#sheet[open]) :not(#sheet, #sheet *) { animation-play-state: paused !important; }
   @keyframes window-cat {
     0%, 8%, 28%, 42%, 93%, 100% { background-position-x: 0%; }
     6.5% { background-position-x: 2.5%; }
@@ -1098,7 +1100,8 @@ function snow() {
         ctx.fillRect(Math.round(f.x), Math.round(f.y), f.s, f.s);
       }
     }
-    request = requestAnimationFrame(tick);
+    // stop asking for frames while an entry is open: the close event starts the loop again
+    request = $('sheet').open ? 0 : requestAnimationFrame(tick);
   }
   function syncMotion() {
     cancelAnimationFrame(request);
@@ -1107,6 +1110,7 @@ function snow() {
     request = requestAnimationFrame(tick);
   }
   still.addEventListener('change', syncMotion);
+  $('sheet').addEventListener('close', syncMotion);
   syncMotion();
 }
 
