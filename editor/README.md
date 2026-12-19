@@ -6,9 +6,10 @@ Open http://127.0.0.1:3030/put/ on that computer. This is an isolated rehearsal.
 It needs no Google account and discards its temporary files on exit.
 
 Add a recording to the unscheduled list or tap a day. Choose a file or paste
-a YouTube link, save, then preview. Leave the tab open during encoding.
+a YouTube link, then **Publish** to save and publish in one step, or **Save draft**
+to preview it first. Leave the tab open during encoding.
 Move swaps two occupied draft slots. Published dates stay fixed. To correct
-a published entry, save a new draft and publish again. Confirm permission
+a published entry, edit it and publish again. Confirm permission
 before publishing. Publishing puts the files and listing online immediately.
 The public calendar opens the door on its Dublin date.
 

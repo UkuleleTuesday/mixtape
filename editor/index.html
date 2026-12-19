@@ -79,7 +79,8 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 <label>Performed by<input name="by" maxlength="200" required></label>
 <label>Organiser’s post<textarea name="message" rows="2" maxlength="5000"></textarea></label>
 <label>Performer’s message<textarea name="note" rows="3" maxlength="5000"></textarea></label>
-<button class="mx-btn">Save draft</button>
+<div class="row"><button class="mx-btn" id="savePublish">Publish</button>
+<button class="mx-btn mx-btn--secondary" id="saveDraft">Save draft</button></div>
 <section id="arrange"><label>Move to<select id="target"></select></label>
 <button type="button" class="mx-btn" id="move">Move</button></section>
 </fieldset></form>
@@ -123,7 +124,7 @@ function edit(k) {
   form.reset(); $('board').hidden=true; form.hidden=false;
   const draft=state.drafts[k], live=state.live[k], entry=draft||live;
   $('heading').textContent=days.includes(k)?'Day '+k:'Unscheduled';
-  $('info').textContent=live?'Published. Changes stay in draft until you publish again.':draft?'Private draft':'Save a draft to check it before publishing.';
+  $('info').textContent=live?'Published. Changes stay in draft until you publish again.':draft?'Private draft':'Publish it, or save a draft to check it first.';
   saved=entry?.media?.[0];
   if(saved?.type==='youtube'){
     $('fromYoutube').checked=true;
@@ -133,6 +134,7 @@ function edit(k) {
   for(const key of ['title','by','message','note']) form.elements[key].value=entry?.[key]||'';
   $('preview').hidden=!entry;
   $('publish').hidden=!draft||!days.includes(k);
+  $('savePublish').hidden=!days.includes(k);
   $('arrange').hidden=!draft||!!live;
   $('target').replaceChildren();
   for(const d of [...days,'']) {
@@ -182,11 +184,9 @@ $('move').onclick=()=>run(async()=>{
   const target=$('target').value;
   if(!state.drafts[target]||confirm('Swap these two drafts?')) await change('move',{target});
 });
-$('publish').onclick=()=>{
-  const prompt = demo||staging ? 'Publish day '+day+' to this test calendar only?' :
-    'Publish day '+day+' with the performers’ permission? The recording will be public immediately, even before the door opens.';
-  if(confirm(prompt)) run(()=>change('publish'));
-};
+const publishPrompt=()=>demo||staging ? 'Publish day '+day+' to this test calendar only?' :
+  'Publish day '+day+' with the performers’ permission? The recording will be public immediately, even before the door opens.';
+$('publish').onclick=()=>{ if(confirm(publishPrompt())) run(()=>change('publish')); };
 form.onsubmit=e=>{
   e.preventDefault();
   const data=Object.fromEntries(new FormData(form));
@@ -205,6 +205,9 @@ form.onsubmit=e=>{
     return;
   }
   if(link && link!==saved?.src) data.youtube=link;
+  // Publish saves and publishes in one go; ask before the upload, not after the wait.
+  const publish=e.submitter?.id==='savePublish';
+  if(publish && !confirm(publishPrompt())) return;
   run(async()=>{
     if(file){
       const {id,url}=await api('/api/upload',{size:file.size});
@@ -224,6 +227,7 @@ form.onsubmit=e=>{
       $('status').textContent='Preparing the recording… Keep this page open.';
     }
     await change('save',data);
+    if(publish) await change('publish');
   });
 };
 $('logout').onclick=async()=>{await api('/login',{}); location.reload()};
