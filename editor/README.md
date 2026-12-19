@@ -16,7 +16,8 @@ The public calendar opens the door on its Dublin date.
 
 Build from the repository root with `docker build -f editor/Dockerfile .`.
 Serve the editor and API together on their own HTTPS origin at /put/.
-Keep the listener site on Pages. Use one instance, concurrency 1, 4 GiB
+Keep the listener site on Pages. Use request-based billing, zero minimum
+instances and a maximum of one instance, concurrency 1, 4 GiB
 memory and a 600 second timeout. The single worker serialises edits and
 encodes in the request. An interrupted upload must be retried.
 

@@ -27,7 +27,8 @@ fi
 docker build --platform linux/amd64 -t "$image" -f editor/Dockerfile .
 docker push "$image"
 "${cloud[@]}" run deploy "$service" --image="$image" --region="$REGION" \
-  --service-account="$account" --concurrency=1 --max-instances=1 --memory=4Gi --cpu=2 \
+  --service-account="$account" --min=0 --max=1 --min-instances=0 --cpu-throttling \
+  --concurrency=1 --max-instances=1 --memory=4Gi --cpu=2 \
   --timeout=600 --set-env-vars="INBOX=$INBOX,PUBLIC_BUCKET=$PUBLIC_BUCKET,CLIENT_ID=$CLIENT_ID" \
   --set-secrets=/etc/mixtape/editors.json=mixtape-pilot-editors:latest,SESSION_KEY=mixtape-pilot-session:latest \
   --quiet
