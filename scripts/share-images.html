@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Share images</title>
+<link rel="stylesheet" href="../site/mixtape.css">
+<link rel="stylesheet" href="../site/advent-2026/theme.css">
+<style>
+  body { background: #444; padding: 20px; display: grid; gap: 20px; justify-content: start; }
+  .card {
+    position: relative; width: 1200px; height: 630px; overflow: hidden;
+    background: radial-gradient(ellipse at 30% 0%, var(--mx-bg-2), var(--mx-bg) 70%) var(--mx-bg);
+    color: var(--mx-text);
+  }
+  .card img { position: absolute; image-rendering: pixelated; }
+  .text { position: absolute; left: 72px; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; gap: 22px; }
+  .kicker { font: 700 30px var(--mx-font-display); color: var(--mx-accent); letter-spacing: .02em; margin: 0; }
+  .title { font: 700 84px/1 var(--mx-font-display); color: var(--mx-accent); text-shadow: 5px 5px 0 var(--mx-accent-shadow); margin: 0; }
+  .sub { font: 48px/1.05 var(--mx-font-body); margin: 0; }
+
+  /* Like the Advent page on desktop: the street masked out of its sky, standing in the valley. */
+  #advent-2026 { --street: 450px; --street-left: 726px; }
+  #advent-2026 .valley { left: min(0px, calc(var(--street-left) - 1.5 * var(--street))); bottom: 0; width: calc(4 * var(--street)); height: 600px; }
+  #advent-2026 .calendar {
+    left: var(--street-left); bottom: 0; width: var(--street); height: 600px;
+    -webkit-mask: url(../site/advent-2026/assets/street-mask.svg) center / 100% 100% no-repeat;
+    mask: url(../site/advent-2026/assets/street-mask.svg) center / 100% 100% no-repeat;
+  }
+  #advent-2026 .fir { left: calc(var(--street-left) - 34 * var(--street) / 362); bottom: 0; width: calc(82 * var(--street) / 362); }
+  #advent-2026 .text { left: 64px; top: 56px; bottom: auto; gap: 26px; }
+  #advent-2026 .kicker { font-size: 34px; }
+  #advent-2026 .title { font-size: 90px; line-height: 1.06; color: var(--mx-text); text-shadow: 6px 6px 0 var(--mx-accent-shadow); }
+
+  /* The home page's own brand look: no mixtape's artwork. */
+  #home .text { left: 0; right: 0; align-items: center; text-align: center; }
+  #home .title { font-size: 112px; }
+  #home .sub { max-width: 800px; text-wrap: balance; }
+</style>
+</head>
+<body>
+
+<!-- Link preview for the home page: site/share.jpg -->
+<div class="card" id="home">
+  <div class="text">
+    <p class="kicker">Ukulele Tuesday</p>
+    <h1 class="title">UT Mixtape</h1>
+    <p class="sub">Songs recorded and shared by the Ukulele Tuesday community</p>
+  </div>
+</div>
+
+<!-- Link preview for the Advent page: site/advent-2026/assets/share.jpg -->
+<div class="card" id="advent-2026" data-theme="advent-2026">
+  <img class="valley" src="../site/advent-2026/assets/valley.webp" alt="">
+  <img class="calendar" src="../site/advent-2026/assets/calendar.webp" alt="">
+  <img class="fir" src="../site/advent-2026/assets/fir.png" alt="">
+  <div class="text">
+    <p class="kicker">Ukulele Tuesday</p>
+    <h1 class="title">Advent<br>Calendar<br>2026</h1>
+  </div>
+</div>
+
+</body>
+</html>

@@ -146,7 +146,14 @@ mixtape's look.
    secondary and on paper.
 5. Add its card to `site/index.html`, with `data-theme` and a `<link>` to the
    theme.
-6. Write its spec below.
+6. Give it a link preview, for when it's pasted in WhatsApp: copy the `og:`
+   and `twitter:` tags from the Advent page's `<head>` (absolute URLs), add a
+   1200 × 630 card for it to `scripts/share-images.html`, made from its own
+   theme and artwork like its page, and its output file to
+   `scripts/share-images.mjs`, then run `node scripts/share-images.mjs`
+   (needs Playwright). Keep the JPEG under 300 KB, or WhatsApp skips it. The
+   home page's preview uses no mixtape's artwork.
+7. Write its spec below.
 
 ## Themes
 
