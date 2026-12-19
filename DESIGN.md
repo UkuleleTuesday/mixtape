@@ -4,6 +4,9 @@ Every UT Mixtape page shares one **brand layer** and each mixtape wears its own
 **theme**. The idea: someone opening the Paddy's Day mixtape after the Advent
 calendar should feel it's the same thing in a new outfit.
 
+This file says how the mixtapes look and feel and why. Tuning, such as
+how many doors unlock each surprise, lives in the code: don't copy it here.
+
 See it live, with the real CSS, at
 <https://ukuleletuesday.github.io/mixtape/design/>.
 
@@ -219,16 +222,17 @@ mixtape's look.
   keeps the same count. Use the saved open doors on return visits. Let the
   street change quietly, without badges or announcements. Today's sparkles
   and the chimney smoke are there from the start. Each room still lights up
-  with its own door.
+  with its own door. `MILESTONES` in `advent-2026/index.html` sets how many
+  doors each surprise needs.
   - Start with a clear sky. The first door brings a few flakes and winking stars.
-    Snowfall doubles at 9 open doors and again at 17. Fade in the extra flakes
+    Snowfall builds in steps as more doors open. Fade in the extra flakes
     over one second, keeping their size and speed steady.
-  - At 3, 7, 13, 18 and 24, the snowman learns a joke. A little speech bubble
+  - Every few doors the snowman learns a joke. A little speech bubble
     hints at it when the entry closes. Tapping him tells the newest joke first,
     then cycles through the ones he knows.
-  - At 10 the fox arrives, at 14 the hare joins in, and at 20 they play catch.
-  - At 5 the cat curls up in the window. At 9 it wakes to chase snowflakes.
-  - At 6 candles in lit rooms sometimes flicker on their own. At 16 the three
+  - The fox arrives first, then the hare joins in, and later they play catch.
+  - The cat curls up in the window, and later wakes to chase snowflakes.
+  - Candles in lit rooms start to flicker now and then. Later the three
     brightest stars start shedding sparks.
   - Keep the tower clock dark and still until the first door opens. When the
     entry closes, light the dial and wind the hands forward to local time.
