@@ -217,9 +217,9 @@ mixtape's look.
   Next are at least 48 px tall. Closing the entry stops playback.
 - **Discoveries.** Count distinct open doors in any order. Replaying a song
   keeps the same count. Use the saved open doors on return visits. Let the
-  street change quietly, without badges or announcements. Today's sparkles,
-  the chimney smoke and the clock are there from the start. Each room still
-  lights up with its own door.
+  street change quietly, without badges or announcements. Today's sparkles
+  and the chimney smoke are there from the start. Each room still lights up
+  with its own door.
   - Start with a clear sky. The first door brings a few flakes and winking stars.
     Snowfall doubles at 9 open doors and again at 17. Fade in the extra flakes
     over one second, keeping their size and speed steady.
@@ -230,6 +230,10 @@ mixtape's look.
   - At 5 the cat curls up in the window. At 9 it wakes to chase snowflakes.
   - At 6 candles in lit rooms sometimes flicker on their own. At 16 the three
     brightest stars start shedding sparks.
+  - Keep the tower clock dark and still until the first door opens. When the
+    entry closes, light the dial and wind the hands forward to local time.
+    The red hand ticks once a second. Skip the wind-up on return visits.
+    With reduced motion, show just the local hour and minute without winding.
 - **Ambient.** Only one star blinks at a time, then the sky rests for five to
   twelve seconds. Half the blinks go to one of the five gold stars above the
   roofs. Three flare and shed four tiny sparks. Two give a shorter wink. The

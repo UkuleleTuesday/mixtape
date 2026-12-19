@@ -324,7 +324,7 @@
   .amb.cat { display: none; background: url(assets/window-cat.png?v=3) 85% 0 / 4100% 100% no-repeat; }
   .calendar.has-cat .amb.cat { display: block; }
   .calendar.cat-awake .amb.cat { animation: window-cat 16s steps(1) infinite; }
-  body:has(#sheet[open]) :is(.amb.cat, .amb.window) { animation-play-state: paused; }
+  body:has(#sheet[open]) :is(.amb.cat, .amb.window, .clock i) { animation-play-state: paused; }
   @keyframes window-cat {
     0%, 8%, 28%, 42%, 93%, 100% { background-position-x: 0%; }
     6.5% { background-position-x: 2.5%; }
@@ -345,13 +345,21 @@
     92% { background-position-x: 65%; }
   }
   /* the tower clock tells the real time: a cream disc hides the painted hands */
-  .amb.clock { border-radius: 50%; background: #fce3b3; }
+  .amb.clock { border-radius: 50%; background: #fce3b3; box-shadow: 0 0 16px 4px #ffc45955; }
   .amb.clock i {
     position: absolute; left: 50%; bottom: 50%; background: #1b1410; transform-origin: 50% 100%;
     transform: translateX(-50%) rotate(var(--a, 0deg));
   }
   .amb.clock .h { width: 8%; height: 30%; }
   .amb.clock .m { width: 6%; height: 44%; }
+  .amb.clock .s { width: 3%; height: 42%; background: #b52e21; }
+  .amb.clock.winding .h, .amb.clock.winding .m { animation: wind-clock 1.2s steps(16); }
+  .amb.clock.winding .s { animation: start-ticking 1.2s step-end; }
+  @keyframes start-ticking { from { opacity: 0; } }
+  @keyframes wind-clock {
+    from { transform: translateX(-50%) rotate(-360deg); }
+  }
+  @media (prefers-reduced-motion: reduce) { .amb.clock .s { display: none; } }
   .amb.clock::after { content: ""; position: absolute; left: 50%; top: 50%; width: 12%; height: 12%; background: #1b1410; transform: translate(-50%, -50%); }
   /* light sources: a warm glow that breathes and flickers gently, each out of step */
   .amb.glow {
@@ -428,6 +436,7 @@
           <stop offset="100%" stop-color="#481531" stop-opacity="0"/>
         </radialGradient>
       </defs>
+      <circle id="clock-shade" cx="543" cy="210" r="41" fill="#14244e"/>
       <path data-room="1" d="M62 324H96V391H62Z M235 324H269V391H235Z M147 237H184V277H147Z"/>
       <path data-room="2" d="M362 281V259Q362 242 385 232Q408 242 408 259V281Z"/>
       <path data-room="3" d="M615 390V341Q615 328 632 318Q649 328 649 341V390Z M758 390V341Q758 328 775 318Q791 328 791 341V390Z M685 290V270Q685 258 705 249Q725 258 725 270V290Z"/>
@@ -618,7 +627,7 @@ function insideFor(d) {
 }
 
 const MILESTONES = {
-  stars: 1, fox: 4, cat: 5, candles: 6, hare: 8, wakeCat: 9, catch: 12, flares: 16,
+  stars: 1, clock: 1, fox: 4, cat: 5, candles: 6, hare: 8, wakeCat: 9, catch: 12, flares: 16,
   snowfall: [1, 9, 17],
   jokes: [3, 7, 13, 18, 24],
 };
@@ -1323,6 +1332,39 @@ function animateNight(drawSmoke, drawSparkles) {
   syncMotion();
 }
 
+function addTowerClock(add) {
+  const [cx, cy, r] = AMBIENT.clock;
+  const sheet = $('sheet');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  let face, timer;
+  function tick() {
+    clearTimeout(timer);
+    if (sheet.open || document.hidden) return;
+    const now = new Date(), m = now.getMinutes();
+    face.querySelector('.h').style.setProperty('--a', ((now.getHours() % 12) * 30 + m / 2) + 'deg');
+    face.querySelector('.m').style.setProperty('--a', (m * 6) + 'deg');
+    face.querySelector('.s').style.setProperty('--a', (now.getSeconds() * 6) + 'deg');
+    const interval = still.matches ? 60000 : 1000;
+    timer = setTimeout(tick, interval - now.getTime() % interval);
+  }
+  function sync(wind) {
+    if (!earned(MILESTONES.clock)) return;
+    if (!face) {
+      $('clock-shade').classList.add('lit');
+      face = add('clock', [cx - r, cy - r, 2 * r, 2 * r], '<i class="h"></i><i class="m"></i><i class="s"></i>');
+      if (wind && !still.matches) face.classList.add('winding');
+      still.addEventListener('change', () => {
+        face.classList.remove('winding');
+        tick();
+      });
+      document.addEventListener('visibilitychange', tick);
+    }
+    tick();
+  }
+  sync(false);
+  sheet.addEventListener('close', () => sync(true));
+}
+
 function addAmbient() {
   const cal = $('calendar');
   const add = (cls, [x, y, w, h], html = '', style = '') => {
@@ -1342,14 +1384,7 @@ function addAmbient() {
     const bulb = add('bulb', [x - 7, y - 7, 14, 14], '', `--c:${c};--d:${(-i * 0.37).toFixed(2)}s`);
     bulb.dataset.room = 6;
   });
-  const [cx, cy, r] = AMBIENT.clock;
-  const clock = add('clock', [cx - r, cy - r, 2 * r, 2 * r], '<i class="h"></i><i class="m"></i>');
-  const tickClock = () => {
-    const d = new Date(), m = d.getMinutes();
-    clock.querySelector('.h').style.setProperty('--a', ((d.getHours() % 12) * 30 + m / 2) + 'deg');
-    clock.querySelector('.m').style.setProperty('--a', (m * 6) + 'deg');
-  };
-  tickClock(); setInterval(tickClock, 20000);
+  addTowerClock(add);
   // now and then, one candle window flickers on its own
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const flick = () => {
