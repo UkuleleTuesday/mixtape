@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en" data-theme="advent-2026">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Advent organiser · UT Mixtape</title>
+<link rel="stylesheet" href="/mixtape.css">
+<link rel="stylesheet" href="/advent-2026/theme.css">
+<style>
+[hidden]{display:none!important}
+body{max-width:760px;margin:auto;padding:20px 16px 48px}
+header,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{margin-bottom:20px}
+header img{width:64px;border:3px solid var(--mx-accent)}
+h1.mx-title{font-size:clamp(18px,5vw,28px)}
+h2{font:700 16px var(--mx-font-display);color:var(--mx-accent)}
+button,select{cursor:pointer;min-height:44px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,45%),1fr));gap:12px}
+.grid button{display:grid;gap:4px;text-align:left;background:var(--mx-primary);color:var(--mx-text);border:2px solid var(--mx-accent);padding:10px;font:inherit;box-shadow:var(--mx-shadow);min-width:0}
+.grid .empty{background:transparent;border:2px dashed color-mix(in srgb,var(--mx-text) 50%,transparent);box-shadow:none}
+.grid .draft{background:var(--mx-secondary)}
+.grid span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grid small{font:12px var(--mx-font-display)}
+input,textarea,select{display:block;width:100%;margin:5px 0 14px;padding:10px;background:var(--mx-paper);color:var(--mx-ink);font:20px var(--mx-font-body);border:2px solid var(--mx-ink);border-radius:var(--mx-radius)}
+input::file-selector-button{font:12px var(--mx-font-display);background:var(--mx-primary);color:var(--mx-text);padding:8px;border:none}
+#status{position:sticky;top:0;background:var(--mx-bg);color:var(--mx-accent);z-index:2}
+#status:not(:empty){padding:10px 0}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:5}
+#edit{max-width:520px;margin:auto}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+#arrange{margin-top:24px}
+</style>
+<header><img class="mx-pixel" src="/advent-2026/assets/thumb.webp" alt="">
+<h1 class="mx-title"><small>UT Mixtape</small>Advent 2026</h1></header>
+<div id="signin"></div>
+<div id="status" role="status"></div>
+<main hidden id="board">
+<div class="row"><button id="add" class="mx-btn"><i class="mx-icon mx-icon--note"></i>Add recording</button>
+<button id="logout" class="mx-btn mx-btn--secondary" hidden>Sign out</button></div>
+<section id="waiting"><h2>Unscheduled</h2><div class="grid" id="queue"></div></section>
+<h2>December</h2><div class="grid" id="days"></div>
+</main>
+<form id="edit" hidden>
+<fieldset id="fields">
+<div class="row"><button type="button" class="icon-btn" id="back" aria-label="Back"><i class="mx-icon mx-icon--prev"></i></button><h2 id="heading"></h2></div>
+<p id="info"></p>
+<div class="row">
+<button type="button" class="mx-btn" id="preview">Preview</button>
+<button type="button" class="mx-btn mx-btn--secondary" id="publish">Publish</button>
+</div>
+<p><label id="fileLabel" for="file">Recording</label>
+<input id="file" type="file" accept="audio/*,video/*,.opus,.ogg,.m4a,.mov"></p>
+<label>Or paste a YouTube link<input id="youtube" type="url" placeholder="https://youtu.be/…"></label>
+<label>Song title or performer<input name="title" maxlength="200" required></label>
+<label>Performed by<input name="by" maxlength="200"></label>
+<label>Organiser’s post<textarea name="message" rows="2" maxlength="5000"></textarea></label>
+<label>Performer’s message<textarea name="note" rows="3" maxlength="5000"></textarea></label>
+<button class="mx-btn">Save draft</button>
+<section id="arrange"><label>Move to<select id="target"></select></label>
+<button type="button" class="mx-btn" id="move">Move</button></section>
+</fieldset></form>
+<script>
+const $ = id => document.getElementById(id);
+const days = Array.from({length:24}, (_,i) => String(i+1));
+const form = $('edit');
+let state, day, demo, dirty;
+async function api(path, body) {
+  const r = await fetch(path, body ? {method:'POST', headers:{'Content-Type':'application/json','X-Mixtape':'editor'}, body:JSON.stringify(body)} : {});
+  if (!r.ok) throw Error((await r.json().catch(()=>({}))).error ||
+    (r.status===403 ? 'Sign in with an organiser account. Reload if your sign-in expired.' : 'Couldn’t save. Check the recording and try again.'));
+  return r.json();
+}
+async function run(fn) {
+  $('fields').disabled=true;
+  $('status').textContent='Working…';
+  try { await fn(); $('status').textContent=demo?'Practice only · Nothing goes online':''; }
+  catch(e) { $('status').textContent=e.message; }
+  finally { $('fields').disabled=false; }
+}
+function board() {
+  $('board').hidden=false; form.hidden=true;
+  $('queue').replaceChildren(); $('days').replaceChildren();
+  const waiting=Object.keys(state.drafts).filter(k=>k.startsWith('u'));
+  $('waiting').hidden=!waiting.length;
+  for (const k of [...waiting,...days]) {
+    const draft=state.drafts[k], live=state.live[k], entry=draft||live;
+    const b=document.createElement('button');
+    b.className=draft?'draft':live?'':'empty';
+    const label=document.createElement('small'), title=document.createElement('span');
+    label.textContent=(k.startsWith('u')?'':k+' · ')+(draft?'Draft':live?'Published':'Empty');
+    title.textContent=entry?.title||'Add recording';
+    b.append(label,title); b.onclick=()=>edit(k);
+    $(k.startsWith('u')?'queue':'days').append(b);
+  }
+  scrollTo(0,0);
+}
+function edit(k) {
+  day=k; dirty=false;
+  form.reset(); $('board').hidden=true; form.hidden=false;
+  const draft=state.drafts[k], live=state.live[k], entry=draft||live;
+  $('heading').textContent=days.includes(k)?'Day '+k:'Unscheduled';
+  $('info').textContent=live?'Published. Changes stay in draft until you publish again.':draft?'Private draft':'Save a draft to check it before publishing.';
+  $('fileLabel').textContent=entry?'Replace recording (optional)':'Recording';
+  for(const key of ['title','by','message','note']) form.elements[key].value=entry?.[key]||'';
+  $('preview').hidden=!entry;
+  $('publish').hidden=!draft||!days.includes(k);
+  $('arrange').hidden=!draft||!!live;
+  $('target').replaceChildren();
+  for(const d of [...days,'']) {
+    if(d===k || state.live[d] || (!d && !days.includes(k))) continue;
+    $('target').add(new Option(d?'Day '+d+(state.drafts[d]?' · Swap with '+state.drafts[d].title:''):'Unscheduled',d));
+  }
+  $('move').hidden=!$('target').options.length;
+  scrollTo(0,0);
+}
+form.oninput=e=>{
+  if(e.target.id==='target') return;
+  dirty=true; $('preview').hidden=$('publish').hidden=$('arrange').hidden=true;
+};
+$('back').onclick=()=>{if(!dirty||confirm('Discard these changes?')) board()};
+$('add').onclick=()=>edit('');
+$('preview').onclick=()=>{
+  const entry=structuredClone(state.drafts[day]||state.live[day]);
+  const url=src=>!src?.startsWith('media/')?src:demo||/^media\/[a-f0-9]{32}\./.test(src)?
+    '/api/'+src:'https://storage.googleapis.com/'+state.public+'/advent-2026/'+src;
+  for(const m of entry.media) if(m.type!=='youtube'){m.src=url(m.src);m.poster=url(m.poster)}
+  entry.cover=url(entry.cover);
+  window.organiserPreview={day:days.includes(day)?+day:null,entry};
+  const frame=document.createElement('iframe');
+  frame.title='Entry preview';frame.src='/advent-2026/?organiser';
+  document.body.append(frame);frame.focus();
+};
+async function change(action, data={}) {
+  const result=await api('/api/change',{day,action,version:state.version,...data});
+  state=await api('/api/calendar');
+  board();
+  if(action!=='publish') edit(result.day);
+}
+$('move').onclick=()=>run(async()=>{
+  const target=$('target').value;
+  if(!state.drafts[target]||confirm('Swap these two drafts?')) await change('move',{target});
+});
+$('publish').onclick=()=>{
+  if(confirm('Publish day '+day+' with the performers’ permission? The recording will be public immediately, even before the door opens.')) run(()=>change('publish'));
+};
+form.onsubmit=e=>{
+  e.preventDefault();
+  const data=Object.fromEntries(new FormData(form));
+  run(async()=>{
+    const file=$('file').files[0];
+    data.youtube=$('youtube').value.trim();
+    if(file && data.youtube) throw Error('Choose a file or a YouTube link.');
+    if(!file&&!data.youtube&&!state.drafts[day]&&!state.live[day]) throw Error('Choose a recording first.');
+    if(file){
+      if(file.size>500*1024**2) throw Error('Choose a recording under 500 MB.');
+      const {id,url}=await api('/api/upload',{size:file.size});
+      $('status').textContent='Uploading…';
+      const r=await fetch(url,{method:'PUT',headers:{'Content-Type':'application/octet-stream'},body:file});
+      if(!r.ok) throw Error('Upload interrupted. Try again.');
+      data.upload=id;
+      $('status').textContent='Preparing the recording… Keep this page open.';
+    }
+    await change('save',data);
+  });
+};
+$('logout').onclick=async()=>{await api('/login',{}); location.reload()};
+async function start(){
+  const cfg=await api('/config');demo=cfg.demo;
+  if(!demo){
+    const script=document.createElement('script');
+    script.src='https://accounts.google.com/gsi/client';
+    await new Promise((ok,fail)=>{script.onload=ok;script.onerror=()=>fail(Error('Google sign-in unavailable.')); document.head.append(script)});
+    google.accounts.id.initialize({client_id:cfg.client,callback:res=>run(async()=>{
+      await api('/login',{token:res.credential});
+      state=await api('/api/calendar'); $('signin').hidden=true; $('logout').hidden=false;board();
+    })});
+    google.accounts.id.renderButton($('signin'),{theme:'outline',size:'large'});
+  }else{state=await api('/api/calendar');board()}
+}
+run(start);
+</script>
+</html>
