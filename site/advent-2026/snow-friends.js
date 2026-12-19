@@ -116,25 +116,28 @@ export async function makeFriends(canvas, pixelSprite) {
   function arrival(hare, f) {
     const far = reach + 66;
     if (!hare) return f * 21 / 11 < far ? { pose: 4 + f % 6, x: 33 - far + Math.round(f * 21 / 11) } : undefined;
-    const bounds = Math.ceil(far / 13), step = Math.max(0, f - 6), s = step % 6;
-    if (step >= bounds * 6) return;
-    return { pose: hop[s], x: 28 - 13 * bounds + 13 * Math.floor(step / 6) + [0, 0, 3, 7, 11, 13][s], lift: [0, 0, 4, 7, 5, 0][s] };
+    const bounds = Math.ceil(far / 13), s = f % 6;
+    if (f >= bounds * 6) return;
+    return { pose: hop[s], x: 28 - 13 * bounds + 13 * Math.floor(f / 6) + [0, 0, 3, 7, 11, 13][s], lift: [0, 0, 4, 7, 5, 0][s] };
   }
-  const arrivalFrames = () => 6 + 6 * Math.ceil((reach + 66) / 13);
+  const arrivalFrames = hare => hare ? 6 * Math.ceil((reach + 66) / 13) : Math.ceil((reach + 66) * 11 / 21);
 
-  // They stay away until the reader leaves the page alone. Once both are home, a pass waits for a rest
-  // of this many seconds and for the same quiet.
-  const FIRST_REST = [6, 10], REST = [10, 25], QUIET = 8;
+  // They stay away until the reader leaves the page alone, then come one at a time, in either order.
+  // The second waits a rest of ARRIVE_GAP seconds after the first is home, and the first pass waits
+  // FIRST_REST after both are; later passes wait REST. Every step also waits for QUIET seconds untouched.
+  const ARRIVE_GAP = [15, 40], FIRST_REST = [6, 10], REST = [10, 25], QUIET = 8;
   let quietSince = performance.now();
   for (const type of ['scroll', 'wheel', 'pointermove', 'pointerdown', 'touchstart', 'keydown']) {
     addEventListener(type, () => { quietSince = performance.now(); }, { capture: true, passive: true });
   }
-  let away = true, arriving = false, playing = false, rested = 0, restFor, fidgets;
-  function rest([shortest, longest], entering = false) {
+  const order = Math.random() < .5 ? [false, true] : [true, false];
+  const here = hare => order.indexOf(hare) < present;
+  let present = 0, arriving, playing = false, rested = 0, restFor = 0, fidgets = [fidget(0), fidget(12)];
+  function rest([shortest, longest], entering) {
     arriving = entering;
     playing = false;
     rested = 0;
-    restFor = (shortest + Math.random() * (longest - shortest)) * 10 + (entering ? arrivalFrames() : 0);
+    restFor = (shortest + Math.random() * (longest - shortest)) * 10 + (entering === undefined ? 0 : arrivalFrames(entering));
     fidgets = [fidget(0), fidget(12)];
   }
 
@@ -156,15 +159,15 @@ export async function makeFriends(canvas, pixelSprite) {
     const still = dt === undefined;
     stillLast = still;
     if (!still && !visible) return;
-    if (!still && away) {
-      away = performance.now() - quietSince < QUIET * 1000;
-      if (!away) {
-        reach = margin;
-        rest(FIRST_REST, true);
-      }
-    } else if (!still && !playing) {
+    if (!still && !playing) {
       rested += dt * 10;
-      playing = rested >= restFor && performance.now() - quietSince >= QUIET * 1000;
+      if (rested >= restFor && performance.now() - quietSince >= QUIET * 1000) {
+        if (present < 2) {
+          reach = margin;
+          rest(present ? FIRST_REST : ARRIVE_GAP, order[present++]);
+          last = null;
+        } else playing = true;
+      }
     } else if (!still) {
       const end = time < 64 ? 64 : 128;
       time += dt * 10;
@@ -178,16 +181,16 @@ export async function makeFriends(canvas, pixelSprite) {
     if (!still && last === key && (!playing || pass < 15 || pass >= 45)) return;
     last = still ? null : key;
     const hold = hare => still || playing ? undefined
-      : (arriving && arrival(hare, beat)) || { pose: restPose(beat, fidgets[+hare]) };
+      : (arriving === hare && arrival(hare, beat)) || { pose: restPose(beat, fidgets[+hare]) };
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.save();
     ctx.translate(margin, 0);
-    if (still || !away) player(false, still ? 12 : frame, hold(false));
+    if (still || here(false)) player(false, still ? 12 : frame, hold(false));
     ctx.save();
     ctx.translate(362, 0);
     ctx.scale(-1, 1);
-    if (still || !away) player(true, still ? 105 : (frame + 64) % 128, hold(true));
+    if (still || here(true)) player(true, still ? 105 : (frame + 64) % 128, hold(true));
     if (!still && frame >= 64) snowball(pass);
     ctx.restore();
     if (still || frame < 64) snowball(still ? 0 : pass);
