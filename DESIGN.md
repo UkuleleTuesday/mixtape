@@ -219,15 +219,16 @@ mixtape's look.
   keeps the same count. Use the saved open doors on return visits. Let the
   street change quietly, without badges or announcements. Today's sparkles
   and the chimney smoke are there from the start. Each room still lights up
-  with its own door.
+  with its own door. `MILESTONES` in `advent-2026/index.html` sets how many
+  doors each surprise needs.
   - Start with a clear sky. The first door brings a few flakes and winking stars.
-    Snowfall doubles at 9 open doors and again at 17. Fade in the extra flakes
+    Snowfall builds in steps as more doors open. Fade in the extra flakes
     over one second, keeping their size and speed steady.
-  - At 3, 7, 13, 18 and 24, the snowman learns a joke. A little speech bubble
+  - Every few doors the snowman learns a joke. A little speech bubble
     hints at it when the entry closes. Tapping him tells the newest joke first,
     then cycles through the ones he knows.
-  - At 4 the fox arrives, at 8 the hare joins in, and at 12 they play catch.
-  - At 6 candles in lit rooms sometimes flicker on their own. At 16 the three
+  - The fox arrives first, then the hare joins in, and later they play catch.
+  - Candles in lit rooms start to flicker now and then. Later the three
     brightest stars start shedding sparks.
   - Keep the tower clock dark and still until the first door opens. When the
     entry closes, light the dial and wind the hands forward to local time.
