@@ -1,7 +1,18 @@
 /* Advent Calendar 2026: "8-bit Christmas townhouse".
  * A snowy pixel-art street at night, 24 doors, fairy-light gold on holly and berry.
- * Brand rules (fonts, shapes, shadows) come from ../mixtape.css; see DESIGN.md.
+ * The tokens and the card's look, scoped to [data-theme="advent-2026"] so the home page can
+ * load this file for its card. Advent's components are in advent.css; see DESIGN.md.
  */
+
+/* Served from here, not Google Fonts: a third-party stylesheet blocked the first paint.
+ * Declaring a font costs nothing until something uses it. Licence: fonts/OFL.txt */
+@font-face { font-family: 'Silkscreen'; font-weight: 400; font-display: swap; src: url(fonts/silkscreen-400-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Silkscreen'; font-weight: 400; font-display: swap; src: url(fonts/silkscreen-400-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Silkscreen'; font-weight: 700; font-display: swap; src: url(fonts/silkscreen-700-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Silkscreen'; font-weight: 700; font-display: swap; src: url(fonts/silkscreen-700-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Jersey 15'; font-weight: 400; font-display: swap; src: url(fonts/jersey15-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Jersey 15'; font-weight: 400; font-display: swap; src: url(fonts/jersey15-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
 [data-theme="advent-2026"] {
   --mx-bg: #02144b;            /* midnight sky: the painting's own sky, so it sits seamlessly on the page */
   --mx-bg-2: #02144b;          /* no glow: a lighter top would show a seam against the painting */
@@ -14,8 +25,21 @@
   --mx-on-primary: #fbefd2;
   --mx-secondary: #9e1b22;     /* berry red */
   --mx-on-secondary: #fbefd2;
+
+  --mx-font-display: Silkscreen, monospace;  /* pixel font: headings, labels, buttons only */
+  --mx-font-body: 'Jersey 15', system-ui, sans-serif; /* anything people read: a readable pixel font, like the numbers on the calendar doors */
+  --mx-radius: 3px;          /* 8-bit: corners are barely softened, never round */
+  --mx-border: 3px;
+  --mx-shadow: 4px 4px 0 var(--mx-ink);       /* hard offset shadow, no blur */
+  --mx-shadow-pressed: 1px 1px 0 var(--mx-ink);
+  --mx-bounce: cubic-bezier(.3, 1.4, .5, 1);  /* springy, toy-like motion */
 }
 
-/* Signature thumbnail for this mixtape's card: door 24, cropped from the artwork.
- * Set here (not as a token) so the url() resolves relative to this file. */
-[data-theme="advent-2026"] .mx-thumb { background-image: url(assets/thumb.webp); }
+/* The card on the home page: pixel type, and it presses into its shadow like a console button. */
+:is(.mx-card[data-theme="advent-2026"], [data-theme="advent-2026"] .mx-card) {
+  font: 19px/1.2 var(--mx-font-body); font-synthesis: none;
+}
+:is(.mx-card[data-theme="advent-2026"], [data-theme="advent-2026"] .mx-card):active { transform: translate(3px, 3px); }
+:is(.mx-card[data-theme="advent-2026"], [data-theme="advent-2026"] .mx-card) b { font-size: 23px; line-height: 1.1; }
+/* Door 24, cropped from the artwork. Set here (not as a token) so the url() resolves relative to this file. */
+[data-theme="advent-2026"] .mx-thumb { background-image: url(assets/thumb.webp); image-rendering: pixelated; }

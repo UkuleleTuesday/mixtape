@@ -1,14 +1,21 @@
 # UT Mixtape
 
-Web pages for Ukulele Tuesday's music submission challenges: the Advent
-calendar, and later Paddy's Day, Valentine's and the rest. Members record a
-song; each challenge gets a page where people can find and play every entry,
-instead of it getting buried in the WhatsApp group.
+Web pages for Ukulele Tuesday's mixtapes: the Advent calendar, and later
+Paddy's Day, Valentine's and the rest. Members record a song; each mixtape
+gets a page where people can find and play every entry, instead of it getting
+buried in the WhatsApp group.
+
+**Why "mixtape".** In the UT community these have long been called
+challenges, and people still say that. This project calls them mixtapes on
+purpose: a mixtape is everyone's songs side by side, not a competition, so
+everyone is welcome to send one whatever their level. Say "mixtape" in the
+pages, code and docs. The organiser's posts are shown word for word, so
+"challenge" can still turn up there.
 
 Static pages, no build step, no backend.
 
 - **Site:** GitHub Pages, <https://mixtape.ukuleletuesday.ie/> (custom domain: a CNAME at Blacknight to `ukuleletuesday.github.io`, like songbooks; the old `ukuleletuesday.github.io/mixtape/` links redirect)
-- **Submissions** (each challenge's `submissions.json` and recordings): the
+- **Submissions** (each mixtape's `submissions.json` and recordings): the
   `ut-mixtape` bucket on Google Cloud Storage. They are **never committed**:
   this repo is public, and performers' names and recordings must stay
   deletable.
@@ -17,12 +24,15 @@ Static pages, no build step, no backend.
 
 ```
 site/
-  index.html                 list of challenges (share.jpg: its link preview)
-  mixtape.css                brand layer shared by every page (see DESIGN.md)
-  design/index.html          living design system page
+  index.html                 list of mixtapes (share.jpg: its link preview, icon.svg: its tab icon)
+  mixtape.css                what every page shares: tokens, the card, the home page's look (see DESIGN.md)
+  design/index.html          the shared design page, with a link to each mixtape's own
   advent-2026/
     index.html               the Advent calendar page
-    theme.css                its theme: palette tokens and thumbnail
+    theme.css                its tokens, fonts and home page card, scoped to [data-theme="advent-2026"]
+    advent.css               its 8-bit design system: base styles and components
+    design/index.html        its living design system page
+    fonts/                   its pixel fonts
     assets/calendar.webp     its artwork (thumb.webp: card thumbnail, share.jpg: link preview)
     data/submissions.json    one entry per day (git-ignored, lives in the bucket)
     data/preview.json        entries uploaded but not live yet (same)
@@ -33,9 +43,9 @@ scripts/
   upload.sh                  bulk upload of data/ and media/ (overwrites)
 ```
 
-A new challenge is a new folder under `site/` with its own `theme.css`, plus a
+A new mixtape is a new folder under `site/` with its own design system, plus a
 card in `site/index.html`. How to design one: [DESIGN.md](DESIGN.md).
-In the bucket it lives under `gs://ut-mixtape/<challenge>/`.
+In the bucket it lives under `gs://ut-mixtape/<mixtape>/`.
 
 ## Hosting and privacy
 
@@ -48,7 +58,7 @@ In the bucket it lives under `gs://ut-mixtape/<challenge>/`.
   to dev@ukuleletuesday.ie (the Developers group), or via the organiser or exec.
 - Opt-outs: remove the entry from `submissions.json`, run `scripts/upload.sh`,
   and delete the recording and its cover, if it has one:
-  `gcloud storage rm gs://ut-mixtape/<challenge>/media/<file>`
+  `gcloud storage rm gs://ut-mixtape/<mixtape>/media/<file>`
 - Covers are made with Gemini on Vertex AI in the same project, from an
   entry's title and messages only (never the recording). Under Vertex AI's
   terms Google doesn't train on what we send; the home page tells performers.
@@ -80,7 +90,7 @@ python3 -m http.server -d site 8000
 # open http://localhost:8000/advent-2026/
 ```
 
-Locally the page reads your own `site/<challenge>/data/` and `media/` (fetch
+Locally the page reads your own `site/<mixtape>/data/` and `media/` (fetch
 them from the bucket first), since the bucket only lets the Pages site read
 its data.
 
