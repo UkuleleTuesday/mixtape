@@ -74,11 +74,21 @@ or Valentine's yet, so the form doesn't try to cover them. It just doesn't shut
 them out:
 
 - The challenge is a parameter everywhere: in the API calls, the bucket paths
-  and the editors list. Nothing outside the page's day picker assumes Advent.
-- The day picker is the only Advent-shaped part of the page. A later challenge
+  and the editors list.
+- Advent's shape is Advent's, not the form's. 24 doors, one entry per day, a
+  door per date in December: other challenges may have no days, a single day
+  with many entries, or something else. So the API and the job refer to "an
+  entry of a challenge", not "day N": for Advent the entry's key happens to be
+  its day number. No 24, no December and no one-per-day rule outside Advent's
+  own picker and page.
+- The day picker is the only Advent-shaped part of the form. A later challenge
   that isn't a calendar replaces that part, and takes whatever else it needs
-  (a list instead of days, per-challenge editors, closing dates) when we get
-  there.
+  (a list instead of days, several entries a day, per-challenge editors,
+  closing dates) when we get there.
+- Already day-shaped today, and left alone here: `scripts/mixtape` (entries
+  keyed by day number, one per day) and the data format (`"days": {"19": …}`).
+  The form adds no new day assumptions on top; the first challenge that isn't
+  one-entry-per-day generalises those too.
 
 ## Security
 
