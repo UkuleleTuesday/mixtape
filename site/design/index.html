@@ -90,8 +90,8 @@
     <li><b>Buttons press in:</b> on tap they shift into their shadow, like a console button.</li>
     <li><b>Pixel art stays crisp</b> (<code>image-rendering: pixelated</code>). Use sprites or crops of the artwork, not emoji: emoji are smooth OS drawings and break the illusion.</li>
     <li><b>Pixel icons, not symbol characters:</b> <code>.mx-icon--play</code>, <code>--prev</code>, <code>--pause</code>,
-      <code>--close</code>, <code>--note</code>, <code>--star</code>, <code>--out</code>, <code>--full</code>. Characters like ▶ and × turn into emoji on some phones.
-      <span class="row" style="display:inline-flex;margin:0 0 0 6px;gap:10px;vertical-align:middle;color:var(--mx-accent)"><i class="mx-icon mx-icon--play"></i><i class="mx-icon mx-icon--prev"></i><i class="mx-icon mx-icon--pause"></i><i class="mx-icon mx-icon--close"></i><i class="mx-icon mx-icon--note"></i><i class="mx-icon mx-icon--star"></i><i class="mx-icon mx-icon--out"></i><i class="mx-icon mx-icon--full"></i></span></li>
+      <code>--close</code>, <code>--note</code>, <code>--star</code>, <code>--out</code>, <code>--full</code>, <code>--share</code>. Characters like ▶ and × turn into emoji on some phones.
+      <span class="row" style="display:inline-flex;margin:0 0 0 6px;gap:10px;vertical-align:middle;color:var(--mx-accent)"><i class="mx-icon mx-icon--play"></i><i class="mx-icon mx-icon--prev"></i><i class="mx-icon mx-icon--pause"></i><i class="mx-icon mx-icon--close"></i><i class="mx-icon mx-icon--note"></i><i class="mx-icon mx-icon--star"></i><i class="mx-icon mx-icon--out"></i><i class="mx-icon mx-icon--full"></i><i class="mx-icon mx-icon--share"></i></span></li>
     <li><b>No native controls on show:</b> audio and video play through the pixel player, which looks the same on every phone.</li>
     <li><b>Motion is springy and chunky</b> (<code>--mx-bounce</code>, stepped animations), and switches off under reduced motion.</li>
     <li><b>Components use tokens only,</b> never raw colours, so any theme can restyle them.</li>
@@ -146,7 +146,7 @@
             <span class="sheet-lights" aria-hidden="true"></span>
             <div class="daynum">12</div>
             <div class="titles"><h2>Song title</h2><div class="by">by Performer</div><div class="date">Saturday, 12 December</div></div>
-            <button class="icon-btn" aria-label="Close"><i class="mx-icon mx-icon--close"></i></button>
+            <div class="sheet-actions"><button class="icon-btn" aria-label="Share this day"><i class="mx-icon mx-icon--share"></i></button><button class="icon-btn" aria-label="Close"><i class="mx-icon mx-icon--close"></i></button></div>
           </div>
           <div class="sheet-body">
             <p class="message">The organiser's announcement, word for word.</p>

@@ -420,7 +420,10 @@
       <div class="by" id="sheet-by"></div>
       <div class="date" id="sheet-date"></div>
     </div>
-    <button class="icon-btn" id="sheet-close" aria-label="Close"><i class="mx-icon mx-icon--close"></i></button>
+    <div class="sheet-actions">
+      <button class="icon-btn" id="sheet-share" aria-label="Share this day"><i class="mx-icon mx-icon--share"></i></button>
+      <button class="icon-btn" id="sheet-close" aria-label="Close"><i class="mx-icon mx-icon--close"></i></button>
+    </div>
   </div>
   <div class="sheet-body" id="sheet-body"></div>
   <div class="sheet-foot">
@@ -579,6 +582,9 @@ function onDoor(d, btn) {
 let toastTimer;
 function toast(msg) {
   const t = $('toast');
+  // outside an open entry the toast would sit under it, and be inert to screen readers
+  const host = $('sheet').open ? $('sheet') : document.body;
+  if (t.parentNode !== host) { t.classList.remove('show'); host.append(t); t.offsetWidth; }
   t.textContent = msg; t.classList.add('show');
   // long enough to read twice: at least 4 s, more for a longer message
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), Math.max(4000, msg.length * 90));
@@ -692,6 +698,7 @@ function openSheet(d, fromHistory = false) {
   $('sheet-by').textContent = s.by ? `by ${s.by}` : '';
   $('sheet-date').textContent = new Date(Date.UTC(year, 11, d)).toLocaleDateString('en-IE', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
   if (isPreview(d)) $('sheet-date').insertAdjacentHTML('beforeend', ' <span class="pv-tag">Preview: not live yet</span>');
+  $('sheet-share').hidden = isPreview(d); // a preview link mustn't get shared by mistake
   // the recording first, like a video page: it's what people come for. The posts read
   // like its description underneath: the organiser's intro, then the performer's own words.
   $('sheet-body').innerHTML =
@@ -727,6 +734,19 @@ function step(dir) {
 
 function closeSheet() { $('sheet').close(); }
 
+// Phones get their share sheet (WhatsApp and the rest). Elsewhere copying the link is quicker than the OS dialog.
+async function shareDay() {
+  const d = current;
+  const url = `${location.origin}${location.pathname}#day-${d}`; // no ?today, ?preview or other flags
+  const text = `Day ${d} of the Ukulele Tuesday Advent Calendar: ${data.days[d].title || `Day ${d}`} 🎄`;
+  if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+    try { return await navigator.share({ title: document.title, text, url }); }
+    catch (e) { if (e.name === 'AbortError') return; } // closed the share sheet: nothing to do
+  }
+  try { await navigator.clipboard.writeText(url); toast('Link copied. Paste it anywhere to share this day!'); }
+  catch { toast(`Here's the link to share: ${url}`); }
+}
+
 $('sheet').addEventListener('close', () => {
   $('sheet-body').innerHTML = ''; // stops playback
   // the door you came from was rebuilt while the entry was open: put focus back on it, not on door 1
@@ -741,12 +761,13 @@ addEventListener('popstate', () => {
 });
 $('sheet').addEventListener('click', (e) => { if (e.target === $('sheet')) closeSheet(); }); // backdrop tap
 $('sheet-close').addEventListener('click', closeSheet);
+$('sheet-share').addEventListener('click', shareDay);
 $('prev').addEventListener('click', () => step(-1));
 $('next').addEventListener('click', () => step(1));
 document.addEventListener('keydown', (e) => {
   // ← → change the day only from the sheet itself or Prev / Next: in a player, on a link or anything
   // else that takes keys, the arrows are theirs (the seek bar seeks with them)
-  if (!$('sheet').open || !(e.target === $('sheet') || e.target.matches('.nav-btn, #sheet-close'))) return;
+  if (!$('sheet').open || !(e.target === $('sheet') || e.target.matches('.nav-btn, .sheet-actions .icon-btn'))) return;
   if (e.key === 'ArrowLeft') step(-1);
   if (e.key === 'ArrowRight') step(1);
 });
