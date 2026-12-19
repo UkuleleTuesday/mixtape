@@ -96,10 +96,10 @@ def ffmpeg(*args):
     subprocess.run(["ffmpeg", "-v", "error", "-y", *args], check=True)
 
 
-def encode_media(src, challenge, name):
+def encode_media(src, challenge, name, *, output_dir=None):
     """Re-encode a submission for the web, as site/<challenge>/media/<name>.*:
     video as H.264 (at most 720p) plus a poster frame, audio as AAC 128k."""
-    out = challenge_dir(challenge) / "media"
+    out = output_dir or challenge_dir(challenge) / "media"
     out.mkdir(parents=True, exist_ok=True)
     probe = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v", "-show_entries", "stream=codec_type",
                             "-of", "csv=p=0", str(src)], check=True, capture_output=True, text=True)
