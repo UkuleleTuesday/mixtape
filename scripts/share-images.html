@@ -31,14 +31,10 @@
   #advent-2026 .title { color: var(--mx-text); }
   #advent-2026 .sub { text-shadow: 3px 3px 0 var(--mx-ink); }
 
-  #home .title { font-size: 76px; }
-  #home .sub { max-width: 600px; }
-  #home .tile {
-    position: absolute; right: 80px; top: 135px; width: 360px; height: 360px; overflow: hidden;
-    border: 8px solid var(--mx-accent); border-radius: var(--mx-radius); box-shadow: 12px 12px 0 var(--mx-ink);
-  }
-  /* door 24, cropped from the full artwork (thumb.webp is too small to scale up) */
-  #home .tile img { width: 1396px; left: -1022px; top: -1466px; }
+  /* The home page's own brand look: no mixtape's artwork. */
+  #home .text { left: 0; right: 0; align-items: center; text-align: center; }
+  #home .title { font-size: 112px; }
+  #home .sub { max-width: 800px; text-wrap: balance; }
 </style>
 </head>
 <body>
@@ -50,7 +46,6 @@
     <h1 class="title">UT Mixtape</h1>
     <p class="sub">Songs recorded and shared by the Ukulele Tuesday community</p>
   </div>
-  <div class="tile"><img src="../site/advent-2026/assets/calendar.webp" alt=""></div>
 </div>
 
 <!-- Link preview for the Advent page: site/advent-2026/assets/share.jpg -->
