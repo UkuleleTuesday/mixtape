@@ -1448,6 +1448,21 @@ async function loadPreview() {
 }
 
 async function init() {
+  if (params.has('organiser') && window.parent !== window && window.parent.location.origin === location.origin) {
+    const { day, entry } = window.parent.organiserPreview;
+    year = 2026;
+    data = { days: { [day]: entry } };
+    opened = new Set();
+    previewDays.add(day);
+    openSheet(day, true);
+    if (!day) {
+      $('sheet-day').textContent = '';
+      $('sheet-date').textContent = 'Unscheduled preview';
+    }
+    ownStep = false;
+    $('sheet').addEventListener('close', () => window.frameElement.remove());
+    return;
+  }
   // The PR preview uses the same calendar and entry sheet with in-memory demo data.
   const demo = DEMO ? await import('./preview.js?v=2') : null;
   data = demo ? demo.entries : await (await fetch(asset('data/submissions.json'), { cache: 'no-cache' })).json();
