@@ -1,0 +1,38 @@
+@font-face {
+  font-family: 'Cabinet Fraunces';
+  font-weight: 700;
+  font-display: swap;
+  src: url(fonts/fraunces-bold.ttf) format('truetype');
+}
+
+[data-theme="advent-2025"] {
+  --mx-bg: #eddcbb;
+  --mx-bg-2: #fff7e2;
+  --mx-text: #562e1f;
+  --mx-paper: #fff3da;
+  --mx-ink: #412115;
+  --mx-accent: #ffd681;
+  --mx-accent-shadow: #481818;
+  --mx-primary: #125448;
+  --mx-on-primary: #fff1ca;
+  --mx-secondary: #85262a;
+  --mx-on-secondary: #fff1d2;
+  --mx-font-display: 'Cabinet Fraunces', Georgia, serif;
+  --mx-font-body: system-ui, sans-serif;
+  --mx-radius: 6px;
+  --mx-border: 2px;
+  --mx-shadow: 0 3px 1px #461d1170, 0 5px 13px #32170f40;
+  --mx-shadow-pressed: 0 1px 3px #461d1170;
+
+  --walnut: #814124;
+  --timber: #512610;
+  --brass: #c28a44;
+  --grain: url(assets/grain.webp);
+}
+
+[data-theme="advent-2025"].mx-card {
+  background-image: var(--grain), linear-gradient(110deg, transparent, #001c1733);
+  box-shadow: inset 0 0 0 3px var(--mx-primary), inset 0 0 0 4px var(--brass), var(--mx-shadow);
+}
+[data-theme="advent-2025"].mx-card b { font-family: var(--mx-font-display); }
+[data-theme="advent-2025"] .mx-thumb { background-image: url(assets/thumb.webp); }

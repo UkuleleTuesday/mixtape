@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 220" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="oak" x2="0" y2="1">
+      <stop stop-color="#aa6936"/><stop offset=".45" stop-color="#663018"/><stop offset=".9" stop-color="#93512a"/><stop offset="1" stop-color="#693216"/>
+    </linearGradient>
+    <linearGradient id="paint" x2="0" y2="1">
+      <stop stop-color="#611d1d"/><stop offset=".7" stop-color="#88292b"/><stop offset="1" stop-color="#702121"/>
+    </linearGradient>
+    <linearGradient id="gold">
+      <stop stop-color="#c88a44"/><stop offset=".45" stop-color="#ffe390"/><stop offset="1" stop-color="#d3964d"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#oak)" stroke="#4d210f" stroke-width="3" d="M24 220V115L500 7l476 108v105"/>
+  <path fill="url(#paint)" stroke="#48200e" stroke-width="4" d="M36 220V128L500 24l464 104v92"/>
+  <path fill="none" stroke="url(#gold)" stroke-width="2.3" d="M44 220V136L500 34l456 102v84"/>
+  <path fill="none" stroke="#e6a357" stroke-width="1" d="M51 220V142L500 41l449 101v78"/>
+  <path fill="#481c10" d="M11 131 500 23l489 108-2 7L500 30 13 138Z"/>
+  <path fill="url(#oak)" stroke="#512610" stroke-width="3" d="M5 111 500 2l495 109-5 20L500 23 10 131Z"/>
+  <path stroke="url(#gold)" stroke-width="2" fill="none" d="M8 115 500 7l492 108"/>
+  <path stroke="#b87741" stroke-width="3" fill="none" d="M10 126 500 18l490 108"/>
+</svg>
