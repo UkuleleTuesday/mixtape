@@ -163,7 +163,7 @@ def login():
 def assets(name):
     if name == "advent-2026/" or name == "advent-2026":
         name = "advent-2026/index.html"
-    if not re.fullmatch(r"(?:fonts/|advent-2026/assets/)?[\w.-]+|advent-2026/(?:index.html|theme.css)", name):
+    if not re.fullmatch(r"(?:advent-2026/(?:assets|fonts)/)?[\w.-]+|advent-2026/(?:index.html|theme.css|advent.css)", name):
         abort(404)
     return send_from_directory(SITE, name)
 

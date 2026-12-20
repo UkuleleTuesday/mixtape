@@ -18,32 +18,30 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="UT Mixtape: songs recorded and shared by the Ukulele Tuesday community">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:,">
-<link rel="preload" href="fonts/silkscreen-700-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/jersey15-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="mixtape.css?v=dev">
-<!-- one theme per challenge: each card wears its mixtape's look -->
+<!-- one theme per mixtape: each card wears its mixtape's look -->
 <link rel="stylesheet" href="advent-2026/theme.css?v=dev">
 <style>
   body { min-height: 100svh; display: grid; place-items: center; padding: 24px; }
   main { max-width: 480px; width: 100%; }
-  .intro { margin: 6px 0 24px; opacity: .85; }
+  .intro { margin: 8px 0 24px; opacity: .85; }
   .mixtapes { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
   #privacy { margin-top: 32px; }
   #privacy ul { padding-left: 18px; margin: 0 0 14px; }
   #privacy li { margin: 0 0 8px; }
-  #privacy .aside { margin: 12px 0 0; font-size: 17px; opacity: .75; }
+  #privacy .aside { margin: 12px 0 0; font-size: 15px; opacity: .75; }
 </style>
 </head>
 <body>
 <main>
-  <h1 class="mx-title">UT Mixtape</h1>
+  <h1 class="home-title">UT Mixtape</h1>
   <p class="intro">Songs recorded and shared by the Ukulele Tuesday community.</p>
   <ul class="mixtapes">
     <li><a class="mx-card" data-theme="advent-2026" href="advent-2026/"><span class="mx-thumb" aria-hidden="true"></span><span><b>Advent Calendar 2026</b><small>A song a day, 1–24 December</small></span></a></li>
   </ul>
 
-  <section class="mx-panel" id="privacy" aria-labelledby="privacy-title">
+  <section class="home-panel" id="privacy" aria-labelledby="privacy-title">
     <h2 id="privacy-title">Your recordings</h2>
     <ul>
       <li>Sending an entry to a challenge means it appears here, with your name and message.</li>
@@ -51,7 +49,7 @@
       <li>If your entry has no picture of its own, it may get a little pixel-art cover made with Google's Gemini AI from its title and messages (never your recording). Don't want one? Just ask.</li>
       <li>Want your recording taken down, your name changed, or your entry kept to WhatsApp only? Just ask. Removing it deletes the file for good.</li>
     </ul>
-    <a class="mx-btn" href="mailto:dev@ukuleletuesday.ie?subject=Mixtape%3A%20change%20or%20remove%20my%20recording&body=Challenge%20and%20day%3A%20%0AWhat%20to%20change%20(remove%20it%2C%20change%20my%20name%2C%20...)%3A%20">Change or remove mine <i class="mx-icon mx-icon--play"></i></a>
+    <a class="home-btn" href="mailto:dev@ukuleletuesday.ie?subject=Mixtape%3A%20change%20or%20remove%20my%20recording&body=Challenge%20and%20day%3A%20%0AWhat%20to%20change%20(remove%20it%2C%20change%20my%20name%2C%20...)%3A%20">Change or remove mine</a>
     <p class="aside">Or tell the challenge's organiser, or anyone on the UT exec.</p>
   </section>
 </main>

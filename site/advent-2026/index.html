@@ -21,12 +21,13 @@
 <meta name="twitter:card" content="summary_large_image">
 <!-- the painting is a CSS background, found late: fetch it first, it's the biggest thing on screen -->
 <link rel="preload" href="assets/calendar.webp?v=6" as="image" fetchpriority="high">
-<link rel="preload" href="../fonts/silkscreen-700-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="../fonts/jersey15-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/silkscreen-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/jersey15-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../mixtape.css?v=dev">
 <link rel="stylesheet" href="theme.css?v=dev">
+<link rel="stylesheet" href="advent.css?v=dev">
 <style>
-  /* Advent-only layout and the door mechanics. Colours come from theme.css, everything else from ../mixtape.css. */
+  /* The calendar's layout and the door mechanics. Tokens come from theme.css, components from advent.css. */
   :root { --W: 1086; --H: 1448; /* artwork size in px, door coordinates use this space */ }
   /* The street sets the pixel scale for both the sky and the snow underfoot. */
   body {

@@ -1,49 +1,32 @@
-/* UT Mixtape: the brand layer every mixtape page shares.
+/* UT Mixtape: what every page shares (see DESIGN.md).
  *
- * Two layers (see DESIGN.md):
- *   1. Brand (this file): fonts, shape, shadows, motion rules and the shared components.
- *      The same for every mixtape, so the pages feel like one family.
- *   2. Theme (site/<challenge>/theme.css): the palette and the signature artwork for one
- *      mixtape, scoped to [data-theme="<challenge>"]. A page sets it on <html>; the home
- *      page sets it on each challenge's card.
- *
- * Components only use the --mx-* tokens, never raw colours.
+ * Each mixtape has its own small design system in site/<mixtape>/. This file holds only the
+ * common ground: a reset, the token contract with plain defaults, the skeleton of the card
+ * that links to a mixtape, and the home page's own look. A mixtape's theme.css sets the
+ * tokens and dresses its card, scoped to [data-theme="<mixtape>"]; the home page sets that
+ * attribute on each card.
  */
 
-/* ---------- fonts ----------
- * Served from here, not Google Fonts: a third-party stylesheet blocked the first paint.
- * Pages preload the two files every page shows first (Silkscreen bold, Jersey 15).
- * Licence: fonts/OFL.txt */
-@font-face { font-family: 'Silkscreen'; font-weight: 400; font-display: swap; src: url(fonts/silkscreen-400-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: 'Silkscreen'; font-weight: 400; font-display: swap; src: url(fonts/silkscreen-400-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: 'Silkscreen'; font-weight: 700; font-display: swap; src: url(fonts/silkscreen-700-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: 'Silkscreen'; font-weight: 700; font-display: swap; src: url(fonts/silkscreen-700-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: 'Jersey 15'; font-weight: 400; font-display: swap; src: url(fonts/jersey15-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: 'Jersey 15'; font-weight: 400; font-display: swap; src: url(fonts/jersey15-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-
-/* ---------- brand defaults (the Mixtape home's own look) ---------- */
+/* ---------- tokens: the home page's values; a theme overrides them ---------- */
 :root {
-  /* palette: a theme overrides these */
   --mx-bg: #0b1230;          /* page background, top of the gradient */
   --mx-bg-2: #16204a;        /* lighter glow at the top of the page */
   --mx-text: #fbefd2;        /* text on the background */
-  --mx-paper: #fbefd2;       /* surfaces you read on (entry sheet) */
-  --mx-ink: #1b1410;         /* text on paper; every hard shadow */
+  --mx-paper: #fbefd2;       /* surfaces you read on */
+  --mx-ink: #1b1410;         /* text on paper */
   --mx-accent: #f6c453;      /* headings, borders, highlights */
-  --mx-accent-shadow: #5a1010; /* the 2px drop under display headings */
+  --mx-accent-shadow: #5a1010; /* a drop under display headings, if the theme has one */
   --mx-primary: #f6c453;     /* buttons and cards: UT gold, like the ukulele logo */
   --mx-on-primary: #1b1410;
-  --mx-secondary: #9e1b22;   /* sheet header, links on paper, labels */
+  --mx-secondary: #9e1b22;
   --mx-on-secondary: #fbefd2;
 
-  /* brand constants: themes shouldn't need to touch these */
-  --mx-font-display: Silkscreen, monospace;  /* pixel font: headings, labels, buttons only */
-  --mx-font-body: 'Jersey 15', system-ui, sans-serif; /* anything people read: a readable pixel font, like the numbers on the calendar doors */
-  --mx-radius: 3px;          /* 8-bit: corners are barely softened, never round */
-  --mx-border: 3px;
-  --mx-shadow: 4px 4px 0 var(--mx-ink);       /* hard offset shadow, no blur */
-  --mx-shadow-pressed: 1px 1px 0 var(--mx-ink);
-  --mx-bounce: cubic-bezier(.3, 1.4, .5, 1);  /* springy, toy-like motion */
+  --mx-font-display: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mx-font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mx-radius: 10px;
+  --mx-border: 2px;
+  --mx-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+  --mx-shadow-pressed: 0 1px 4px rgba(0, 0, 0, .35);
 }
 
 /* ---------- base ---------- */
@@ -52,382 +35,42 @@ html, body { margin: 0; min-height: 100%; }
 body {
   background: radial-gradient(ellipse at 50% 0%, var(--mx-bg-2), var(--mx-bg) 70%) fixed var(--mx-bg);
   color: var(--mx-text);
-  font: 19px/1.2 var(--mx-font-body);
-  font-synthesis: none; /* pixel fonts come in one weight, no italic: never fake bold or slanted pixels */
+  font: 17px/1.45 var(--mx-font-body);
   -webkit-tap-highlight-color: transparent;
 }
-:focus-visible { outline: 3px dashed var(--mx-text); outline-offset: 3px; }
-
-/* pixel-art images stay crisp at any size */
-.mx-pixel { image-rendering: pixelated; }
-
-/* ---------- pixel icons ----------
- * Drawn on a 7×7 grid and painted in currentColor, so they take the colour of the
- * button they sit in. Use these, not ▶ × ↗ ♪ characters: phones draw those as
- * emoji, each in its own style. Size: a multiple of 7px keeps every pixel square. */
-.mx-icon {
-  display: inline-block; flex: none; vertical-align: -1px;
-  width: var(--mx-icon-size, 14px); height: var(--mx-icon-size, 14px); background: currentColor;
-  -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat;
-}
-.mx-icon--play, .mx-icon--prev { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath d='M1 0h1v1h-1zM1 1h2v1h-2zM1 2h3v1h-3zM1 3h4v1h-4zM1 4h3v1h-3zM1 5h2v1h-2zM1 6h1v1h-1z'/%3E%3C/svg%3E"); }
-.mx-icon--pause { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath d='M1 0h2v1h-2zM4 0h2v1h-2zM1 1h2v1h-2zM4 1h2v1h-2zM1 2h2v1h-2zM4 2h2v1h-2zM1 3h2v1h-2zM4 3h2v1h-2zM1 4h2v1h-2zM4 4h2v1h-2zM1 5h2v1h-2zM4 5h2v1h-2zM1 6h2v1h-2zM4 6h2v1h-2z'/%3E%3C/svg%3E"); }
-.mx-icon--close { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h2v1h-2zM5 0h2v1h-2zM0 1h3v1h-3zM4 1h3v1h-3zM1 2h5v1h-5zM2 3h3v1h-3zM1 4h5v1h-5zM0 5h3v1h-3zM4 5h3v1h-3zM0 6h2v1h-2zM5 6h2v1h-2z'/%3E%3C/svg%3E"); }
-.mx-icon--note { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h3v1h-3zM3 1h1v1h-1zM5 1h2v1h-2zM3 2h1v1h-1zM3 3h1v1h-1zM1 4h3v1h-3zM0 5h4v1h-4zM1 6h2v1h-2z'/%3E%3C/svg%3E"); }
-.mx-icon--star { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h1v1h-1zM2 1h3v1h-3zM0 2h7v1h-7zM1 3h5v1h-5zM2 4h3v1h-3zM1 5h2v1h-2zM4 5h2v1h-2zM1 6h1v1h-1zM5 6h1v1h-1z'/%3E%3C/svg%3E"); }
-.mx-icon--prev { transform: scaleX(-1); }
-.mx-icon--full { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h3v1h-3zM4 0h3v1h-3zM0 1h2v1h-2zM5 1h2v1h-2zM0 2h1v1h-1zM6 2h1v1h-1zM0 4h1v1h-1zM6 4h1v1h-1zM0 5h2v1h-2zM5 5h2v1h-2zM0 6h3v1h-3zM4 6h3v1h-3z'/%3E%3C/svg%3E"); }
-.mx-icon--out { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h5v1h-5zM4 1h3v1h-3zM3 2h4v1h-4zM2 3h3v1h-3zM6 3h1v1h-1zM1 4h3v1h-3zM0 5h3v1h-3zM0 6h2v1h-2z'/%3E%3C/svg%3E"); }
-.mx-icon--share { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h1v1h-1zM2 1h3v1h-3zM1 2h5v1h-5zM3 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM6 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM0 6h7v1h-7z'/%3E%3C/svg%3E"); }
-
-/* ---------- type ---------- */
-.mx-title {
-  font: 700 var(--mx-title-size, clamp(22px, 6vw, 32px))/1.1 var(--mx-font-display);
-  color: var(--mx-accent); text-shadow: 2px 2px 0 var(--mx-accent-shadow); margin: 0;
-}
-.mx-title small {
-  display: block; font-size: .62em; font-weight: 400; letter-spacing: .04em;
-  color: var(--mx-text); text-shadow: none;
-}
-.mx-label { font: 700 13px var(--mx-font-display); color: var(--mx-accent); letter-spacing: .02em; }
-
-/* ---------- buttons ---------- */
-.mx-btn, .nav-btn {
-  display: inline-flex; align-items: center; gap: 8px; text-decoration: none; cursor: pointer;
-  font: 700 13px var(--mx-font-display);
-  background: var(--mx-primary); color: var(--mx-on-primary);
-  border: 0; border-radius: var(--mx-radius); padding: 10px 14px;
-  box-shadow: var(--mx-shadow);
-}
-.mx-btn--secondary { background: var(--mx-secondary); color: var(--mx-on-secondary); }
-.mx-btn:disabled, .nav-btn:disabled { opacity: .3; cursor: default; }
-.mx-btn:not(:disabled):active, .nav-btn:not(:disabled):active { transform: translate(3px, 3px); box-shadow: var(--mx-shadow-pressed); }
-
-/* square close/icon button: holds a .mx-icon, and presses in like the others */
-.icon-btn {
-  border: 0; border-radius: var(--mx-radius); cursor: pointer; flex: none; padding: 0;
-  width: 40px; height: 40px; display: grid; place-items: center; --mx-icon-size: 14px;
-  background: color-mix(in srgb, var(--mx-ink) 35%, transparent); color: inherit;
-  box-shadow: 3px 3px 0 color-mix(in srgb, var(--mx-ink) 70%, transparent);
-}
-.icon-btn:hover { background: color-mix(in srgb, var(--mx-ink) 55%, transparent); }
-.icon-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 color-mix(in srgb, var(--mx-ink) 70%, transparent); }
-.icon-btn[hidden] { display: none; }
+:focus-visible { outline: 3px solid var(--mx-accent); outline-offset: 3px; }
 
 /* ---------- card: a link to a mixtape, wearing that mixtape's theme ---------- */
 .mx-card {
   display: flex; align-items: center; gap: 14px; text-decoration: none;
+  font-family: var(--mx-font-body);
   background: var(--mx-primary); color: var(--mx-on-primary);
   border: var(--mx-border) solid var(--mx-accent); border-radius: var(--mx-radius);
   padding: 12px 16px 12px 12px; box-shadow: var(--mx-shadow);
 }
-.mx-card:active { transform: translate(3px, 3px); box-shadow: var(--mx-shadow-pressed); }
+.mx-card:active { transform: translateY(2px); box-shadow: var(--mx-shadow-pressed); }
 .mx-card .mx-thumb {
   width: 56px; height: 56px; flex: none; border: 2px solid var(--mx-accent); border-radius: var(--mx-radius);
-  background: var(--mx-ink) center / cover no-repeat; image-rendering: pixelated; /* image set by the theme */
+  background: var(--mx-ink) center / cover no-repeat; /* image set by the theme */
 }
-.mx-card b { display: block; font-size: 23px; line-height: 1.1; }
+.mx-card b { display: block; font-size: 20px; line-height: 1.2; }
 .mx-card small { opacity: .85; }
 
-/* ---------- panel: a boxed aside on the background ---------- */
-.mx-panel {
-  padding: 16px 18px; border: 2px dashed color-mix(in srgb, var(--mx-accent) 50%, transparent);
-  border-radius: var(--mx-radius); background: rgba(0,0,0,.25);
+/* ---------- the home page's own look: plain, so each mixtape's card stands out ---------- */
+.home-title { font: 800 clamp(30px, 8vw, 40px)/1.1 var(--mx-font-display); color: var(--mx-accent); letter-spacing: -.01em; margin: 0; }
+.home-btn {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 10px 18px; cursor: pointer;
+  font: 600 16px var(--mx-font-body); text-decoration: none;
+  background: var(--mx-primary); color: var(--mx-on-primary);
+  border: 0; border-radius: var(--mx-radius); box-shadow: var(--mx-shadow);
 }
-.mx-panel h2 { font: 700 15px var(--mx-font-display); color: var(--mx-accent); margin: 0 0 10px; }
-
-/* ---------- toast ---------- */
-.toast {
-  position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); z-index: 30;
-  transform: translate(-50%, calc(100% + 60px)); transition: transform .3s var(--mx-bounce);
-  background: var(--mx-ink); color: var(--mx-text); border: 2px solid var(--mx-accent);
-  padding: 10px 16px; border-radius: var(--mx-radius); font-size: 18px;
-  max-width: calc(100% - 32px); text-align: center; box-shadow: 4px 4px 0 color-mix(in srgb, var(--mx-ink) 70%, transparent);
+.home-btn:active { transform: translateY(1px); box-shadow: var(--mx-shadow-pressed); }
+.home-panel {
+  padding: 18px 20px; border-radius: calc(var(--mx-radius) + 4px);
+  border: 1px solid color-mix(in srgb, var(--mx-accent) 30%, transparent);
+  background: color-mix(in srgb, var(--mx-text) 5%, transparent);
 }
-.toast.show { transform: translate(-50%, 0); }
-
-/* ---------- entry sheet: one submission (message, note, media) ----------
- * It's what's behind the door, so it's built from the same street: a dark timber
- * frame like the calendar's, snow on the roof, a string of fairy lights, a striped
- * shop awning with a scalloped edge, and a day badge that is one of the doors. */
-dialog.sheet {
-  border: 0; padding: 0; color: var(--mx-ink);
-  width: min(560px, 100%); max-height: min(92svh, 900px);
-  background: var(--mx-paper); border-radius: var(--mx-radius);
-  box-shadow: 0 0 0 4px var(--mx-ink), 8px 8px 0 4px color-mix(in srgb, var(--mx-ink) 70%, transparent), 0 30px 80px rgba(0,0,0,.7);
-  overflow: hidden; display: none; flex-direction: column;
-}
-dialog.sheet:focus { outline: none; } /* it takes focus when opened, so the close button doesn't flash a ring */
-dialog.sheet[open] { display: flex; animation: mx-pop .35s var(--mx-bounce); }
-dialog.sheet::backdrop { background: rgba(5,8,25,.75); backdrop-filter: blur(3px); }
-@keyframes mx-pop { from { transform: scale(.85) translateY(30px); opacity: 0; } }
-@media (max-width: 600px) {
-  dialog.sheet {
-    margin: auto 0 0; width: 100%; max-width: 100%; max-height: 94svh;
-    border-radius: var(--mx-radius) var(--mx-radius) 0 0;
-    box-shadow: 0 -4px 0 var(--mx-ink), 0 -30px 80px rgba(0,0,0,.6);
-  }
-  @keyframes mx-pop { from { transform: translateY(100%); } }
-}
-
-/* header: the awning over the door */
-.sheet-head {
-  position: relative; z-index: 1; /* its scalloped edge hangs over the body */
-  display: flex; align-items: center; gap: 12px; padding: 36px 14px 16px 16px;
-  background: var(--mx-secondary); color: var(--mx-on-secondary);
-  background-image: repeating-linear-gradient(90deg, transparent 0 24px, color-mix(in srgb, var(--mx-on-secondary) 14%, transparent) 24px 48px);
-}
-/* snow on the roof: a pixel drift along the top edge */
-.sheet-head::before {
-  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 15px;
-  background: var(--mx-paper);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 5' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h24v1h-24zM0 1h24v1h-24zM0 2h7v1h-7zM8 2h11v1h-11zM21 2h3v1h-3zM1 3h4v1h-4zM9 3h8v1h-8zM22 3h1v1h-1zM2 4h2v1h-2zM10 4h5v1h-5z'/%3E%3C/svg%3E") 0 0 / 72px 15px repeat-x;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 5' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h24v1h-24zM0 1h24v1h-24zM0 2h7v1h-7zM8 2h11v1h-11zM21 2h3v1h-3zM1 3h4v1h-4zM9 3h8v1h-8zM22 3h1v1h-1zM2 4h2v1h-2zM10 4h5v1h-5z'/%3E%3C/svg%3E") 0 0 / 72px 15px repeat-x;
-}
-/* the awning's scalloped edge, one scallop per stripe, in the header's own stripes */
-.sheet-head::after {
-  content: ""; position: absolute; left: 0; right: 0; bottom: -5px; height: 6px; /* 1px overlap: no seam */
-  background: inherit;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 3' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h12v1h-12zM1 1h10v1h-10zM3 2h6v1h-6z'/%3E%3C/svg%3E") 0 0 / 24px 6px repeat-x;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 3' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h12v1h-12zM1 1h10v1h-10zM3 2h6v1h-6z'/%3E%3C/svg%3E") 0 0 / 24px 6px repeat-x;
-}
-/* fairy lights strung under the snow; they chase in steps, like the calendar's garlands */
-.sheet-lights {
-  position: absolute; left: 0; right: 0; top: 17px; height: 8px; pointer-events: none;
-  background:
-    linear-gradient(var(--mx-ink), var(--mx-ink)) 0 1px / 100% 2px no-repeat,
-    repeating-linear-gradient(90deg,
-      transparent 0 4px, var(--mx-accent) 4px 8px,
-      transparent 8px 16px, var(--mx-on-secondary) 16px 20px,
-      transparent 20px 28px, var(--mx-accent) 28px 32px,
-      transparent 32px 40px, var(--mx-primary) 40px 44px, transparent 44px 48px) 0 2px / 48px 4px repeat-x;
-  animation: mx-lights 1.6s steps(1) infinite;
-}
-@keyframes mx-lights { 50% { background-position: 0 1px, 12px 2px; } }
-
-/* the day badge is a door: holly-green planks in a gold frame */
-.daynum {
-  font: 700 28px/1 var(--mx-font-display); color: var(--mx-accent);
-  text-shadow: 2px 2px 0 var(--mx-ink);
-  background: var(--mx-primary);
-  background-image: repeating-linear-gradient(90deg, transparent 0 9px, color-mix(in srgb, var(--mx-ink) 25%, transparent) 9px 11px);
-  border: var(--mx-border) solid var(--mx-accent); border-radius: var(--mx-radius);
-  min-width: 56px; height: 56px; display: grid; place-items: center;
-  box-shadow: inset 0 0 0 2px var(--mx-ink), 3px 3px 0 var(--mx-ink);
-}
-.sheet-head .titles { flex: 1; min-width: 0; }
-.sheet-head h2 {
-  margin: 0 0 4px; font: 700 17px/1.25 var(--mx-font-display); overflow-wrap: anywhere;
-  text-shadow: 2px 2px 0 color-mix(in srgb, var(--mx-ink) 55%, transparent);
-}
-.sheet-head .by { font-size: 18px; opacity: .95; }
-.sheet-head .date { font-size: 16px; opacity: .9; } /* .8 fell under 4.5:1 on the lighter stripes */
-.sheet-actions { align-self: flex-start; display: flex; gap: 8px; }
-
-.sheet-body {
-  padding: 20px 16px 16px; overflow-y: auto; display: grid; gap: 14px;
-  grid-template-columns: minmax(0, 1fr); /* one column, never wider than the sheet: an auto column grows to fit the player and scrolls sideways */
-}
-.sheet-body p.message { margin: 0; font-size: 20px; line-height: 1.25; white-space: pre-wrap; overflow-wrap: anywhere; }
-.sheet-body blockquote {
-  margin: 0; padding: 10px 14px; border-left: 4px solid var(--mx-accent);
-  background: color-mix(in srgb, var(--mx-primary) 8%, transparent);
-  border-radius: 0 var(--mx-radius) var(--mx-radius) 0; font-size: 19px; line-height: 1.2;
-  white-space: pre-wrap; overflow-wrap: anywhere; /* keep the performer's line breaks, like the intro */
-}
-.sheet-body blockquote::before {
-  content: "From the performer"; display: block; margin-bottom: 4px;
-  font: 700 11px var(--mx-font-display); color: var(--mx-secondary);
-}
-.sheet-body a { color: var(--mx-secondary); } /* the links row, and addresses in a post */
-.sheet-body a .mx-icon { --mx-icon-size: 10px; margin-left: 4px; vertical-align: 0; }
-.sheet-foot {
-  display: flex; justify-content: space-between; gap: 10px;
-  padding: 10px 14px max(12px, env(safe-area-inset-bottom));
-  border-top: 2px dashed color-mix(in srgb, var(--mx-secondary) 30%, transparent);
-}
-.sheet-foot .nav-btn { box-shadow: 3px 3px 0 var(--mx-ink); }
-
-/* media */
-.media iframe, .media img {
-  display: block; width: 100%; border-radius: var(--mx-radius); background: #000; max-height: 62svh;
-}
-.media iframe { aspect-ratio: 16 / 9; border: 0; height: auto; }
-/* audio and video: a lit holly-green panel framed like the doors, with the pixel player */
-.media-card {
-  background: var(--mx-primary); color: var(--mx-on-primary); border-radius: var(--mx-radius);
-  padding: 14px; display: grid; gap: 12px;
-  grid-template-columns: minmax(0, 1fr); /* never wider than the sheet: an auto column grows to the video's own width */
-  border: var(--mx-border) solid var(--mx-ink);
-  box-shadow: inset 0 0 0 2px var(--mx-accent), 3px 3px 0 var(--mx-ink);
-}
-.media-card .label { font: 700 13px var(--mx-font-display); color: var(--mx-accent); display: flex; gap: 8px; align-items: center; }
-/* a cover (issue #27) sits on the left like a record sleeve, the player beside it */
-.media.audio-card.has-cover { grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 14px; }
-/* too narrow for cover and player side by side (small phones): the player gets its own full-width row */
-.media.audio-card { container-type: inline-size; }
-@container (max-width: 330px) {
-  .media.audio-card.has-cover .cover { grid-row: auto; width: 64px; }
-  .media.audio-card.has-cover .mx-player { grid-column: 1 / -1; }
-}
-.media.audio-card .cover {
-  grid-row: span 2; width: clamp(72px, 22vw, 128px); aspect-ratio: 1; object-fit: cover; max-height: none;
-  image-rendering: pixelated; border-radius: 0; background: var(--mx-ink);
-  border: 2px solid var(--mx-ink); box-shadow: 0 0 0 2px var(--mx-accent);
-}
-/* little 8-bit equaliser that dances while audio plays */
-.eq { display: inline-flex; gap: 2px; align-items: flex-end; height: 14px; }
-.eq i { width: 3px; background: var(--mx-accent); height: 30%; }
-.playing .eq i { animation: mx-eq .8s steps(4) infinite; }
-.eq i:nth-child(2) { animation-delay: -.2s !important; }
-.eq i:nth-child(3) { animation-delay: -.5s !important; }
-.eq i:nth-child(4) { animation-delay: -.35s !important; }
-@keyframes mx-eq { 50% { height: 100%; } }
-
-/* video: the picture sits in a dark screen inside the card, with a big square play
- * button over it while it's paused. Tapping the picture plays or pauses. */
-/* The screen takes the video's own shape (--ar, its width / height, set once its size is known),
- * so a portrait phone video gets a narrow, tall screen instead of dark bands at its sides.
- * Landscape videos still fill the card's width; every screen stays under 52svh tall. */
-.mx-screen {
-  position: relative; border: 2px solid var(--mx-ink); border-radius: var(--mx-radius);
-  background: var(--mx-ink); overflow: hidden;
-  --mx-video-h: 52svh;
-  width: min(100%, calc(var(--mx-video-h) * var(--ar, 1.7778)) + 4px); margin-inline: auto; /* + the 2px borders */
-}
-/* portrait (phone) videos may be taller, so they're bigger rather than a narrow strip */
-.mx-screen.portrait { --mx-video-h: 70svh; }
-.mx-screen video { display: block; width: 100%; max-height: var(--mx-video-h); object-fit: contain; background: var(--mx-ink); cursor: pointer; }
-.mx-bigplay {
-  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-  width: 64px; height: 64px; display: grid; place-items: center; cursor: pointer;
-  border: 0; border-radius: var(--mx-radius); padding: 0 0 0 4px; /* optical centre */
-  background: var(--mx-on-primary); color: var(--mx-primary); box-shadow: 4px 4px 0 var(--mx-ink);
-  --mx-icon-size: 28px; transition: transform .2s var(--mx-bounce);
-}
-.mx-bigplay:active { transform: translate(calc(-50% + 3px), calc(-50% + 3px)); box-shadow: var(--mx-shadow-pressed); }
-.playing .mx-bigplay { transform: translate(-50%, -50%) scale(0); pointer-events: none; }
-/* fullscreen: the whole card fills the screen, so the pixel controls come along */
-.mx-full {
-  flex: none; width: 36px; height: 36px; display: grid; place-items: center; cursor: pointer;
-  border: 0; border-radius: var(--mx-radius); padding: 0; --mx-icon-size: 14px;
-  background: color-mix(in srgb, var(--mx-ink) 35%, transparent); color: var(--mx-on-primary);
-  box-shadow: 2px 2px 0 var(--mx-ink);
-}
-.mx-full:active { transform: translate(2px, 2px); box-shadow: none; }
-.media-card:fullscreen { display: flex; flex-direction: column; justify-content: center; border-radius: 0; }
-.media-card:fullscreen .mx-screen { flex: 1; display: grid; place-items: center; width: 100%; }
-.media-card:fullscreen video { max-height: calc(100vh - 140px); height: 100%; }
-
-/* the pixel player: play button, a segmented progress bar you can drag, and the time.
- * It drives an <audio> or <video> with no controls of its own, so it looks the same on every phone. */
-.mx-player { display: flex; align-items: center; gap: 12px; }
-.mx-play {
-  flex: none; width: 44px; height: 44px; display: grid; place-items: center; cursor: pointer;
-  border: 0; border-radius: var(--mx-radius); padding: 0;
-  background: var(--mx-on-primary); color: var(--mx-primary); box-shadow: 3px 3px 0 var(--mx-ink);
-  --mx-icon-size: 21px;
-}
-.mx-play:active { transform: translate(2px, 2px); box-shadow: var(--mx-shadow-pressed); }
-.mx-play .mx-icon--play { margin-left: 3px; } /* optical centre */
-.mx-time { flex: none; font: 700 12px var(--mx-font-display); color: var(--mx-on-primary); min-width: 9ch; text-align: right; }
-.mx-seek {
-  --p: 0%; flex: 1; min-width: 0; height: 24px; margin: 0; background: none; cursor: pointer;
-  -webkit-appearance: none; appearance: none;
-}
-.mx-seek:focus-visible { outline: 3px dashed var(--mx-accent); outline-offset: 2px; }
-/* the bar: gold blocks for what's played, dark blocks for what's left, like a health bar */
-.mx-seek::-webkit-slider-runnable-track {
-  height: 14px; border-radius: 0; border: 2px solid var(--mx-ink);
-  background:
-    repeating-linear-gradient(90deg, transparent 0 6px, var(--mx-ink) 6px 8px),
-    linear-gradient(90deg, var(--mx-accent) var(--p), color-mix(in srgb, var(--mx-ink) 55%, var(--mx-primary)) var(--p));
-}
-.mx-seek::-moz-range-track {
-  height: 10px; border: 2px solid var(--mx-ink);
-  background:
-    repeating-linear-gradient(90deg, transparent 0 6px, var(--mx-ink) 6px 8px),
-    linear-gradient(90deg, var(--mx-accent) var(--p), color-mix(in srgb, var(--mx-ink) 55%, var(--mx-primary)) var(--p));
-}
-/* the handle: a square block, never a circle */
-.mx-seek::-webkit-slider-thumb {
-  -webkit-appearance: none; width: 12px; height: 22px; margin-top: -6px; border-radius: 0;
-  background: var(--mx-on-primary); border: 2px solid var(--mx-ink); box-shadow: 2px 2px 0 var(--mx-ink);
-}
-.mx-seek::-moz-range-thumb {
-  width: 8px; height: 18px; border-radius: 0;
-  background: var(--mx-on-primary); border: 2px solid var(--mx-ink); box-shadow: 2px 2px 0 var(--mx-ink);
-}
-
-/* ---------- footer ----------
- * A row of pixel dots to set it off, small reading text, and links in the pixel
- * font with a blocky underline (keep link text short so it doesn't wrap). */
-.mx-footer {
-  text-align: center; font-size: 17px; line-height: 1.2; padding: 10px 16px max(12px, env(safe-area-inset-bottom));
-  color: color-mix(in srgb, var(--mx-text) 70%, transparent);
-}
-.mx-footer::before {
-  content: ""; display: block; width: 94px; height: 4px; margin: 0 auto 8px;
-  background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--mx-accent) 60%, transparent) 0 4px, transparent 4px 10px);
-}
-.mx-footer p { margin: 0 0 6px; }
-.mx-link {
-  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; text-decoration: none;
-  font: 700 12px var(--mx-font-display); color: var(--mx-accent);
-  border-bottom: 2px solid currentColor; padding-bottom: 1px; --mx-icon-size: 7px;
-}
-.mx-link:hover { color: var(--mx-text); }
-.mx-link:active { transform: translateY(1px); }
-
-/* ---------- touch ----------
- * On phones every control is at least 44 px, the size of a fingertip. Desktop keeps the
- * tighter sizes above. */
-@media (pointer: coarse) {
-  .icon-btn, .mx-full { width: 44px; height: 44px; }
-  .mx-btn, .nav-btn { min-height: 44px; }
-  .mx-seek { height: 36px; } /* the whole bar height grabs the handle, not just the thin track */
-}
-/* Make the existing sheet easier to read and operate on phones. */
-@media (max-width: 600px), (max-width: 960px) and (max-height: 600px) {
-  .sheet-head .icon-btn { width: 46px; height: 46px; }
-  .sheet-body p.message { font-size: 21px; }
-  .sheet-body blockquote { font-size: 20px; }
-  .sheet-foot .nav-btn { min-height: 48px; }
-  .sheet-foot .nav-btn:disabled { opacity: .52; }
-
-  /* Let the audio label and time share a row so the seek bar has room. */
-  .media.audio-card {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-areas: "play label time" "play seek seek";
-    align-items: center; gap: 4px 10px;
-  }
-  .media.audio-card.has-cover {
-    grid-template-columns: auto auto minmax(0, 1fr) auto;
-    grid-template-areas: "cover play label time" "cover play seek seek";
-  }
-  .media.audio-card.has-cover .cover { grid-area: cover; }
-  .audio-card .label { grid-area: label; font-size: 12px; overflow-wrap: anywhere; }
-  .audio-card .mx-player { display: contents; }
-  .audio-card .mx-play { grid-area: play; width: 56px; height: 56px; }
-  .audio-card .mx-time { grid-area: time; font-size: 11px; }
-  .audio-card .mx-seek { grid-area: seek; width: 100%; }
-}
-@media (max-width: 460px) {
-  .media.audio-card.has-cover {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-areas: "cover label time" "play seek seek";
-    row-gap: 12px;
-  }
-  .media.audio-card.has-cover .cover { width: 56px; }
-}
-@media (max-width: 360px) {
-  .sheet-body p.message, .sheet-body blockquote { font-size: 18px; }
-  .audio-card .mx-time { font-size: 10px; }
-}
-/* small screens: Prev and Next split the sheet's foot, one under each thumb */
-@media (max-width: 600px) {
-  .sheet-foot .nav-btn { flex: 1; justify-content: center; }
-}
+.home-panel h2 { font: 700 18px var(--mx-font-display); color: var(--mx-accent); margin: 0 0 10px; }
 
 /* ---------- motion ---------- */
 @media (prefers-reduced-motion: reduce) {
