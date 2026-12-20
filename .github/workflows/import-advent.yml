@@ -1,0 +1,37 @@
+name: Import Advent archive
+
+on:
+  workflow_dispatch:
+    inputs:
+      entries:
+        description: 'Cleared 2025 entries as a JSON array of {day, title, by, source}. Existing days are skipped.'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: mixtape-data
+  cancel-in-progress: false
+
+jobs:
+  import:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install ffmpeg
+        run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+      - uses: astral-sh/setup-uv@v6
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: mixtape-deploy@ukulele-tuesday-website.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Publish and verify the archive
+        run: python3 scripts/import-advent.py

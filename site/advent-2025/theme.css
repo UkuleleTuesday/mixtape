@@ -1,0 +1,16 @@
+/* Painted spruce drawers, brass pulls and a cranberry Christmas Day drawer. */
+[data-theme="advent-2025"] {
+  --mx-bg: #101638;
+  --mx-bg-2: #28356b;
+  --mx-text: #fff3d4;
+  --mx-paper: #fff0cd;
+  --mx-ink: #261321;
+  --mx-accent: #ffd16b;
+  --mx-accent-shadow: #661f24;
+  --mx-primary: #12554c;
+  --mx-on-primary: #fff3d4;
+  --mx-secondary: #912136;
+  --mx-on-secondary: #fff3d4;
+}
+
+[data-theme="advent-2025"] .mx-thumb { background-image: url(assets/thumb.webp); }
