@@ -33,13 +33,6 @@ function updateStatus() {
   }
 }
 
-// A drawer has room for a few words. Keep the full credit on the button and in the entry.
-function shortTitle(title) {
-  if (title.length <= 20) return title;
-  const cut = title.lastIndexOf(' ', 18);
-  return cut > 0 ? title.slice(0, cut) + '…' : title;
-}
-
 function label(n) {
   const button = drawers.get(n);
   const name = n === 25 ? 'Christmas Day bonus' : `Day ${n}`;
@@ -48,7 +41,8 @@ function label(n) {
   button.classList.toggle('opened', opened.has(n) && !!song);
   if (song && opened.has(n)) {
     const title = song.title || song.by;
-    if (n !== 25) button.querySelector('.caption').textContent = shortTitle(title);
+    const cut = title.length > 28 ? title.lastIndexOf(' ', 16) : -1;
+    button.querySelector('.caption').textContent = cut > 0 ? title.slice(0, cut) + '…' : title;
     button.title = [song.title, song.by].filter(Boolean).join(' - ');
   }
   const detail = !song ? 'unavailable' : opened.has(n) ? `${button.title || song.title || song.by}, opened` : 'unopened';
@@ -60,7 +54,7 @@ function addDrawer(n) {
   button.className = n === 25 ? 'drawer bonus' : 'drawer';
   button.dataset.day = n;
   button.innerHTML = n === 25
-    ? '<span class="face"><i class="knob"></i><b>25</b>Christmas Day bonus<i class="knob"></i></span>'
+    ? '<span class="face"><i class="knob"></i><b>25</b><span class="caption">Christmas Day bonus</span><i class="knob"></i></span>'
     : `<span class="face"><b>${n}</b><span class="caption"></span><i class="knob"></i></span>`;
   button.onclick = () => open(n);
   button.onanimationend = () => button.classList.remove('reveal');
@@ -116,7 +110,15 @@ function showMedia(track, title, cover) {
     player.title = title + ' on YouTube';
     player.allow = 'encrypted-media; picture-in-picture; fullscreen';
     player.allowFullscreen = true;
-  } else if (track.type === 'video' || track.type === 'audio') {
+    const link = document.createElement('a');
+    link.href = 'https://www.youtube.com/watch?v=' + id;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.textContent = 'Watch on YouTube';
+    $('player').append(player, link);
+    return;
+  }
+  if (track.type === 'video' || track.type === 'audio') {
     if (track.type === 'audio' && cover) {
       const sleeve = new Image();
       sleeve.src = asset(cover);
@@ -133,9 +135,11 @@ function showMedia(track, title, cover) {
     player.addEventListener('play', () => {
       for (const other of $('player').querySelectorAll('audio,video')) if (other !== player) other.pause();
     });
-    player.onerror = () => { $('feedback').textContent = 'Couldn’t load the recording. Please try again.'; };
-  } else return;
-  $('player').append(track.type === 'audio' ? audioControls(player) : player);
+    player.onerror = () => {
+      if (player.isConnected) $('feedback').textContent = 'Couldn’t load the recording. Please try again.';
+    };
+    $('player').append(track.type === 'audio' ? audioControls(player) : player);
+  }
 }
 
 function clearPlayer() {
