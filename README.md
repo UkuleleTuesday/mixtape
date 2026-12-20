@@ -25,6 +25,11 @@ site/
   index.html                 list of mixtapes (share.jpg: its link preview, icon.svg: its tab icon)
   mixtape.css                what every page shares: tokens, the card, the home page's look (see DESIGN.md)
   design/index.html          the shared design page, with a link to each mixtape's own
+  advent-2025/
+    index.html               wooden cabinet with 24 drawers and a Christmas Day bonus
+    cabinet.css, cabinet.js  drawer interactions, song cards and player
+    theme.css                palette, type and home page card
+    design/index.html        design examples
   advent-2026/
     index.html               the Advent calendar page
     theme.css                its tokens, fonts and home page card, scoped to [data-theme="advent-2026"]
@@ -92,7 +97,12 @@ Locally the page reads your own `site/<mixtape>/data/` and `media/` (fetch
 them from the bucket first), since the bucket only lets the Pages site read
 its data.
 
-Advent URL flags: `?preview` (also show entries not live yet, see below),
+The 2025 archive at `/advent-2025/` plays every published day in date order,
+including the Christmas Day bonus at `#day-25`. There is no daily unlock.
+Use `?preview` to include entries waiting for publication without saving opened
+drawers. Use `?reset` to clear the 2025 drawers on this device.
+
+Advent 2026 URL flags: `?preview` (also show entries not live yet, see below),
 `?today=24` (pretend it's that day), `?reset` (forget opened doors), `?debug` (outline doors, and their phone tap areas). `#day-15` opens a day.
 
 ## Putting or replacing a day's entry

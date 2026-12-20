@@ -32,7 +32,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Add made-up test submissions
-        run: cp -r tests/lighthouse/advent-2026/data site/advent-2026/
+        run: |
+          cp -r tests/lighthouse/advent-2026/data site/advent-2026/
+          cp -r tests/lighthouse/advent-2025/data site/advent-2025/
       - uses: actions/setup-node@v4
         with:
           node-version: lts/*
@@ -49,6 +51,8 @@ jobs:
           lhci autorun
           --collect.url=http://localhost:3000/
           --collect.url=http://localhost:3000/advent-2026/
+          --collect.url=http://localhost:3000/advent-2025/
+          --collect.url=http://localhost:3000/advent-2025/design/
           --collect.url=http://localhost:3000/design/
       - name: Save results for the report
         if: always()
