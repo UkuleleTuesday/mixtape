@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en" data-theme="advent-2025">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Wooden drawers · Advent 2025 design</title>
+<link rel="icon" href="../assets/thumb.webp">
+<link rel="stylesheet" href="../../mixtape.css?v=dev">
+<link rel="stylesheet" href="../theme.css?v=dev">
+<link rel="stylesheet" href="../cabinet.css?v=dev">
+<style>
+  main { width: min(92vw, 780px); margin: 3rem auto; }
+  a { color: var(--mx-primary); }
+  a:focus-visible { outline-color: var(--mx-ink); }
+  h1 { font: 700 clamp(38px, 7vw, 62px)/1 var(--mx-font-display); margin-bottom: 12px; }
+  h2 { margin-top: 40px; }
+  .palette { display: flex; flex-wrap: wrap; gap: 12px; }
+  .palette span { padding: 16px 20px; border-radius: var(--mx-radius); }
+  .pine { background: var(--mx-primary); color: var(--mx-on-primary); }
+  .berry { background: var(--mx-secondary); color: var(--mx-on-secondary); }
+  .paper { background: var(--mx-paper); color: var(--mx-ink); }
+  .example { display: block; margin-top: 20px; }
+  .example .drawer { cursor: auto; }
+  .example .cabinet { max-width: 700px; }
+  @media (min-width: 641px) { .example .drawers { grid-template-columns: repeat(4, 1fr); } }
+</style>
+</head>
+<body>
+<main>
+  <a href="../../design/">Mixtape design</a>
+  <h1>Wooden drawers</h1>
+  <p>Advent 2025 is a keepsake. Find a date on the cabinet, pull the brass knob and come back to the song title. Every recording is available from the start.</p>
+  <h2>Paint and paper</h2>
+  <p>Deep green for the everyday drawers, red for Christmas Day. Fraunces Bold gives the dates the weight of painted lettering. Small labels and controls use the system font.</p>
+  <div class="palette"><span class="pine">Spruce and cream</span><span class="berry">Cranberry and cream</span><span class="paper">Ink on paper</span></div>
+  <h2>Finding a song</h2>
+  <p>Read across each row. An opened drawer shows a check, a paper edge and a song label. The full title and performer are inside. The bonus drawer spans the whole cabinet.</p>
+  <a class="example" href="../" aria-label="Open the 2025 calendar">
+    <div class="cabinet">
+      <div class="drawers">
+        <span class="drawer"><span class="face">1<i class="knob"></i></span></span>
+        <span class="drawer opened"><span class="face"><b>2</b><span class="caption">Paper Stars</span></span></span>
+        <span class="drawer"><span class="face">3<i class="knob"></i></span></span>
+        <span class="drawer"><span class="face">4<i class="knob"></i></span></span>
+        <span class="drawer bonus"><span class="face"><i class="knob"></i><b>25</b>Christmas Day bonus<i class="knob"></i></span></span>
+      </div>
+    </div>
+  </a>
+  <h2>At the player</h2>
+  <p>The paper opens into a song card. The brass play button sits beside the timeline. Previous and Next move by date, skipping any missing recordings. Closing the card stops the music.</p>
+  <a href="../">Visit the calendar</a>
+</main>
+</body>
+</html>

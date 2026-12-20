@@ -1,0 +1,30 @@
+{
+  "year": 2025,
+  "days": {
+    "1": {"title": "Test song 1", "by": "Example Trio"},
+    "2": {"title": "Test song 2", "by": "Example Trio"},
+    "3": {"title": "Test song 3", "by": "Example Trio"},
+    "4": {"title": "Test song 4", "by": "Example Trio"},
+    "5": {"title": "Test song 5", "by": "Example Trio"},
+    "6": {"title": "Test song 6", "by": "Example Trio"},
+    "7": {"title": "Test song 7", "by": "Example Trio"},
+    "8": {"title": "Test song 8", "by": "Example Trio"},
+    "9": {"title": "Test song 9", "by": "Example Trio"},
+    "10": {"title": "Test song 10", "by": "Example Trio"},
+    "11": {"title": "Test song 11", "by": "Example Trio"},
+    "12": {"title": "Test song 12", "by": "Example Trio"},
+    "13": {"title": "Test song 13", "by": "Example Trio"},
+    "14": {"title": "Test song 14", "by": "Example Trio"},
+    "15": {"title": "Test song 15", "by": "Example Trio"},
+    "16": {"title": "Test song 16", "by": "Example Trio"},
+    "17": {"title": "Test song 17", "by": "Example Trio"},
+    "18": {"title": "Test song 18", "by": "Example Trio"},
+    "19": {"title": "Test song 19", "by": "Example Trio"},
+    "20": {"title": "Test song 20", "by": "Example Trio"},
+    "21": {"title": "Test song 21", "by": "Example Trio"},
+    "22": {"title": "Test song 22", "by": "Example Trio"},
+    "23": {"title": "Test song 23", "by": "Example Trio"},
+    "24": {"title": "Test song 24", "by": "Example Trio"},
+    "25": {"title": "Test song 25", "by": "Example Trio"}
+  }
+}

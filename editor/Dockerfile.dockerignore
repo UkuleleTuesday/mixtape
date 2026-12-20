@@ -1,0 +1,13 @@
+**
+!editor/app.py
+!editor/__init__.py
+!editor/index.html
+!editor/requirements.txt
+!scripts/mixtape
+!scripts/covers.py
+!site/mixtape.css
+!site/advent-2026/index.html
+!site/advent-2026/theme.css
+!site/advent-2026/advent.css
+!site/advent-2026/fonts/**
+!site/advent-2026/assets/**

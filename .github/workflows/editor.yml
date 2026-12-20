@@ -1,0 +1,85 @@
+name: Deploy organiser
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "editor/**"
+      - "scripts/mixtape"
+      - "scripts/covers.py"
+      - "site/advent-2026/**"
+      - "site/mixtape.css"
+      - "site/fonts/**"
+      - ".github/workflows/editor.yml"
+  workflow_dispatch:
+    inputs:
+      refresh_settings:
+        description: Replace organiser sign-in settings from MIXTAPE_ORGANISER_SETTINGS and sign out existing sessions
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: mixtape-organiser
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PROJECT: ukulele-tuesday-website
+      REGION: europe-west1
+      SERVICE: mixtape-organiser
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: mixtape-deploy@ukulele-tuesday-website.iam.gserviceaccount.com
+          project_id: ukulele-tuesday-website
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Locate the Terraform-managed service
+        run: |
+          url=$(gcloud run services describe "$SERVICE" --region="$REGION" --project="$PROJECT" --format='value(status.url)')
+          echo "ORIGIN=$url" >> "$GITHUB_ENV"
+          echo "Google sign-in origin is $url" >> "$GITHUB_STEP_SUMMARY"
+      - name: Build and push the organiser image
+        run: |
+          gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
+          image="$REGION-docker.pkg.dev/$PROJECT/$SERVICE/editor:$GITHUB_SHA"
+          docker build --platform linux/amd64 --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --label "ie.ukuleletuesday.release=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" -t "$image" -f editor/Dockerfile .
+          docker push "$image"
+          echo "IMAGE=$(docker inspect --format='{{index .RepoDigests 0}}' "$image")" >> "$GITHUB_ENV"
+      - name: Refresh the organiser settings
+        if: inputs.refresh_settings
+        env:
+          ORGANISER_SETTINGS: ${{ secrets.MIXTAPE_ORGANISER_SETTINGS }}
+        shell: bash
+        run: |
+          umask 077
+          settings=$(mktemp)
+          trap 'rm -f "$settings"' EXIT
+          python3 editor/settings.py > "$settings"
+          gcloud secrets versions add "$SERVICE" --project="$PROJECT" --data-file="$settings"
+      - name: Update the image and check the sign-in boundary
+        shell: bash
+        run: |
+          gcloud run services update "$SERVICE" --image="$IMAGE" --region="$REGION" --project="$PROJECT" --quiet
+          curl -fsS --retry 3 "$ORIGIN/config" | python3 -c '
+          import json, sys
+          config = json.load(sys.stdin)
+          if config.get("demo") is not False:
+              sys.exit("Practice mode cannot be deployed")
+          if not config.get("client"):
+              print("::warning::Google sign-in is disabled until the organiser settings are configured.")
+          '
+          test "$(curl -sS -o /dev/null -w '%{http_code}' "$ORIGIN/api/calendar")" = 403
+          echo "Organiser at $ORIGIN/put/" >> "$GITHUB_STEP_SUMMARY"

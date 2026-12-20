@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 50">
+  <defs>
+    <path id="leaf" d="M0 0Q-7-25-24-20-19-4 0 0" fill="#c7cc8e"/>
+    <path id="leaf2" d="M0 0Q-13 22-29 12-17-1 0 0" fill="#96b68b"/>
+  </defs>
+  <path d="M97 32Q55 25 14 15" fill="none" stroke="#dbbd70" stroke-width="2.6"/>
+  <use href="#leaf" x="85" y="30"/><use href="#leaf2" x="81" y="30"/>
+  <use href="#leaf" x="65" y="26"/><use href="#leaf2" x="62" y="26"/>
+  <use href="#leaf" x="45" y="21"/><use href="#leaf2" x="43" y="21"/>
+  <path d="M31 19Q20 3 2 11Q12 25 31 19" fill="#c7cc8e"/>
+  <g fill="#eab464"><circle cx="95" cy="21" r="8"/><circle cx="92" cy="38" r="8"/></g>
+  <circle cx="108" cy="31" r="8" fill="#ffd982"/>
+</svg>

@@ -96,10 +96,10 @@ def ffmpeg(*args):
     subprocess.run(["ffmpeg", "-v", "error", "-y", *args], check=True)
 
 
-def encode_media(src, challenge, name):
+def encode_media(src, challenge, name, *, output_dir=None):
     """Re-encode a submission for the web, as site/<challenge>/media/<name>.*:
     video as H.264 (at most 720p) plus a poster frame, audio as AAC 128k."""
-    out = challenge_dir(challenge) / "media"
+    out = output_dir or challenge_dir(challenge) / "media"
     out.mkdir(parents=True, exist_ok=True)
     probe = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v", "-show_entries", "stream=codec_type",
                             "-of", "csv=p=0", str(src)], check=True, capture_output=True, text=True)
@@ -160,8 +160,8 @@ def put(
     challenge: Annotated[str, typer.Argument(help="The challenge, e.g. advent-2026.")],
     day: Annotated[int, typer.Argument(min=1, help="The day to put it on.")],
     source: Annotated[str, typer.Argument(help="The recording: a file, a download or Drive link, or a YouTube link.")],
-    title: Annotated[str, typer.Option(help="The song's title, or the performer's name if there's no title.")],
-    by: Annotated[Optional[str], typer.Option(help="Performer(s), when there's a title.")] = None,
+    by: Annotated[str, typer.Option(help="Performer(s).")],
+    title: Annotated[str, typer.Option(help="The song's title, if known.")] = "",
     message: Annotated[Optional[str], typer.Option(help="The organiser's post, word for word.")] = None,
     note: Annotated[Optional[str], typer.Option(help="The performer's message, word for word.")] = None,
     link: Annotated[Optional[list[str]], typer.Option(metavar="URL", help="Another place to hear it. Repeat for more.")] = None,
@@ -185,7 +185,7 @@ def put(
     else:
         media = encode_for_day(Path(source), challenge, day)
     entry = {
-        "title": title,
+        "title": title or None,
         "by": by,
         "message": message,
         "note": note,

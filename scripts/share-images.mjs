@@ -9,15 +9,20 @@ import { fileURLToPath } from 'node:url';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const types = { '.html': 'text/html', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
-const outputs = { home: 'site/share.jpg', 'advent-2026': 'site/advent-2026/assets/share.jpg' };
+const types = { '.html': 'text/html', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.ttf': 'font/ttf', '.woff2': 'font/woff2' };
+const outputs = {
+  home: 'site/share.jpg',
+  'advent-2026': 'site/advent-2026/assets/share.jpg',
+  'advent-2025': 'site/advent-2025/assets/share.jpg',
+};
 
 // Served over http, not file://, so the pixel fonts load.
 const server = createServer(async (req, res) => {
   const path = join(root, normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)));
   try {
+    const content = await readFile(path);
     res.writeHead(200, { 'content-type': types[extname(path)] ?? 'application/octet-stream' });
-    res.end(await readFile(path));
+    res.end(content);
   } catch {
     res.writeHead(404).end();
   }

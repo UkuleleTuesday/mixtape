@@ -5,6 +5,8 @@
 <title>Share images</title>
 <link rel="stylesheet" href="../site/mixtape.css">
 <link rel="stylesheet" href="../site/advent-2026/theme.css">
+<link rel="stylesheet" href="../site/advent-2025/theme.css">
+<link rel="stylesheet" href="../site/advent-2025/cabinet.css">
 <style>
   body { background: #444; padding: 20px; display: grid; gap: 20px; justify-content: start; }
   .card {
@@ -31,10 +33,21 @@
   #advent-2026 .kicker { font-size: 34px; }
   #advent-2026 .title { font-size: 90px; line-height: 1.06; color: var(--mx-text); text-shadow: 6px 6px 0 var(--mx-accent-shadow); }
 
-  /* The home page's own brand look: no mixtape's artwork. */
-  #home .text { left: 0; right: 0; align-items: center; text-align: center; }
-  #home .title { font-size: 112px; }
-  #home .sub { max-width: 800px; text-wrap: balance; }
+  #advent-2025 { display: grid; place-items: center; }
+  #advent-2025 .cabinet { width: 930px; }
+  #advent-2025::before, #advent-2025::after {
+    content: ''; position: absolute; top: 0; width: 220px; aspect-ratio: 310 / 370;
+    background: url(../site/advent-2025/assets/branches.svg) center / contain no-repeat;
+  }
+  #advent-2025::before { left: 0; }
+  #advent-2025::after { right: 0; transform: scaleX(-1); }
+
+  /* The home page's own plain look: system fonts, UT navy and gold, no mixtape's artwork. */
+  #home .text { left: 0; right: 0; align-items: center; text-align: center; gap: 18px; }
+  #home .icon { position: static; width: 132px; height: 132px; image-rendering: auto; border-radius: 28px; box-shadow: 0 10px 30px rgba(0,0,0,.4); margin-bottom: 8px; }
+  #home .kicker { font-weight: 600; letter-spacing: .01em; }
+  #home .title { font-size: 120px; font-weight: 800; letter-spacing: -.02em; text-shadow: none; }
+  #home .sub { font-size: 40px; line-height: 1.25; max-width: 820px; text-wrap: balance; opacity: .85; }
 </style>
 </head>
 <body>
@@ -42,6 +55,7 @@
 <!-- Link preview for the home page: site/share.jpg -->
 <div class="card" id="home">
   <div class="text">
+    <img class="icon" src="../site/icon.svg" alt="">
     <p class="kicker">Ukulele Tuesday</p>
     <h1 class="title">UT Mixtape</h1>
     <p class="sub">Songs recorded and shared by the Ukulele Tuesday community</p>
@@ -59,5 +73,22 @@
   </div>
 </div>
 
+<div class="card" id="advent-2025" data-theme="advent-2025">
+  <div class="cabinet">
+    <div class="gable">
+      <p>Ukulele Tuesday <span>2025</span></p>
+      <h1>Advent calendar</h1>
+    </div>
+    <div class="case"><div class="drawers">
+      <span class="drawer bonus"><span class="face"><i class="knob"></i><b>25</b>Christmas Day bonus<i class="knob"></i></span></span>
+    </div></div>
+  </div>
+</div>
+<script>
+  const bonus = document.querySelector('#advent-2025 .bonus');
+  for (let day = 13; day <= 24; day++) {
+    bonus.insertAdjacentHTML('beforebegin', `<span class="drawer"><span class="face">${day}<i class="knob"></i></span></span>`);
+  }
+</script>
 </body>
 </html>
