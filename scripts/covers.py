@@ -37,6 +37,7 @@ PROJECT = "ukulele-tuesday-website"
 MODEL = "gemini-2.5-flash-image"
 SIZE = 256   # saved cover, in screen pixels
 GRID = 128   # pixel-art grid the cover is snapped to (Gemini draws ~8px pixels at 1024)
+TRIM = 0.06  # cut from each edge before pixelating: Gemini sometimes still draws a frame there
 
 PROMPT = """\
 You are drawing an icon-like cover picture for one entry in a ukulele club's
@@ -45,16 +46,22 @@ a little door that is ajar (the open door hides its left third), so it must
 read at a glance like a game sprite.
 
 Style: take the palette and pixel style of the attached artwork, not its busy
-composition. 8-bit pixel art, chunky pixels, dark outlines; midnight blue,
-snow cream, fairy-light gold, holly green and berry red.
+composition. 8-bit pixel art, chunky pixels, dark outlines; snow cream,
+fairy-light gold, holly green, berry red and dark chocolate brown.
 
 Composition:
 - ONE subject, drawn large and centred, filling most of the square. Keep its
   most recognisable part in the middle so it still reads with the left edge
   hidden.
-- A plain, flat midnight-blue background, maybe a few stars. No scenery, no
-  landscape, no buildings, no horizon, no frame or border.
-- Strong contrast between the subject and the background; big simple shapes,
+- A warm glowing background, like the light of a lit window at night: a soft
+  radial glow, pale butter yellow (#fff3b8) in the centre, through golden
+  amber (#f6b73c), to deep caramel brown (#9a5a12) at the edges. The glow
+  runs right out to all four edges of the square: no frame, border, rim,
+  dark vignette band, rounded corners or white corners. Nothing else in the
+  background: no stars, no scenery, no landscape, no buildings, no horizon.
+- Strong contrast between the subject and the glow: give the subject thick
+  dark outlines and colours that stand out on gold (berry red, holly green,
+  dark brown, cream), not a mostly yellow or gold subject. Big simple shapes,
   no fine detail.
 - Pick the single most distinctive image in this entry: a creature, object or
   symbol from the title, the song's imagery, the performer's nickname or the
@@ -78,7 +85,7 @@ The entry:
 
 
 def facts(e):
-    lines = [f"- Title: {e['title']}"]
+    lines = [f"- Title: {e['title']}"] if e.get("title") else []
     if e.get("by"):
         lines.append(f"- Performed by: {e['by']}")
     if e.get("message"):
@@ -91,8 +98,9 @@ def facts(e):
 def pixelate(img):
     img = img.convert("RGB")
     side = min(img.size)
-    img = img.crop(((img.width - side) // 2, (img.height - side) // 2,
-                    (img.width + side) // 2, (img.height + side) // 2))
+    cut = round(side * TRIM)
+    img = img.crop(((img.width - side) // 2 + cut, (img.height - side) // 2 + cut,
+                    (img.width + side) // 2 - cut, (img.height + side) // 2 - cut))
     small = img.resize((GRID, GRID), Image.Resampling.BOX)
     return small.resize((SIZE, SIZE), Image.Resampling.NEAREST)
 
@@ -172,7 +180,7 @@ def main():
             continue
         if e.get("cover") and not args.regenerate:
             continue
-        print(f"day {day}: {e['title']}", file=sys.stderr)
+        print(f"day {day}: {e.get('title', '(no title)')}", file=sys.stderr)
         for attempt in range(4):
             try:
                 img = generate(client, style, e)
