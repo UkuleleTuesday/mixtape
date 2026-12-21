@@ -17,10 +17,10 @@ on:
         description: 'Recording link, shared as "Anyone with the link" (Drive, Dropbox, download or YouTube)'
         required: true
       title:
-        description: Title (the performer's name if there's no title)
-        required: true
+        description: Song title (leave blank to show the performers as the heading)
       by:
-        description: Performer(s), when there's a title
+        description: Performer(s)
+        required: true
       message:
         description: The organiser's post
       note:
@@ -66,8 +66,8 @@ jobs:
           NOTE: ${{ inputs.note }}
           LIVE: ${{ inputs.live }}
         run: |
-          args=(put "$CHALLENGE" "$DAY" "$SOURCE" --title "$TITLE")
-          [ -n "$BY" ] && args+=(--by "$BY")
+          args=(put "$CHALLENGE" "$DAY" "$SOURCE" --by "$BY")
+          [ -n "$TITLE" ] && args+=(--title "$TITLE")
           [ -n "$MESSAGE" ] && args+=(--message "$MESSAGE")
           [ -n "$NOTE" ] && args+=(--note "$NOTE")
           [ "$LIVE" = true ] && args+=(--live)
