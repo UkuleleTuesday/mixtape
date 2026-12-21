@@ -206,6 +206,8 @@ leave the street free of shortcut buttons, song lists and players.
   Advent Calendar title. Leave enough clear sky around the lettering to read
   both lines.
 - The card thumbnail is door 24, the big double door with wreaths.
+- Paint on the lossless master, `art/advent-2026/calendar.png`, then run
+  `scripts/export-art`: every re-save of the served WebP loses detail.
 
 ### The doors
 
