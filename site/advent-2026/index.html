@@ -94,6 +94,13 @@
     position: absolute; top: max(0px, calc(50% - 44 * var(--pixel))); left: 0; z-index: 2;
     width: 100%; height: calc(45 * var(--pixel)); image-rendering: pixelated; pointer-events: none;
   }
+  /* Over whichever friend has the snowball: a tap throws it. */
+  #snow-thrower {
+    position: absolute; top: max(0px, calc(50% - 44 * var(--pixel))); left: calc(50% - 181 * var(--pixel)); z-index: 3;
+    width: calc(80 * var(--pixel)); height: calc(45 * var(--pixel)); min-height: 44px;
+    padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  #snow-thrower.hare { left: calc(50% + 101 * var(--pixel)); }
   /* The valley spans four street widths. Mask only the painting, keeping door panels and hit areas intact. */
   @media (min-width: 601px) and (min-height: 601px), (min-width: 961px) {
     main {
@@ -506,6 +513,7 @@
 
 <footer class="mx-footer">
   <canvas id="snow-friends" width="362" height="45" aria-hidden="true"></canvas>
+  <button id="snow-thrower" type="button" aria-label="Throw the snowball" hidden></button>
   <p id="footer-note">Tap a door to open.</p>
   <a class="mx-link" href="../#privacy" target="_blank" rel="noopener">Privacy <i class="mx-icon mx-icon--out" aria-hidden="true"></i></a>
 </footer>
@@ -1049,8 +1057,8 @@ function snow() {
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   let drawFriends;
   if (!PREVIEWING) { // the organiser's longer notice needs the full snowbank
-    import('./snow-friends.js?v=7')
-      .then(({ makeFriends }) => makeFriends($('snow-friends'), pixelSprite, snowStage))
+    import('./snow-friends.js?v=8')
+      .then(({ makeFriends }) => makeFriends($('snow-friends'), $('snow-thrower'), pixelSprite, snowStage))
       .then(draw => {
         drawFriends = draw;
         if (still.matches) draw();
