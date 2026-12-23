@@ -119,20 +119,17 @@ export async function makeFriends(canvas, thrower, pixelSprite, snowStage) {
     if (f >= bounds * 6) return;
     return { pose: hop[s], x: 28 - 13 * bounds + 13 * Math.floor(f / 6) + [0, 0, 3, 7, 11, 13][s], lift: [0, 0, 4, 7, 5, 0][s] };
   }
-  let playing = false, again = false, rested = 0, restFor = 0, fidgets = [fidget(0), fidget(12)];
-  function rest(seconds) {
+  let playing = false, tapped = false, rested = 0, fidgets = [fidget(0), fidget(12)];
+  function rest() {
     playing = false;
-    again = false;
     rested = 0;
-    restFor = seconds * 10;
     fidgets = [fidget(0), fidget(12)];
   }
 
   // From frame 45 of a pass the ball lies by the catcher, whose tap then queues the return.
   const landed = () => playing && time % 64 >= 45;
   thrower.addEventListener('click', () => {
-    if (!playing) restFor = 0;
-    else if (landed()) again = true;
+    if (!playing || landed()) tapped = true;
   });
   function placeThrower(ready) {
     thrower.hidden = !ready;
@@ -163,21 +160,24 @@ export async function makeFriends(canvas, thrower, pixelSprite, snowStage) {
       entrances.length = guests;
       entrances.fill(null);
       time = 0;
-      rest(0);
+      tapped = false;
+      rest();
     } else if (!playing) {
       rested += dt * 10;
       while (entrances.length < guests) {
         entrances.push({ start: Math.floor(rested), far: margin + 52 });
         last = null;
       }
-      if (canPlay && !entrances.some(Boolean) && rested >= restFor) playing = true;
+      if (canPlay && !entrances.some(Boolean) && tapped) {
+        playing = true;
+        tapped = false;
+      }
     } else {
       const end = time < 64 ? 64 : 128;
       time += dt * 10;
       if (time >= end) {
         time = end % 128;
-        if (again) again = false;
-        else rest(10 + Math.random() * 15);
+        rest();
       }
     }
     placeThrower(!still && canPlay && !entrances.some(Boolean));
