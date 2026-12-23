@@ -1,6 +1,6 @@
 // Two rows of 56×40 cells, fox then hare. Both face right. Feet are at (31, 38).
 // 0–3 rest, 4–9 trot, 10–15 crouch/leap/catch, 16–17 face forward to turn.
-export async function makeFriends(canvas, pixelSprite, snowStage) {
+export async function makeFriends(canvas, thrower, pixelSprite, snowStage) {
   const ctx = canvas.getContext('2d');
   const sheet = new Image();
   sheet.src = new URL('./assets/snow-friends.png', import.meta.url);
@@ -119,12 +119,24 @@ export async function makeFriends(canvas, pixelSprite, snowStage) {
     if (f >= bounds * 6) return;
     return { pose: hop[s], x: 28 - 13 * bounds + 13 * Math.floor(f / 6) + [0, 0, 3, 7, 11, 13][s], lift: [0, 0, 4, 7, 5, 0][s] };
   }
-  let playing = false, rested = 0, restFor = 0, fidgets = [fidget(0), fidget(12)];
+  let playing = false, again = false, rested = 0, restFor = 0, fidgets = [fidget(0), fidget(12)];
   function rest(seconds) {
     playing = false;
+    again = false;
     rested = 0;
     restFor = seconds * 10;
     fidgets = [fidget(0), fidget(12)];
+  }
+
+  // From frame 45 of a pass the ball lies by the catcher, whose tap then queues the return.
+  const landed = () => playing && time % 64 >= 45;
+  thrower.addEventListener('click', () => {
+    if (!playing) restFor = 0;
+    else if (landed()) again = true;
+  });
+  function placeThrower(ready) {
+    thrower.hidden = !ready;
+    thrower.classList.toggle('hare', (time >= 64) !== landed());
   }
 
   // Advance only on screen. Each pass ends with both at home and the ball by the next thrower.
@@ -164,9 +176,11 @@ export async function makeFriends(canvas, pixelSprite, snowStage) {
       time += dt * 10;
       if (time >= end) {
         time = end % 128;
-        rest(10 + Math.random() * 15);
+        if (again) again = false;
+        else rest(10 + Math.random() * 15);
       }
     }
+    placeThrower(!still && canPlay && !entrances.some(Boolean));
     const frame = Math.floor(time), pass = time % 64, beat = Math.floor(rested);
     const key = playing ? frame : -1 - beat;
     if (!still && last === key && (!playing || pass < 15 || pass >= 45)) return;
